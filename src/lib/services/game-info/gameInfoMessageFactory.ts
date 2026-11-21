@@ -1,6 +1,7 @@
 import type { PlayerState } from '$lib/stores/playerState.svelte';
 import type { UiState } from "$lib/types/uiState";
 import type { TranslationKey } from "$lib/types/i18n";
+import type { GameSettingsState } from '$lib/stores/gameSettingsTypes';
 
 export interface GameInfoContext {
     playerState: PlayerState;
@@ -9,29 +10,22 @@ export interface GameInfoContext {
     lastComputerMove: { direction: string; distance: number } | null;
     lastPlayerMove: { direction: string; distance: number } | null;
     isPlayerTurn: boolean;
-    translate: (key: TranslationKey, values?: any) => string;
+    translate: (key: TranslationKey, values?: Record<string, string | number>) => string;
     isCompact: boolean;
-    gameSettings: any;
+    gameSettings: GameSettingsState | Record<string, unknown>;
     uiState: UiState;
 }
 
 const directionArrows: Record<string, string> = {
-    "up-left": "↖",
-    up: "↑",
-    "up-right": "↗",
-    left: "←",
-    right: "→",
-    "down-left": "↙",
-    down: "↓",
-    "down-right": "↘",
+    "up-left": "↖", up: "↑", "up-right": "↗", left: "←", right: "→", "down-left": "↙", down: "↓", "down-right": "↘"
 };
 
-function getPlayerColor(players: any[], playerName: string): string | null {
+function getPlayerColor(players: Array<{ name: string; color?: string }>, playerName: string): string | null {
     const player = players.find((p) => p.name === playerName);
-    return player ? player.color : null;
+    return player?.color ?? null;
 }
 
-function getPlayerNameStyle(players: any[], playerName: string): string {
+function getPlayerNameStyle(players: Array<{ name: string; color?: string }>, playerName: string): string {
     const color = getPlayerColor(players, playerName);
     return color ? `background-color: ${color};` : "";
 }

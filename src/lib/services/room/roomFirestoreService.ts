@@ -13,6 +13,7 @@ import {
     onSnapshot,
     type Unsubscribe,
     type DocumentData,
+    type DocumentReference,
     type QuerySnapshot
 } from 'firebase/firestore';
 import { getFirestoreDb } from '../firebaseService';
@@ -68,8 +69,8 @@ class RoomFirestoreService {
      * замовчуванням, приведення типів і відкидання зайвих полів не діяли ні на
      * що, а файл читався як перевірений.
      */
-    private validateRoom(data: any, id: string): Room | null {
-        const parsed = RoomSchema.safeParse({ ...data, id });
+    private validateRoom(data: unknown, id: string): Room | null {
+        const parsed = RoomSchema.safeParse({ ...(data && typeof data === 'object' ? data : {}), id });
         if (parsed.success) return parsed.data as Room;
 
         logService.error(
@@ -77,10 +78,10 @@ class RoomFirestoreService {
             parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`)
         );
         // Сирі дані — лише як запасний шлях: гру не зупиняємо.
-        return { ...data, id } as Room;
+        return { ...(data && typeof data === 'object' ? data : {}), id } as Room;
     }
 
-    async createRoomDoc(roomId: string, roomData: any): Promise<void> {
+    async createRoomDoc(roomId: string, roomData: DocumentData): Promise<void> {
         await withTimeout(
             setDoc(this.getRoomRef(roomId), roomData),
             OPERATION_TIMEOUT_MS,
@@ -88,18 +89,18 @@ class RoomFirestoreService {
         );
     }
 
-    async getStatsDoc(): Promise<any> {
+    async getStatsDoc(): Promise<DocumentData | null> {
         const statsRef = doc(this.db, COLLECTIONS.GENERAL, 'stats');
         const snap = await getDoc(statsRef);
         return snap.exists() ? snap.data() : null;
     }
 
-    async updateStatsDoc(data: any): Promise<void> {
+    async updateStatsDoc(data: Partial<DocumentData>): Promise<void> {
         const statsRef = doc(this.db, COLLECTIONS.GENERAL, 'stats');
         await setDoc(statsRef, data, { merge: true });
     }
 
-    async getPublicRoomsQuerySnapshot(): Promise<[QuerySnapshot<DocumentData>, any]> {
+    async getPublicRoomsQuerySnapshot(): Promise<[QuerySnapshot<DocumentData>, DocumentData | null]> {
         const q = query(
             collection(this.db, COLLECTIONS.ROOMS),
             where('isPrivate', '==', false),
@@ -115,7 +116,7 @@ class RoomFirestoreService {
         return [querySnapshot, statsData];
     }
 
-    subscribeToPublicRooms(callback: (snapshot: QuerySnapshot<DocumentData>) => void, errorCallback: (error: any) => void): Unsubscribe {
+    subscribeToPublicRooms(callback: (snapshot: QuerySnapshot<DocumentData>) => void, errorCallback: (error: unknown) => void): Unsubscribe {
         const q = query(
             collection(this.db, COLLECTIONS.ROOMS),
             where('isPrivate', '==', false),
@@ -125,7 +126,7 @@ class RoomFirestoreService {
         return onSnapshot(q, callback, errorCallback);
     }
 
-    async deleteRoomDoc(ref: any): Promise<void> {
+    async deleteRoomDoc(ref: DocumentReference): Promise<void> {
         await deleteDoc(ref);
     }
 
@@ -150,7 +151,7 @@ class RoomFirestoreService {
         return null;
     }
 
-    async updateRoomDoc(roomId: string, updates: any, useTimeout: boolean = false): Promise<void> {
+    async updateRoomDoc(roomId: string, updates: Partial<DocumentData>, useTimeout: boolean = false): Promise<void> {
         const promise = updateDoc(this.getRoomRef(roomId), updates);
         if (useTimeout) {
             await withTimeout(promise, OPERATION_TIMEOUT_MS, 'Timeout updating room');
