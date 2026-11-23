@@ -22,12 +22,20 @@
 
 | Тема / Завдання | Канонічний файл (Читати в першу чергу) | Що містить |
 | :--- | :--- | :--- |
-| **Базові константи та порти** | `PROJECT-CONTEXT.md` | Порти емуляторів, префікс `mindstep_`, статус правил |
-| **Управління станом (SSoT)** | `.private/docs/architecture/STATE_MANAGEMENT.md` | Single Source of Truth, руни Svelte 5, синхронізація |
-| **Логіка гри та потік даних** | `.private/docs/architecture/game-logic-and-data-flow.md` | Рушій `GameEngine`, переходи ходів, розділення від UI |
+| **Базові константи та порти** | `PROJECT-CONTEXT.md` | Розділ 0 (Executive Summary), порти, префікс `mindstep_`, статус правил |
+| **Архітектурні стандарти (v6)** | `.read_for_AI/README.md` | Ієрархія стандартів: актуальний пакет `v6/`, сувора заборона застарілого `v5/` |
+| **Управління станом (SSoT)** | `.private/docs/architecture/STATE_MANAGEMENT.md` | Single Source of Truth, руни Svelte 5 (`$state`, `$derived`), контролери |
+| **Логіка гри та потік даних** | `.private/docs/architecture/game-logic-and-data-flow.md` | Рушій `GameEngine`, переходи ходів, суворе відокремлення від UI |
 | **Правила безпеки бази** | `firestore.rules` та `database.rules.json` | Межі доступу, append-only журнал, валідація кімнат |
 | **Асинхронний стан і реплеї** | `.private/docs/architecture/PATTERNS-asynchronous-state-visualization.md` | Реплеї, анімації фігури, черги подій |
 | **Архів / Історія багів** | `.private/docs/archive/` | ⚠️ *Архівні документи! Не читати без явної вимоги користувача.* |
+
+> [!IMPORTANT]
+> **Пріоритет стандартів**:
+> 1. `PROJECT-CONTEXT.md` та `AGENTS.md` — вищий пріоритет над будь-якими сторонніми описами.
+> 2. Пакет `.read_for_AI/v6/` — чинні архітектурні вимоги.
+> 3. Папка `.read_for_AI/v5/` — **застаріла (deprecated)** і не повинна використовуватись агентами для прийняття рішень.
+> 4. Будь-які модифікації стану гри ведуться через методи контролерів (`LocalGameController`, `OnlineMatchController`), а не через розсип глобальних подій в `gameEventBus`.
 
 ## Що це
 
