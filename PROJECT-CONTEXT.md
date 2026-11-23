@@ -1,7 +1,7 @@
 ---
 Назва: Контекст проєкту MindStep
 Тип: персональний шар інструкцій v9
-Дата оновлення: 2026-09-11
+Дата оновлення: 2026-11-23
 ---
 
 # Контекст проєкту: MindStep
@@ -9,6 +9,32 @@
 Цей файл — те, чого немає в пакеті інструкцій v9: специфіка саме цього проєкту.
 AI-агент читає його **перед** застосуванням пакета. Усі значення нижче взяті з
 коду й конфігів, а не з пам'яті; де сказано «немає» — там справді немає.
+
+## 0. AI Executive Summary & Navigation Index (Швидкий довідник для агентів)
+
+> [!NOTE]
+> Цей розділ є головним орієнтиром для автономних AI-агентів (LLM). Використовуйте його як Single Source of Truth для миттєвої навігації без потреби парсити весь інженерний контекст і журнал рішень.
+
+| Параметр / Інваріант | Значення | Локація у коді / Примітка |
+| :--- | :--- | :--- |
+| **Стек** | SvelteKit + Svelte 5 (виключно Runes: `$state`, `$derived`, `$props`) + TypeScript (`strict: true`) + Tailwind CSS | `package.json`, `svelte.config.js` |
+| **Хостинг та домен** | `https://alik532ua.github.io/MindStep/` | GitHub Pages (`@sveltejs/adapter-static`), SPA fallback `404.html` |
+| **Базовий шлях (base)** | `/MindStep` у production-збірці, `''` у локальній розробці | `svelte.config.js` |
+| **Префікс сховища** | `mindstep_` | `src/lib/services/storage.ts`, `src/lib/config/storage.ts` |
+| **Порти емулятора** | firestore **8080**, database **9000**, auth **9099** | `firebase.json` |
+| **Порти dev-сервера** | **5399** (agent), **5373** (playwright e2e), `--strictPort` | `playwright.config.ts` |
+| **Мови та i18n** | 4 мови (`uk` типова, `en`, `nl`, `crh`), сувора заборона `ru` | `src/lib/i18n/` |
+| **Захист CSP** | SHA-256 hash mode, заборона `unsafe-eval` та сирого `{@html}` | `svelte.config.js`, `src/security.test.ts` |
+| **Хмарна синхронізація** | Firestore (кімнати, повідомлення, журнал) + RTDB (`/status/{room}/{uid}` присутність) | `firestore.rules`, `database.rules.json` |
+| **Тестування та QA** | 56 Vitest сьютів (554 тести) + Playwright E2E + гейти правил бази | `npm run test:report`, `npm run check:rules` |
+| **Архітектура гри** | Журнал ходів (append-only `moves/{segment}-{seq}`) + детермінований стейт | `src/lib/game-modes/`, `src/lib/logic/GameEngine.ts` |
+
+### Швидкий покажчик ключових підсистем:
+- **Контролери та режими**: `src/lib/controllers/LocalGameController.svelte.ts`, `src/lib/game-modes/OnlineGameMode.ts`, `src/lib/game-modes/online/OnlineMatchController.ts` — оркестрація дій гравців і зв'язок з інтерфейсом.
+- **Ігрова логіка**: `src/lib/logic/GameEngine.ts`, `src/lib/logic/availableMovesLogic.ts` — чисті детерміновані функції розрахунку правил та ходів.
+- **Хмарні сервіси**: `src/lib/services/roomService.ts`, `src/lib/services/firebaseService.ts`, `src/lib/services/scoreService.ts` — робота з Firestore та RTDB.
+- **Безпека правил бази**: `scripts/check-rules.mjs` — гейт над емулятором для валідації безпеки правил доступу.
+- **Аудит фактів і чисел**: `src/doc-numbers.test.ts` (`GATE-DOC-NUMBERS`) та `src/doc-facts.test.ts` (`PIT-DOC-FACTS`) — гарантія повної відповідності документації реальному коду.
 
 ## Базові параметри
 
