@@ -351,6 +351,11 @@ const CASES = [
 		run: () => dbWrite(`status/${ROOM}/${host.uid}`, { state: 'online', last_changed: SERVER_TIME }, host.token)
 	},
 	{
+		name: 'гравець читає присутність кімнати (RTDB)',
+		allowed: true,
+		run: () => dbRead(`status/${ROOM}`, host.token)
+	},
+	{
 		/*
 		 * ЧОМУ ЦЕЙ ВИПАДОК ІДЕ ЧЕРЕЗ `:commit`, А НЕ `createDocument`.
 		 *
@@ -680,6 +685,16 @@ const CASES = [
 		run: () => dbWrite(`status/${ROOM}/${host.uid}`, { state: 'offline' }, null)
 	},
 	{
+		name: 'читання присутності без авторизації (RTDB)',
+		allowed: false,
+		run: () => dbRead(`status/${ROOM}`, null)
+	},
+	{
+		name: 'невалідне значення state присутності (RTDB)',
+		allowed: false,
+		run: () => dbWrite(`status/${ROOM}/${host.uid}`, { state: 'unknown_status' }, host.token)
+	},
+	{
 		name: 'читання кореня RTDB',
 		allowed: false,
 		run: () => dbRead('', host.token)
@@ -711,6 +726,16 @@ const CASES = [
 		name: 'читати чужий профіль users/{uid}',
 		allowed: false,
 		run: () => fsRead(`users/${guest.uid}`, host.token)
+	},
+	{
+		name: 'гість пише СВОЇ нагороди rewards/{uid}',
+		allowed: true,
+		run: () => fsCreate('rewards', guest.uid, { points: 100 }, guest.token)
+	},
+	{
+		name: 'гість читає СВОЇ нагороди rewards/{uid}',
+		allowed: true,
+		run: () => fsRead(`rewards/${guest.uid}`, guest.token)
 	},
 	{
 		name: 'читати чужі нагороди rewards/{uid}',

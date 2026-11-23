@@ -125,6 +125,14 @@ describe('хмарна база', () => {
 		expect(negatives, 'немає випадків «сторонній не мусить цього могти»').toBeGreaterThan(0);
 	});
 
+	it('перевірка правил містить обидві полярності для rewards та RTDB (§ 3.1)', () => {
+		const script = readFileSync('scripts/check-rules.mjs', 'utf8');
+		expect(script).toMatch(/name:\s*['"][^'"]*СВОЇ нагороди rewards\/\{uid\}['"][\s\S]*?allowed:\s*true/);
+		expect(script).toMatch(/name:\s*['"][^'"]*чужі нагороди rewards\/\{uid\}['"][\s\S]*?allowed:\s*false/);
+		expect(script).toMatch(/name:\s*['"][^'"]*СВОЮ присутність \(RTDB\)['"][\s\S]*?allowed:\s*true/);
+		expect(script).toMatch(/name:\s*['"][^'"]*присутність без авторизації \(RTDB\)['"][\s\S]*?allowed:\s*false/);
+	});
+
 	/**
 	 * Безумовний дозвіл існує рівно у трьох місцях, і кожне з них назване.
 	 *
