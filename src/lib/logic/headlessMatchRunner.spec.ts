@@ -73,3 +73,4 @@ describe('HeadlessMatchRunner: автономний детермінований
     }
   });
 });
+

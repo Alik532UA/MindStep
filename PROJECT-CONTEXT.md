@@ -26,7 +26,7 @@ AI-агент читає його **перед** застосуванням па
 | **Мови та i18n** | 4 мови (`uk` типова, `en`, `nl`, `crh`), сувора заборона `ru` | `src/lib/i18n/` |
 | **Захист CSP** | SHA-256 hash mode, заборона `unsafe-eval` та сирого `{@html}` | `svelte.config.js`, `src/security.test.ts` |
 | **Хмарна синхронізація** | Firestore (кімнати, повідомлення, журнал) + RTDB (`/status/{room}/{uid}` присутність) | `firestore.rules`, `database.rules.json` |
-| **Тестування та QA** | 57 Vitest сьютів + Playwright E2E + гейти правил бази | `npm run test:report`, `npm run check:rules` |
+| **Тестування та QA** | 58 Vitest сьютів + Playwright E2E + гейти правил бази | `npm run test:report`, `npm run check:rules` |
 | **Архітектура гри** | Журнал ходів (append-only `moves/{segment}-{seq}`) + HeadlessMatchRunner | `src/lib/game-modes/`, `src/lib/logic/headlessMatchRunner.ts` |
 
 ### Швидкий покажчик ключових підсистем:
@@ -123,9 +123,9 @@ AI-агент читає його **перед** застосуванням па
 | Ключ                 | Число  | Що це і чим міряється                                                    |
 | -------------------- | ------ | ------------------------------------------------------------------------ |
 | `svelte-files`       | 185    | компонентів і сторінок: `find src -name '*.svelte' \| wc -l`             |
-| `ts-files`           | 387    | модулів TypeScript: `find src -name '*.ts' \| wc -l`                     |
+| `ts-files`           | 388    | модулів TypeScript: `find src -name '*.ts' \| wc -l`                     |
 | `routes`             | 21     | маршрутів: `find src/routes -name '+page.svelte' \| wc -l`               |
-| `unit-spec-files`    | 57     | файлів юніт-перевірок — маска `test.include` у `vite.config.ts`          |
+| `unit-spec-files`    | 58     | файлів юніт-перевірок — маска `test.include` у `vite.config.ts`          |
 | `e2e-spec-files`     | 19     | файлів e2e: `find tests/e2e -name '*.spec.ts' \| wc -l`                  |
 | `e2e-in-ci`          | 7      | з них названі кроком `npx playwright test` у `.github/workflows/`        |
 | `rules-cases`        | **95** | випадків у гейті правил бази — масив `CASES` у `scripts/check-rules.mjs` |

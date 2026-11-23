@@ -83,11 +83,15 @@ export class HeadlessMatchRunner {
     board[startRow][startCol] = 1;
 
     const players: Player[] = playersConfig.map((p, idx) => ({
-      id: p.id,
+      id: idx,
       name: p.name,
       score: 0,
       color: idx === 0 ? 'blue' : 'green',
-      type: p.type ?? 'ai'
+      type: p.type ?? 'ai',
+      isComputer: (p.type ?? 'ai') !== 'human',
+      penaltyPoints: 0,
+      bonusPoints: 0,
+      bonusHistory: []
     }));
 
     let state: CombinedGameState = {
@@ -106,10 +110,12 @@ export class HeadlessMatchRunner {
       ],
       moveQueue: [],
       players,
+      currentPlayerIndex: 0,
       penaltyPoints: 0,
       movesInBlockMode: 0,
       jumpedBlockedCells: 0,
-      distanceBonus: 0
+      distanceBonus: 0,
+      noMovesBonus: 0
     };
 
     const turns: HeadlessTurnRecord[] = [];
@@ -147,24 +153,25 @@ export class HeadlessMatchRunner {
         'headless'
       );
 
-      if (!moveResult.success || !moveResult.changes) {
+      if (!moveResult.success || !moveResult.changes || !moveResult.newPosition) {
         terminationReason = 'no_moves';
         winnerIndex = (currentPlayerIndex + 1) % players.length;
         break;
       }
 
+      const { boardState: bs, playerState: ps, scoreState: ss } = moveResult.changes;
       state = {
         ...state,
-        playerRow: moveResult.changes.boardState.playerRow,
-        playerCol: moveResult.changes.boardState.playerCol,
-        cellVisitCounts: moveResult.changes.boardState.cellVisitCounts,
-        moveQueue: moveResult.changes.boardState.moveQueue,
-        moveHistory: moveResult.changes.boardState.moveHistory,
-        players: moveResult.changes.playerState.players,
-        penaltyPoints: moveResult.changes.scoreState.penaltyPoints,
-        movesInBlockMode: moveResult.changes.scoreState.movesInBlockMode,
-        jumpedBlockedCells: moveResult.changes.scoreState.jumpedBlockedCells,
-        distanceBonus: moveResult.changes.scoreState.distanceBonus
+        playerRow: bs?.playerRow ?? state.playerRow,
+        playerCol: bs?.playerCol ?? state.playerCol,
+        cellVisitCounts: bs?.cellVisitCounts ?? state.cellVisitCounts,
+        moveQueue: bs?.moveQueue ?? state.moveQueue,
+        moveHistory: bs?.moveHistory ?? state.moveHistory,
+        players: ps?.players ?? state.players,
+        penaltyPoints: ss?.penaltyPoints ?? state.penaltyPoints,
+        movesInBlockMode: ss?.movesInBlockMode ?? state.movesInBlockMode,
+        jumpedBlockedCells: ss?.jumpedBlockedCells ?? state.jumpedBlockedCells,
+        distanceBonus: ss?.distanceBonus ?? state.distanceBonus
       };
 
       turns.push({

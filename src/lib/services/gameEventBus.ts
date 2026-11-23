@@ -160,7 +160,7 @@ export type GameEventType = keyof GameEventPayloads;
 
 type GameEventListener<T> = (payload: T) => void;
 
-class GameEventBus {
+export class GameEventBus {
   private listeners: Map<GameEventType, GameEventListener<any>[]> = new Map();
 
   /**

@@ -112,7 +112,9 @@ const REACHED_BY_CHECKS: Record<string, string> = {
 	'src/lib/siblings.ts':
 		'таблиця сусідніх сайтів — ОДНА копія у восьми репозиторіях. Тут проєкт лише ПРИЙМАЄ ?lang= ' +
 		'(applyLanguageFromUrl в i18n/init.svelte.ts) і вихідних посилань не малює, тож застосунок ' +
-		'таблицю не імпортує. Дрейф копії стереже src/lib/siblings.test.ts'
+		'таблицю не імпортує. Дрейф копії стереже src/lib/siblings.test.ts',
+	'src/lib/logic/headlessMatchRunner.ts':
+		'автономний рушій симуляції матчів і перевірки балансу ботів: виконується юніт-тестами та headless-воркерами'
 };
 
 /** Розширення, які додаються до специфікатора без розширення. */
