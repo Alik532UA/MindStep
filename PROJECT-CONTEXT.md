@@ -26,12 +26,12 @@ AI-агент читає його **перед** застосуванням па
 | **Мови та i18n** | 4 мови (`uk` типова, `en`, `nl`, `crh`), сувора заборона `ru` | `src/lib/i18n/` |
 | **Захист CSP** | SHA-256 hash mode, заборона `unsafe-eval` та сирого `{@html}` | `svelte.config.js`, `src/security.test.ts` |
 | **Хмарна синхронізація** | Firestore (кімнати, повідомлення, журнал) + RTDB (`/status/{room}/{uid}` присутність) | `firestore.rules`, `database.rules.json` |
-| **Тестування та QA** | 56 Vitest сьютів (554 тести) + Playwright E2E + гейти правил бази | `npm run test:report`, `npm run check:rules` |
-| **Архітектура гри** | Журнал ходів (append-only `moves/{segment}-{seq}`) + детермінований стейт | `src/lib/game-modes/`, `src/lib/logic/GameEngine.ts` |
+| **Тестування та QA** | 57 Vitest сьютів + Playwright E2E + гейти правил бази | `npm run test:report`, `npm run check:rules` |
+| **Архітектура гри** | Журнал ходів (append-only `moves/{segment}-{seq}`) + HeadlessMatchRunner | `src/lib/game-modes/`, `src/lib/logic/headlessMatchRunner.ts` |
 
 ### Швидкий покажчик ключових підсистем:
 - **Контролери та режими**: `src/lib/controllers/LocalGameController.svelte.ts`, `src/lib/game-modes/OnlineGameMode.ts`, `src/lib/game-modes/online/OnlineMatchController.ts` — оркестрація дій гравців і зв'язок з інтерфейсом.
-- **Ігрова логіка**: `src/lib/logic/GameEngine.ts`, `src/lib/logic/availableMovesLogic.ts` — чисті детерміновані функції розрахунку правил та ходів.
+- **Ігрова логіка та headless-симуляції**: `src/lib/logic/GameEngine.ts`, `src/lib/logic/availableMovesLogic.ts`, `src/lib/logic/headlessMatchRunner.ts` — чисті детерміновані функції розрахунку правил та швидкий рушій турнірів/ботів без DOM.
 - **Хмарні сервіси**: `src/lib/services/roomService.ts`, `src/lib/services/firebaseService.ts`, `src/lib/services/scoreService.ts` — робота з Firestore та RTDB.
 - **Безпека правил бази**: `scripts/check-rules.mjs` — гейт над емулятором для валідації безпеки правил доступу.
 - **Аудит фактів і чисел**: `src/doc-numbers.test.ts` (`GATE-DOC-NUMBERS`) та `src/doc-facts.test.ts` (`PIT-DOC-FACTS`) — гарантія повної відповідності документації реальному коду.
@@ -123,9 +123,9 @@ AI-агент читає його **перед** застосуванням па
 | Ключ                 | Число  | Що це і чим міряється                                                    |
 | -------------------- | ------ | ------------------------------------------------------------------------ |
 | `svelte-files`       | 185    | компонентів і сторінок: `find src -name '*.svelte' \| wc -l`             |
-| `ts-files`           | 385    | модулів TypeScript: `find src -name '*.ts' \| wc -l`                     |
+| `ts-files`           | 387    | модулів TypeScript: `find src -name '*.ts' \| wc -l`                     |
 | `routes`             | 21     | маршрутів: `find src/routes -name '+page.svelte' \| wc -l`               |
-| `unit-spec-files`    | 56     | файлів юніт-перевірок — маска `test.include` у `vite.config.ts`          |
+| `unit-spec-files`    | 57     | файлів юніт-перевірок — маска `test.include` у `vite.config.ts`          |
 | `e2e-spec-files`     | 19     | файлів e2e: `find tests/e2e -name '*.spec.ts' \| wc -l`                  |
 | `e2e-in-ci`          | 7      | з них названі кроком `npx playwright test` у `.github/workflows/`        |
 | `rules-cases`        | **95** | випадків у гейті правил бази — масив `CASES` у `scripts/check-rules.mjs` |
