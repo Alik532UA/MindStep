@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { sanitizeHtml } from './lib/security/sanitize';
 
 /**
  * SECURITY-v10 § 16 — інваріанти безпеки по джерелах для MindStep.
@@ -75,5 +76,15 @@ describe('безпека — CSP (SECURITY-v10 § 6)', () => {
 			.filter((index) => index < head);
 
 		expect(early, 'інлайн-скрипт вище мета-політики').toEqual([]);
+	});
+});
+
+describe('безпека — санітизація HTML (SECURITY-v10 § 5.2)', () => {
+	it('прибирає script, iframe, svg, on* та javascript: URI, лишаючи безпечні теги', () => {
+		expect(sanitizeHtml('<script>alert(1)</script><b>Hi</b>')).toBe('<b>Hi</b>');
+		expect(sanitizeHtml('<iframe srcdoc="x"></iframe><svg onload="x()"></svg>')).toBe('');
+		expect(sanitizeHtml('<img src="x" onerror=alert(1)>')).toBe('<img src="x">');
+		expect(sanitizeHtml('<a href="javascript:alert(1)">click</a>')).toBe('<a>click</a>');
+		expect(sanitizeHtml('<a href="https://example.com">ok</a>')).toBe('<a href="https://example.com">ok</a>');
 	});
 });

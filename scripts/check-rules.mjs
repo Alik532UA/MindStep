@@ -179,6 +179,7 @@ async function dbRead(path, token) {
 
 const host = await signIn('господар');
 const guest = await signIn('гість');
+const outsider = await signIn('сторонній');
 const ROOM = 'room-probe';
 /** Кімната для випадків про звуження `update` — своя, щоб не залежати від порядку. */
 const ROOM_FIELDS = 'room-fields';
@@ -975,6 +976,83 @@ const CASES = [
 		name: 'прибрати ЧУЖИЙ документ users/{uid}',
 		allowed: false,
 		run: () => fsDelete(`users/${host.uid}`, guest.token)
+	},
+	{
+		name: 'сторонній створює кімнату зі статусом finished замість waiting',
+		allowed: false,
+		run: () =>
+			fsCreate(
+				'rooms',
+				'room-finished-create',
+				room({ hostId: outsider.uid, status: 'finished', players: { [outsider.uid]: { id: outsider.uid } } }),
+				outsider.token
+			)
+	},
+	{
+		name: 'сторонній читає ходи чужої кімнати',
+		allowed: false,
+		run: () => fsRead(`rooms/${ROOM}/moves/000-000001`, outsider.token)
+	},
+	{
+		name: 'сторонній пише хід у чужу кімнату',
+		allowed: false,
+		run: () => fsCreate(`rooms/${ROOM}/moves`, '000-000099', move(outsider.uid, 99), outsider.token)
+	},
+	{
+		name: 'сторонній читає голоси чужої кімнати',
+		allowed: false,
+		run: () => fsRead(`rooms/${ROOM}/votes/${host.uid}`, outsider.token)
+	},
+	{
+		name: 'сторонній читає повідомлення приватної кімнати',
+		allowed: false,
+		run: () => fsRead(`rooms/${ROOM}/messages/msg-ok`, outsider.token)
+	},
+	{
+		name: 'сторонній пише в чат чужої кімнати',
+		allowed: false,
+		run: () =>
+			fsCommitWithServerTime(
+				`rooms/${ROOM}/messages`,
+				'msg-outsider',
+				{ senderId: outsider.uid, senderName: 'Сторонній', text: 'привіт' },
+				['createdAt'],
+				outsider.token
+			)
+	},
+	{
+		name: 'авторизований пише у спільний чат global-chat',
+		allowed: true,
+		run: () =>
+			fsCommitWithServerTime(
+				'rooms/global-chat/messages',
+				'msg-global',
+				{ senderId: outsider.uid, senderName: 'Сторонній', text: 'привіт' },
+				['createdAt'],
+				outsider.token
+			)
+	},
+	{
+		name: 'лідерборд із відʼємним або захмарним рахунком',
+		allowed: false,
+		run: () =>
+			fsCreate(
+				'leaderboards',
+				`${outsider.uid}_timed_4`,
+				{ uid: outsider.uid, score: 99999999 },
+				outsider.token
+			)
+	},
+	{
+		name: 'лідерборд із чужим uid всередині тіла',
+		allowed: false,
+		run: () =>
+			fsCreate(
+				'leaderboards',
+				`${outsider.uid}_timed_4`,
+				{ uid: host.uid, score: 10 },
+				outsider.token
+			)
 	},
 	{
 		name: 'довільна нова колекція в чужому проєкті',

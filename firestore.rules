@@ -44,6 +44,13 @@ service cloud.firestore {
       return signedIn() && request.auth.uid in room.data.players;
     }
 
+    /** Чи є поточний користувач учасником кімнати за її ID. */
+    function memberOfRoom(roomId) {
+      return signedIn()
+             && exists(/databases/$(database)/documents/rooms/$(roomId))
+             && request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.players;
+    }
+
     /** Чи є той, хто пише, господарем цієї кімнати. */
     function hostOf(room) {
       return signedIn() && room.data.hostId == request.auth.uid;
@@ -284,7 +291,19 @@ service cloud.firestore {
        * Порівняння: у сусідньому `VetCrewGames` та сама згода стоїть у правилі —
        * там RTDB, і читання чужого вузла з правила безкоштовне.
        */
-      allow write: if signedIn() && entryId.split('_')[0] == request.auth.uid;
+      allow create, update: if signedIn()
+                            && entryId.split('_')[0] == request.auth.uid
+                            && request.resource.data.uid == request.auth.uid
+                            && request.resource.data.score is number
+                            && request.resource.data.score >= 0
+                            && request.resource.data.score <= 1000000
+                            && (!('displayName' in request.resource.data)
+                                || (request.resource.data.displayName is string
+                                    && request.resource.data.displayName.size() <= 60))
+                            && request.resource.data.keys().hasOnly([
+                                 'uid', 'displayName', 'score', 'boardSize', 'mode', 'timestamp'
+                               ]);
+      allow delete: if signedIn() && entryId.split('_')[0] == request.auth.uid;
     }
 
     match /rooms/{roomId} {
@@ -296,9 +315,12 @@ service cloud.firestore {
       allow get: if signedIn();
       allow list: if signedIn() && request.query.limit <= 50;
 
-      /** Створити кімнату можна, лише назвавши господарем СЕБЕ. */
+      /** Створити кімнату можна, лише назвавши господарем СЕБЕ в статусі waiting. */
       allow create: if signedIn()
-                    && request.resource.data.hostId == request.auth.uid;
+                    && request.resource.data.hostId == request.auth.uid
+                    && request.resource.data.status == 'waiting'
+                    && request.auth.uid in request.resource.data.players
+                    && request.resource.data.players.size() <= 8;
 
       /*
        * ПРАВКА КІМНАТИ — три різні дозволи, а не один.
@@ -366,14 +388,17 @@ service cloud.firestore {
        * до мегабайта в кожному (§ 4.6).
        */
       match /moves/{moveId} {
-        allow read: if signedIn();
-        allow create: if signedIn()
+        allow read: if memberOfRoom(roomId);
+        allow create: if memberOfRoom(roomId)
                       && request.resource.data.by == request.auth.uid
                       && request.resource.data.keys().hasAll(['segment', 'seq', 'by', 'direction', 'distance'])
                       && request.resource.data.keys().hasOnly(['segment', 'seq', 'by', 'direction', 'distance', 'at'])
                       && request.resource.data.segment is int
+                      && request.resource.data.segment >= 0
                       && request.resource.data.seq is int
+                      && request.resource.data.seq >= 0
                       && request.resource.data.distance is int
+                      && request.resource.data.distance >= 0
                       && request.resource.data.direction is string
                       && request.resource.data.direction.size() <= 16;
         // Ні переписати, ні стерти — НІКОМУ, включно з господарем. Подія, яку
@@ -404,8 +429,8 @@ service cloud.firestore {
        * все інше тут, і правило лишається одним рядком.
        */
       match /votes/{playerId} {
-        allow read: if signedIn();
-        allow write: if signedIn() && playerId == request.auth.uid;
+        allow read: if memberOfRoom(roomId);
+        allow write: if memberOfRoom(roomId) && playerId == request.auth.uid;
       }
 
       /**
@@ -428,15 +453,19 @@ service cloud.firestore {
        * НІКОЛИ, тож без такого запиту позитивний випадок виглядав би забороненим.
        */
       match /messages/{messageId} {
-        allow read: if signedIn();
+        allow read: if signedIn() && (roomId == 'global-chat' || memberOfRoom(roomId));
         allow create: if signedIn()
+                      && (roomId == 'global-chat' || memberOfRoom(roomId))
                       && request.resource.data.senderId == request.auth.uid
                       && request.resource.data.keys().hasOnly(
                            ['senderId', 'senderName', 'text', 'createdAt'])
                       && request.resource.data.keys().hasAll(
                            ['senderId', 'senderName', 'text', 'createdAt'])
                       && request.resource.data.createdAt == request.time
+                      && request.resource.data.text is string
+                      && request.resource.data.text.size() > 0
                       && request.resource.data.text.size() <= 1000
+                      && request.resource.data.senderName is string
                       && request.resource.data.senderName.size() <= 60;
         allow update, delete: if false;
       }
