@@ -1,12 +1,10 @@
 <script lang="ts">
     import GamePageLayout from "$lib/components/layouts/GamePageLayout.svelte";
-    import { WIDGETS } from "$lib/stores/layoutState.svelte";
     import { gameModeService } from "$lib/services/gameModeService";
     import { roomService } from "$lib/services/roomService";
     import { logService } from "$lib/services/logService.svelte";
     import { goto, beforeNavigate } from "$app/navigation";
     import { base } from "$app/paths";
-    import { onMount } from "svelte";
 
     import { page } from "$app/state";
 
@@ -36,7 +34,7 @@
     // FIX: При виході з гри НЕ викликаємо leaveRoom напряму.
     // Це дозволяє механізму heartbeat виявити disconnect і дати гравцю час повернутися.
     // leaveRoom викликається тільки при явному виході (кнопка "Вийти з гри" в модальних вікнах).
-    beforeNavigate(async ({ to, cancel }) => {
+    beforeNavigate(async ({ to }) => {
         const session = roomService.getSession();
         if (session.roomId && session.playerId) {
             // Якщо ми йдемо в лобі цієї ж кімнати - це ок (рестарт)
@@ -56,7 +54,7 @@
         }
     });
 
-    function filterWidgets(id: string): boolean {
+    function filterWidgets(): boolean {
         return true;
     }
 </script>

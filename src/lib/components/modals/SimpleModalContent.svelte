@@ -100,7 +100,7 @@
         {@render footerSnippet()}
     {:else if actions.length > 0}
         <div class="actions-column">
-            {#each actions as action, i}
+            {#each actions as action, i (action.dataTestId ?? i)}
                 <StyledButton
                     variant={action.variant || "default"}
                     size="large"

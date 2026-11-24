@@ -26,7 +26,7 @@
         </div>
 
         <!-- Хвилі анімації -->
-        {#each Array(waveCount) as _, i}
+        {#each Array(waveCount) as _, i (i)}
             <div
                 class="wave"
                 style="

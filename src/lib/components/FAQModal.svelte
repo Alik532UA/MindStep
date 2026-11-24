@@ -58,7 +58,7 @@
 
   <!-- FIX: Додано data-testid="faq-list" -->
   <div class="faq-list" data-testid="faq-list">
-    {#each faqItems as item, i}
+    {#each faqItems as item, i (item.q)}
       <details class="faq-item" open={i === 0}>
         <summary>
           {$t(item.q)}

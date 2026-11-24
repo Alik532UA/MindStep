@@ -1,8 +1,5 @@
 // src/lib/utils/boardUtils.ts
 
-import { logService } from "$lib/services/logService.svelte";
-import type { Direction, Move } from '$lib/utils/gameUtils';
-
 /**
  * Тип для налаштувань гри
  */

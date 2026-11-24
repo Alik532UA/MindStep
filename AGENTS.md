@@ -73,7 +73,7 @@ rooms/{id}                     опис кімнати: склад, статус
 rooms/{id}.match               опис партії: { seed, boardSize, players, settings }
 rooms/{id}/moves/{seq}         ОДИН ХІД — створити можна лише раз
 rooms/{id}/votes/{playerId}    голос, заявка, кінець партії
-rooms/{id}/presence/{playerId} присутність
+RTDB /status/{roomId}/{id}     присутність (onDisconnect)
 ```
 
 Що з цього випливає — і що НЕ можна ламати:

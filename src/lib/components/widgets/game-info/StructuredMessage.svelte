@@ -14,9 +14,9 @@
     let { lines }: Props = $props();
 </script>
 
-{#each lines as line}
+{#each lines as line, lineIdx (lineIdx)}
     <div class="message-line">
-        {#each line.parts as part}
+        {#each line.parts as part, partIdx (partIdx)}
             {#if part.type === "text"}
                 <span>{part.content}</span>
             {:else if part.type === "player"}

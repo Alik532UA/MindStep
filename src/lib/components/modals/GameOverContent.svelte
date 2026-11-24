@@ -89,7 +89,7 @@
     {#if playerScores && playerScores.length > 0}
       <div class="player-scores-container">
         <h3>{$t("modal.playerScores")}:</h3>
-        {#each playerScores as playerScore}
+        {#each playerScores as playerScore, i (i)}
           <div
             class="player-score-row"
             class:winner={playerScore.isWinner}

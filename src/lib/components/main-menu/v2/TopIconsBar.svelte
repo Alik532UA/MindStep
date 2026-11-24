@@ -5,10 +5,6 @@
     import NotoEmoji from "$lib/components/NotoEmoji.svelte";
     import { logService } from "$lib/services/logService.svelte";
     import { modalStateRune } from "$lib/stores/modalState.svelte";
-    import AuthModal from "$lib/components/modals/AuthModal.svelte";
-
-    import ThemeDropdown from "$lib/components/main-menu/ThemeDropdown.svelte";
-    import LanguageDropdown from "$lib/components/main-menu/LanguageDropdown.svelte";
     import { customTooltip } from "$lib/actions/customTooltip";
 
     interface Props {

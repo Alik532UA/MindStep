@@ -3,7 +3,6 @@
     import SvgIcons from "$lib/components/SvgIcons.svelte";
     import { logService } from "$lib/services/logService.svelte";
     import { modalStateRune } from "$lib/stores/modalState.svelte";
-    import HamburgerMenuModal from "$lib/components/modals/HamburgerMenuModal.svelte";
 
     interface Props {
         onPlay: () => void;

@@ -132,7 +132,7 @@
         <li>{$t("rulesPage.proModeStep2")}</li>
         <li>{$t("rulesPage.proModeStep3")}</li>
         <li>
-          {#each $t("rulesPage.proModeStep4").split(/<a[^>]*>|<\/a>/) as part, i}
+          {#each $t("rulesPage.proModeStep4").split(/<a[^>]*>|<\/a>/) as part, i (i)}
             {part}
             {#if i === 0}
               <a href="{base}/controls" class="inline-link-button">

@@ -149,7 +149,7 @@
   style="margin-top: {marginTop};"
   data-testid="game-widgets-container"
 >
-  {#each columns as col, i}
+  {#each columns as col, i (col.id)}
     <ul
       bind:this={colRefs[i]}
       class="dnd-column"

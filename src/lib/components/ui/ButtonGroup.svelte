@@ -28,7 +28,7 @@
 </script>
 
 <div class="button-group-container {className}" data-testid={dataTestId}>
-    {#each options as option}
+    {#each options as option, i (option.dataTestId ?? i)}
         <button
             type="button"
             class="group-btn"

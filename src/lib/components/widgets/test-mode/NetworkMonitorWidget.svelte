@@ -90,7 +90,7 @@
             <button class="reset-btn" onclick={reset} data-testid="network-monitor-reset-btn">Reset Stats</button>
             
             <div class="log-list" data-testid="network-monitor-log-list">
-                {#each stats.recentEvents as event}
+                {#each stats.recentEvents as event, i (i)}
                     <div 
                         class="log-item" 
                         class:read={event.type === 'read'} 

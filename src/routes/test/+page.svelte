@@ -149,7 +149,7 @@
 			>
 				<div class="play-icon"><SvgIcons name="piece" /></div>
 
-				{#each Array(waveCount) as _, i}
+				{#each Array(waveCount) as _, i (i)}
 					<div
 						class="wave dynamic-wave"
 						style="

@@ -226,7 +226,7 @@
     <div class="log-panel">
         <h3>Interaction Log</h3>
         <div id="log-container" class="log-container">
-            {#each keys as key}
+            {#each keys as key, i (`${i}-${key}`)}
                 <div>{key}</div>
             {/each}
         </div>

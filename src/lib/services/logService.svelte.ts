@@ -1,3 +1,5 @@
+import { SvelteSet } from "svelte/reactivity";
+
 export function scrubPII<T>(val: T): T {
   if (!val || typeof val !== "object") return val;
   const copy: Record<string, unknown> = Array.isArray(val)
@@ -149,7 +151,7 @@ function safeStringify(args: any[]): string {
       if (typeof arg === "object" && arg !== null) {
         try {
           // Використовуємо JSON.stringify з реплейсером для захисту від циклів
-          const cache = new Set();
+          const cache = new SvelteSet();
           return JSON.stringify(
             arg,
             (key, value) => {

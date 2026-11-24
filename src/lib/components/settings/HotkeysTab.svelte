@@ -4,6 +4,7 @@
   import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
   import type { KeybindingAction } from "$lib/stores/gameSettingsTypes";
   import { onMount } from "svelte";
+  import { SvelteSet } from "svelte/reactivity";
   import { userActionService } from "$lib/services/userActionService";
   import { modalStateRune } from "$lib/stores/modalState.svelte";
   import KeybindingButton from "./KeybindingButton.svelte";
@@ -17,7 +18,7 @@
 
   let conflicts = $derived((() => {
     const counts: Record<string, number> = {};
-    const conflictKeys = new Set<string>();
+    const conflictKeys = new SvelteSet<string>();
     // Явне приведення типів для Object.values
     const allKeys = Object.values(keybindings) as string[][];
     for (const keys of allKeys) {
@@ -83,7 +84,7 @@
             >{$t(`controlsPage.actions.${action}` as TranslationKey)}</span
           >
           <div class="key-buttons-container">
-            {#each keybindings[action] || [] as key, i}
+            {#each keybindings[action] || [] as key, i (`${action}-${i}-${key}`)}
               <KeybindingButton
                 keyName={key}
                 isListening={listeningFor?.action === action &&

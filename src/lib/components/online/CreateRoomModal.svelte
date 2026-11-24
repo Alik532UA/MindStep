@@ -5,14 +5,9 @@
     import EditableText from "$lib/components/ui/EditableText.svelte";
     import { t } from "$lib/i18n/typedI18n";
     import { generateRandomPlayerName } from "$lib/utils/nameGenerator";
-    import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-    import { getFirestoreDb } from "$lib/services/firebaseService";
-    import { authService } from "$lib/services/authService";
     import { goto } from "$app/navigation";
     import { base } from "$app/paths";
     import { logService } from "$lib/services/logService.svelte";
-    import { v4 as uuidv4 } from 'uuid';
-    import type { TranslationKey } from "$lib/types/i18n";
 
     import { roomService } from "$lib/services/roomService";
 

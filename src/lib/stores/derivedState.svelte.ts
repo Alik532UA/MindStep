@@ -1,17 +1,12 @@
 import { boardState } from './boardState.svelte';
-import type { BoardState } from './boardState.svelte';
 import { playerState } from './playerState.svelte';
-import type { PlayerState } from './playerState.svelte';
 import { uiState } from './uiState.svelte';
-import type { UiState } from '$lib/types/uiState';
 import { timerState } from './timerState.svelte';
 import { animationState } from './animationState.svelte';
 import { availableMovesState } from './availableMovesState.svelte';
 import { appSettingsState } from './appSettingsState.svelte';
 import { languages } from '$lib/config/constants';
 import type { MoveDirectionType } from '$lib/models/Piece';
-import type { Move } from '$lib/utils/gameUtils';
-import { logService } from "$lib/services/logService.svelte";
 
 const oppositeDirections: Record<string, string> = {
     'up': 'down', 'down': 'up',

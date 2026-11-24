@@ -13,9 +13,6 @@ import { gameModeService } from './gameModeService';
 import { track } from './analyticsService';
 import { leaderboardService } from './leaderboardService';
 import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import { authService } from './authService';
-import { doc, updateDoc, getFirestore } from 'firebase/firestore';
-import { getFirebaseApp } from './firebaseService';
 import { rewardsService } from './rewardsService';
 
 export const endGameService = {

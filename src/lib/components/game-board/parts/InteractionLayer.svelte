@@ -23,8 +23,8 @@
 </script>
 
 <div class="interaction-layer" style="--board-size: {boardSize}">
-  {#each Array(boardSize) as _, rowIdx}
-    {#each Array(boardSize) as _, colIdx}
+  {#each Array(boardSize) as _, rowIdx (rowIdx)}
+    {#each Array(boardSize) as _, colIdx (colIdx)}
       {@const move = movesMap[`${rowIdx}-${colIdx}`]}
       <div class="cell-interaction">
         {#if move}
