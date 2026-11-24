@@ -56,7 +56,7 @@
   --glass-bg: rgba(255, 255, 255, 0.1);
   --glass-border: rgba(255, 255, 255, 0.1);
   --positive-score-color: #4CAF50;
-  --confirm-action-bg: #43a047;
+  --confirm-action-bg: #2e7d32;
   --confirm-action-text: #ffffff;
   --warning-action-bg: #ffb300;
   --warning-action-text: #23272f;
@@ -177,7 +177,7 @@
   --debug-btn-hover: #7b1fa2;
   --modal-bg: rgba(0, 0, 0, 0.8);
   --modal-content-bg: #2d2d2d;
-  --error-color: #f44336;
+  --error-color: #d32f2f;
   --board-hidden-bg: #424242;
 }
 

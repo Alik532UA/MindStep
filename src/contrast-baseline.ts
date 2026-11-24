@@ -89,41 +89,7 @@
  * обидва боки: борг, що скоротився й не прибраний із цього файлу, теж червоний
  * — інакше число застаріває мовчки (CODE-QUALITY-v8 § 6.4.3).
  */
-export const KNOWN_CONTRAST_DEBT: readonly string[] = [
-	'blue/dark --confirm-action-bg -> --confirm-action-text',
-	'blue/dark --info-action-bg -> --info-action-text',
-	'blue/light --cell-dark -> --piece-color',
-	'blue/light --confirm-action-bg -> --confirm-action-text',
-	'gray/light --bg-secondary -> --text-accent',
-	'gray/light --cell-dark -> --piece-color',
-	'gray/light --confirm-action-bg -> --confirm-action-text',
-	'gray/light --text-accent -> --bg-secondary',
-	'gray/normal --confirm-action-bg -> --confirm-action-text',
-	'green/light --bg-secondary -> --text-accent',
-	'green/light --bg-secondary -> --text-secondary',
-	'green/light --cell-dark -> --piece-color',
-	'green/light --confirm-action-bg -> --confirm-action-text',
-	'green/light --control-selected -> --control-selected-text',
-	'green/light --info-action-bg -> --info-action-text',
-	'green/light --text-accent -> --bg-secondary',
-	'green/normal --bg-secondary -> --text-accent',
-	'green/normal --cell-dark -> --piece-color',
-	'green/normal --text-accent -> --bg-secondary',
-	'orange/normal --bg-secondary -> --text-accent',
-	'orange/normal --bg-secondary -> --text-primary',
-	'orange/normal --bg-secondary -> --text-secondary',
-	'orange/normal --cell-dark -> --piece-color',
-	'orange/normal --control-bg -> --text-primary',
-	'orange/normal --text-accent -> --bg-secondary',
-	'purple/normal --confirm-action-bg -> --confirm-action-text',
-	'purple/normal --info-action-bg -> --info-action-text',
-	'wood/dark --bg-secondary -> --text-accent',
-	'wood/dark --text-accent -> --bg-secondary',
-	'wood/light --bg-secondary -> --text-accent',
-	'wood/light --cell-dark -> --piece-color',
-	'wood/light --text-accent -> --bg-secondary',
-	'wood/light --warning-action-bg -> --warning-action-text'
-];
+export const KNOWN_CONTRAST_DEBT: readonly string[] = [];
 
 /**
  * Пропуски розвʼязувача — числом, а не мовчки (UI-UX-v8 § 1.5.1.3).

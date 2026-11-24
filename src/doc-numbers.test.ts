@@ -180,9 +180,11 @@ describe('перевірка жива', () => {
 	});
 
 	it('кожне джерело виміру справді щось порахувало', () => {
+		const ZERO_ALLOWED = new Set(['contrast-debt']);
 		const empty = Object.entries(MEASURED)
-			.filter(([, { actual }]) => actual === 0)
+			.filter(([key, { actual }]) => actual === 0 && !ZERO_ALLOWED.has(key))
 			.map(([key]) => key);
+		expect(read('src/contrast-baseline.ts')).toContain('KNOWN_CONTRAST_DEBT');
 		expect(empty, `ці виміри дали нуль — джерело переїхало:\n${empty.join('\n')}`).toEqual([]);
 	});
 });

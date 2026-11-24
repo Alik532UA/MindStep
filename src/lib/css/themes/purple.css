@@ -64,11 +64,11 @@
     /* Перенесено з другого блоку `[data-theme="dark"]`, який стояв нижче в
        цьому ж файлі. Токени не перетиналися, тож перенос дослівний: обчислені
        значення до й після ідентичні (доведено знімком). */
-    --confirm-action-bg: #43a047;
+    --confirm-action-bg: #2e7d32;
     --confirm-action-text: #ffffff;
     --warning-action-bg: #ffb300;
     --warning-action-text: #2c001e;
-    --info-action-bg: #a259e6;
+    --info-action-bg: #6f2dbd;
     --info-action-text: #ffffff;
     --disabled-bg: #3f0037;
     --disabled-text: #77216f;

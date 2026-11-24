@@ -36,18 +36,18 @@
 /* Була темною до 2026-08-28; значення НЕ змінені, змінена лише назва теми. */
 [data-style="orange"][data-theme="normal"] {
     --bg-primary: linear-gradient(120deg, #ff6f00 0%, #e65100 100%);
-    --bg-secondary: #ff6f00;
+    --bg-secondary: #803200;
     --text-primary: #fff;
-    --text-secondary: #ffd180;
-    --text-accent: #ffa726;
+    --text-secondary: #ffe0b2;
+    --text-accent: #ffd180;
     --border-color: #ffa726;
     --shadow-color: rgba(255, 167, 38, 0.18);
     --cell-light: #ff8a26;
     --cell-dark: #e65100;
     --cell-blocked: #ffa726;
-    --piece-color: #ffa726;
-    --piece-shadow: rgba(255, 167, 38, 0.5);
-    --control-bg: #e65100;
+    --piece-color: #2d0e00;
+    --piece-shadow: rgba(255, 224, 178, 0.5);
+    --control-bg: #943900;
     --control-hover: #ffa726;
     --control-selected: #ffd180;
     --control-selected-text: #6d3a00;

@@ -8,9 +8,9 @@
     --border-color: #2a5ca7;
     --shadow-color: rgba(42, 92, 167, 0.10);
     --cell-light: #7a9cc6;
-    --cell-dark: #3a4a6b;
+    --cell-dark: #5c769d;
     --cell-blocked: #b0c4de;
-    --piece-color: #2a5ca7;
+    --piece-color: #0b1628;
     --piece-shadow: rgba(42, 92, 167, 0.3);
     --control-bg: #c7d8ed;
     --control-hover: #7a9cc6;
@@ -23,7 +23,7 @@
     --arrow-color: #1a2236;
     --confirm-btn-text: #fff;
     --no-moves-btn-text: #eaf3fb;
-    --confirm-action-bg: #4caf50;
+    --confirm-action-bg: #2e7d32;
     --confirm-action-text: #ffffff;
     --warning-action-bg: #ffc107;
     --warning-action-text: #1a2236;
@@ -104,11 +104,11 @@
     --arrow-color: #eaf3fb;
     --confirm-btn-text: #fff;
     --no-moves-btn-text: #eaf3fb;
-    --confirm-action-bg: #43a047;
+    --confirm-action-bg: #2e7d32;
     --confirm-action-text: #ffffff;
     --warning-action-bg: #ffb300;
     --warning-action-text: #101a2c;
-    --info-action-bg: #5c8edc;
+    --info-action-bg: #1e4e94;
     --info-action-text: #ffffff;
     --disabled-bg: #22335a;
     --disabled-text: #7a9cc6;

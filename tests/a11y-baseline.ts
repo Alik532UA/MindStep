@@ -60,10 +60,8 @@
  */
 export const A11Y_BASELINE = {
 	home: 0,
-	/** `color-contrast` ×1 — «Очистити кеш повністю», 3.69:1 (див. шапку). */
-	settings: 1,
-	/** `color-contrast` ×1 — «Почати гру», 2.66:1 (див. шапку). */
-	localSetup: 1,
+	settings: 0,
+	localSetup: 0,
 	rules: 0,
 	controls: 0,
 	rewards: 0,
@@ -80,8 +78,8 @@ export const A11Y_BASELINE = {
  */
 export const A11Y_KNOWN: Record<keyof typeof A11Y_BASELINE, readonly string[]> = {
 	home: [],
-	settings: ['color-contrast'],
-	localSetup: ['color-contrast'],
+	settings: [],
+	localSetup: [],
 	rules: [],
 	controls: [],
 	rewards: [],
