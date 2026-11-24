@@ -58,8 +58,12 @@ export default {
   errors: {
     fetchFailed: "Ophalen van kamers mislukt",
     createFailed: "Kamer maken mislukt",
-    joinFailed: "Deelnemen aan kamer mislukt"
+    joinFailed: "Deelnemen aan kamer mislukt",
+    roomNotFound: "Kamer niet gevonden of verwijderd"
   },
+  moveTaken: "Tegenstander was eerder",
+  playerLeft: "Een speler heeft het spel verlaten",
+  connectionLost: "Verbinding met server verbroken",
   waitingForReturn: "Wachten op terugkeer van {name}...",
   waitingForPlayersList: "Wachten op Spelers",
   continueWaiting: "Blijf Wachten",

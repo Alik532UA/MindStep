@@ -84,14 +84,7 @@ export class OnlineGameMode extends BaseGameMode {
     this.initializeControllers();
     this.startPresence();
 
-    // СИСТЕМНЕ ВИПРАВЛЕННЯ: Якщо це нова гра і ми хост - ПОВНІСТЮ очищаємо стан у Firebase.
-    // Це гарантує, що старі ходи з попередніх ігор не будуть завантажені через pullState.
-    if (options.isNewGame && this.amIHost && this.stateSync) {
-      logService.GAME_MODE('[OnlineGameMode] New game requested by Host. Resetting remote state.');
-      await this.stateSync.resetState();
-    }
-
-    await this.syncInitialState(options.newSize);
+    await this.syncInitialState(options.newSize, options.isNewGame);
   }
 
   private resetLocalStores() {
@@ -123,7 +116,9 @@ export class OnlineGameMode extends BaseGameMode {
   private determineRole() {
     if (!this.roomData || !this.myPlayerId) return;
     this.amIHost = this.roomData.hostId === this.myPlayerId;
-    this.myPlayerIndex = this.amIHost ? 0 : 1;
+    const seats = orderOnlineSeats(Object.values(this.roomData.players), this.roomData.hostId);
+    const idx = seats.findIndex((p) => p.id === this.myPlayerId);
+    this.myPlayerIndex = idx >= 0 ? idx : (this.amIHost ? 0 : 1);
 
     uiState.update(s => ({
       ...s,
@@ -252,9 +247,10 @@ export class OnlineGameMode extends BaseGameMode {
     this.presenceManager?.start();
   }
 
-  private async syncInitialState(newSize?: number) {
+  private async syncInitialState(newSize?: number, isNewGame?: boolean) {
     try {
       await this.stateSync!.initialize(this.roomId!);
+      if (isNewGame && this.amIHost) await this.stateSync!.resetState();
       this.unsubscribeSync = this.stateSync!.subscribe((event) => this.handleSyncEvent(event));
       
       const remoteState = await this.stateSync!.pullState();
@@ -286,6 +282,7 @@ export class OnlineGameMode extends BaseGameMode {
       // Підписуємось на події ТІЛЬКИ ПІСЛЯ того, як початковий стан встановлено.
       // Це запобігає відправці патчів налаштувань у порожню кімнату до створення гри.
       this.eventManager!.setupSubscriptions();
+      this.setupSubscriptions();
 
       this.applyLocalSettings();
       gameEventBus.dispatch('GAME_INITIALIZED', { newSize });
@@ -339,7 +336,7 @@ export class OnlineGameMode extends BaseGameMode {
 
     if (pState.currentPlayerIndex !== this.myPlayerIndex) {
       logService.GAME_MODE(`[OnlineGameMode] Move rejected: Not my turn. Local index: ${this.myPlayerIndex}, Current turn index: ${pState.currentPlayerIndex}, Player Type: ${currentPlayer?.type}`);
-      notificationService.show({ type: 'warning', messageRaw: 'Зачекайте свого ходу!' });
+      notificationService.show({ type: 'warning', messageKey: 'gameControls.waitYourTurn' });
       return;
     }
 
@@ -407,7 +404,7 @@ export class OnlineGameMode extends BaseGameMode {
        * натиснула й мусить розуміти, чому нічого не сталося.
        */
       logService.GAME_MODE('[OnlineGameMode] Хід не зараховано: номер уже зайнято');
-      notificationService.show({ type: 'warning', messageRaw: 'Суперник устиг раніше' });
+      notificationService.show({ type: 'warning', messageKey: 'onlineMenu.moveTaken' });
     }
 
     onEndCallback?.();
@@ -421,7 +418,7 @@ export class OnlineGameMode extends BaseGameMode {
   async claimNoMoves(): Promise<void> {
     const pState = playerState.state;
     if (pState?.currentPlayerIndex !== this.myPlayerIndex) {
-      notificationService.show({ type: 'warning', messageRaw: 'Зачекайте свого ходу!' });
+      notificationService.show({ type: 'warning', messageKey: 'gameControls.waitYourTurn' });
       return;
     }
     await super.claimNoMoves();
@@ -604,20 +601,13 @@ export class OnlineGameMode extends BaseGameMode {
   }
 
   private handleSyncEvent(event: GameStateSyncEvent): void {
-    switch (event.type) {
-      case 'state_updated':
-        this.applyRemoteState(event.state);
-        break;
-      case 'player_left': {
-        const remainingPlayers = this.roomData ? Object.values(this.roomData.players) : [];
-        if (remainingPlayers.length > 1) {
-          notificationService.show({ type: 'warning', messageRaw: 'Гравець покинув гру' });
-        }
-        break;
-      }
-      case 'connection_lost':
-        notificationService.show({ type: 'error', messageRaw: 'Втрачено з\'єднання з сервером' });
-        break;
+    if (event.type === 'state_updated') {
+      this.applyRemoteState(event.state);
+    } else if (event.type === 'player_left') {
+      const remaining = this.roomData ? Object.values(this.roomData.players) : [];
+      if (remaining.length > 1) notificationService.show({ type: 'warning', messageKey: 'onlineMenu.playerLeft' });
+    } else if (event.type === 'connection_lost') {
+      notificationService.show({ type: 'error', messageKey: 'onlineMenu.connectionLost' });
     }
   }
 }

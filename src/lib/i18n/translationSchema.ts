@@ -448,11 +448,10 @@ export interface TranslationSchema {
       collapse: string;
       expand: string;
     };
-    errors: {
-      fetchFailed: string;
-      createFailed: string;
-      joinFailed: string;
-    };
+    errors: { fetchFailed: string; createFailed: string; joinFailed: string; roomNotFound: string };
+    moveTaken: string;
+    playerLeft: string;
+    connectionLost: string;
     waitingForReturn: string;
     waitingForPlayersList: string;
     continueWaiting: string;

@@ -269,6 +269,9 @@
 
 		logService.ui("[layout] afterNavigate: hiding tooltip");
 		tooltipState.hide();
+		if (to?.url?.pathname) {
+			void checkOnlineSession(to.url.pathname);
+		}
 	});
 
 	// --- URL as State Sync ---

@@ -14,6 +14,7 @@ import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
 import { FirestoreMatchLog } from './FirestoreMatchLog';
 import { replayMatch, initialState, rulesOf } from './matchReplay';
 import { segmentOf, type MatchLog, type MatchMove, type MatchSetup, type MatchSnapshot } from './matchLog';
+import { computeSideState, type ComputedSideState, type RawSideDoc } from './sideState';
 import type {
 	IGameStateSync,
 	SyncableGameState,
@@ -64,13 +65,10 @@ export class MatchLogGameStateSync implements IGameStateSync {
 	#subscribers = new Set<GameStateSyncCallback>();
 
 	#snapshot: MatchSnapshot = { setup: null, moves: [] };
+	#rawSideDocs = new Map<string, RawSideDoc>();
+	#lastScopeKey = '';
 	/** Голоси, заявки й кінець партії — усе, що не є ходом. */
-	#side: {
-		votes: Record<string, VoteType>;
-		finishRequests: Record<string, boolean>;
-		claim: SyncableGameState['noMovesClaim'];
-		over: GameOverPayload | null;
-	} = { votes: {}, finishRequests: {}, claim: null, over: null };
+	#side: ComputedSideState = { votes: {}, finishRequests: {}, claim: null, over: null };
 
 	#connected = false;
 
@@ -109,6 +107,13 @@ export class MatchLogGameStateSync implements IGameStateSync {
 
 		this.#unwatch = this.#log.watch((snapshot) => {
 			this.#snapshot = snapshot;
+			const nextScope = `${segmentOf(snapshot.setup)}:${snapshot.setup?.seed ?? 0}`;
+			if (this.#lastScopeKey && this.#lastScopeKey !== nextScope) {
+				this.#recomputeSide();
+				const mine = this.#rawSideDocs.get(this.#myPlayerId);
+				if (mine && (mine.segment !== this.#segment || mine.seed !== (snapshot.setup?.seed ?? 0))) void this.#clearMine();
+			}
+			this.#lastScopeKey = nextScope;
 			this.#emitState();
 		});
 		this.#watchSide(sessionId);
@@ -363,28 +368,9 @@ export class MatchLogGameStateSync implements IGameStateSync {
 		this.#unsubscribeSide = onSnapshot(
 			collection(doc(db, 'rooms', roomId), 'votes'),
 			(snapshot) => {
-				const votes: Record<string, VoteType> = {};
-				const finishRequests: Record<string, boolean> = {};
-				let claim: SyncableGameState['noMovesClaim'] = null;
-				let over: GameOverPayload | null = null;
-
-				snapshot.forEach((entry) => {
-					const data = entry.data() as {
-						vote?: VoteType;
-						finishRequested?: boolean;
-						claim?: SyncableGameState['noMovesClaim'];
-						over?: GameOverPayload;
-					};
-					if (data.vote) votes[entry.id] = data.vote;
-					if (data.finishRequested) finishRequests[entry.id] = true;
-					if (data.claim) claim = data.claim;
-					// Кінець партії лежить у документі того, ХТО ЙОГО ОГОЛОСИВ, тож
-					// службового `__match` більше немає — саме він і робив цей запис
-					// неможливим (див. `#writeOver`).
-					if (data.over) over = data.over;
-				});
-
-				this.#side = { votes, finishRequests, claim, over };
+				this.#rawSideDocs.clear();
+				snapshot.forEach((entry) => this.#rawSideDocs.set(entry.id, entry.data() as RawSideDoc));
+				this.#recomputeSide();
 				this.#emitState();
 			},
 			(error) => {
@@ -395,17 +381,20 @@ export class MatchLogGameStateSync implements IGameStateSync {
 		);
 	}
 
-	async #writeMine(
-		patch: Record<string, unknown>,
-		playerId = this.#myPlayerId
-	): Promise<void> {
+	#recomputeSide(): void {
+		this.#side = computeSideState(this.#rawSideDocs, this.#segment, this.#snapshot.setup?.seed);
+	}
+
+	async #writeMine(patch: Record<string, unknown>, playerId = this.#myPlayerId): Promise<void> {
 		if (!this.#roomId) return;
-		const db = getFirestoreDb();
-		await setDoc(
-			doc(db, 'rooms', this.#roomId, 'votes', playerId),
-			{ ...patch, at: serverTimestamp() },
-			{ merge: true }
-		);
+		const scope = { segment: this.#segment, seed: this.#snapshot.setup?.seed ?? 0 };
+		await setDoc(doc(getFirestoreDb(), 'rooms', this.#roomId, 'votes', playerId), { ...patch, ...scope, at: serverTimestamp() }, { merge: true });
+	}
+
+	async #clearMine(): Promise<void> {
+		if (!this.#roomId) return;
+		const scope = { segment: this.#segment, seed: this.#snapshot.setup?.seed ?? 0 };
+		await setDoc(doc(getFirestoreDb(), 'rooms', this.#roomId, 'votes', this.#myPlayerId), { vote: deleteField(), finishRequested: deleteField(), claim: deleteField(), over: deleteField(), ...scope }, { merge: true }).catch(() => {});
 	}
 
 	/**
@@ -424,10 +413,10 @@ export class MatchLogGameStateSync implements IGameStateSync {
 	 */
 	async #writeOver(over: GameOverPayload | null | undefined): Promise<void> {
 		if (!this.#roomId) return;
-		const db = getFirestoreDb();
+		const scope = { segment: this.#segment, seed: this.#snapshot.setup?.seed ?? 0 };
 		await setDoc(
-			doc(db, 'rooms', this.#roomId, 'votes', this.#myPlayerId),
-			over ? { over, at: serverTimestamp() } : { over: deleteField() },
+			doc(getFirestoreDb(), 'rooms', this.#roomId, 'votes', this.#myPlayerId),
+			over ? { over, ...scope, at: serverTimestamp() } : { over: deleteField() },
 			{ merge: true }
 		);
 	}

@@ -28,7 +28,12 @@ export class LobbyController {
     get myName() { return this.room?.players[this.myPlayerId || '']?.name || ''; }
     get myPlayer() { return this.room?.players[this.myPlayerId || '']; }
     get playersList(): OnlinePlayer[] { return Object.values(this.room?.players || {}); }
-    get canEditSettings() { return this.amIHost && this.room?.status === 'waiting'; }
+    get canEditSettings() {
+        return (
+            (this.amIHost || Boolean(this.room?.allowGuestSettings)) &&
+            this.room?.status === 'waiting'
+        );
+    }
 
     async initialize(roomId: string) {
         this.cleanup(); // Гарантоване очищення перед новим стартом
@@ -99,7 +104,7 @@ export class LobbyController {
     }
 
     async updateSetting(key: string, value: any) {
-        if (!this.room || !this.amIHost) return;
+        if (!this.room || !this.canEditSettings) return;
         await roomLobbyService.setSetting(this.room.id, key, value);
     }
 

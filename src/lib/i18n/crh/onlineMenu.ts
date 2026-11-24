@@ -60,8 +60,12 @@ export default {
   errors: {
     fetchFailed: "Odalar listesi yüklenemedi",
     createFailed: "Oda yaratılamadı",
-    joinFailed: "Odağa qoşulıp olamadı"
+    joinFailed: "Odağa qoşulıp olamadı",
+    roomNotFound: "Oda tapılmadı ya da silindi"
   },
+  moveTaken: "Raqip daa tez etti",
+  playerLeft: "Oyunçı oyunnı terk etti",
+  connectionLost: "Server ile bağ kesildi",
   waitingForReturn: "{name} keri qaytuvını bekley...",
   waitingForPlayersList: "Oyunçılar Beklenile",
   continueWaiting: "Beklemege Devam Etmek",

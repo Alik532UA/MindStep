@@ -60,8 +60,12 @@ export default {
   errors: {
     fetchFailed: "Не вдалося завантажити список кімнат",
     createFailed: "Не вдалося створити кімнату",
-    joinFailed: "Не вдалося приєднатися до кімнати"
+    joinFailed: "Не вдалося приєднатися до кімнати",
+    roomNotFound: "Кімнату не знайдено або її видалено"
   },
+  moveTaken: "Суперник устиг раніше",
+  playerLeft: "Гравець покинув гру",
+  connectionLost: "Втрачено з'єднання з сервером",
   waitingForReturn: "Очікування повернення {name}...",
   waitingForPlayersList: "Очікування Гравців",
   continueWaiting: "Продовжити чекати",

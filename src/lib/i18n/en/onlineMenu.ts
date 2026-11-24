@@ -60,8 +60,12 @@ export default {
   errors: {
     fetchFailed: "Failed to fetch rooms",
     createFailed: "Failed to create room",
-    joinFailed: "Failed to join room"
+    joinFailed: "Failed to join room",
+    roomNotFound: "Room not found or deleted"
   },
+  moveTaken: "Opponent moved first",
+  playerLeft: "A player left the game",
+  connectionLost: "Connection to server lost",
   waitingForReturn: "Waiting for {name} to return...",
   waitingForPlayersList: "Waiting for Players",
   continueWaiting: "Continue Waiting",
