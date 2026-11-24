@@ -1,7 +1,16 @@
 <script lang="ts">
+	import { dev } from "$app/environment";
+	import { goto } from "$app/navigation";
+	import { resolve } from "$app/paths";
 	import SvgIcons from "$lib/components/SvgIcons.svelte";
 	import NotoEmoji from "$lib/components/NotoEmoji.svelte";
 	import { onMount } from "svelte";
+
+	onMount(() => {
+		if (!dev) {
+			void goto(resolve("/"), { replaceState: true });
+		}
+	});
 
 	// Параметри для динамічного налаштування (5-й варіант)
 	let waveCount = 3;
@@ -14,6 +23,7 @@
 	$: delayBetweenWaves = duration / waveCount;
 </script>
 
+{#if dev}
 <div class="test-container">
 	<h1>Тестування Inward Pulse (Хвилі всередину)</h1>
 
@@ -154,6 +164,7 @@
 		</div>
 	</div>
 </div>
+{/if}
 
 <style>
 	.test-container {

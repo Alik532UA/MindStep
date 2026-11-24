@@ -1,8 +1,18 @@
 <script lang="ts">
+    import { dev } from "$app/environment";
+    import { goto } from "$app/navigation";
+    import { resolve } from "$app/paths";
+    import { onMount } from "svelte";
     import StyledButton from "$lib/components/ui/StyledButton.svelte";
     import "$lib/css/components/modal.css";
     /* FIX: Видалено імпорт видаленого файлу main-menu.css */
     import SvgIcons from "$lib/components/SvgIcons.svelte";
+
+    onMount(() => {
+        if (!dev) {
+            void goto(resolve("/"), { replaceState: true });
+        }
+    });
 
     let keys: string[] = [];
     function logClick(name: string) {
@@ -14,6 +24,7 @@
     }
 </script>
 
+{#if dev}
 <div class="test-container">
     <h1>Button Unification Verification</h1>
 
@@ -226,6 +237,7 @@
         >
     </div>
 </div>
+{/if}
 
 <style>
     .test-container {

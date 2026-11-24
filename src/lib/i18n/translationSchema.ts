@@ -220,9 +220,7 @@ export interface TranslationSchema {
       'online-pro': string;
     };
   };
-  joinRoom: {
-    title: string;
-  };
+  joinRoom: { title: string; subtitle: string; roomIdLabel: string; roomIdPlaceholder: string; missingRoomId: string; browseRooms: string };
   localGame: {
     pickColor: string;
     openPalette: string;
@@ -841,7 +839,5 @@ export interface TranslationSchema {
     testPhrase: string;
     speakModalTitles: string;
   };
-  waitingForPlayer: {
-    title: string;
-  };
+  waitingForPlayer: { title: string; subtitle: string; noRoomSelected: string; goToLobby: string; openRoom: string };
 }
