@@ -140,6 +140,22 @@ export default defineConfig(({ mode }) => {
 		],
 		build: {
 			sourcemap: true,
+			rollupOptions: {
+				output: {
+					manualChunks(id) {
+						if (id.includes('node_modules/@firebase/firestore') || id.includes('node_modules/firebase/firestore')) {
+							return 'firebase-firestore';
+						}
+						if (id.includes('node_modules/@firebase/database') || id.includes('node_modules/firebase/database')) {
+							return 'firebase-rtdb';
+						}
+						if (id.includes('node_modules/@firebase/auth') || id.includes('node_modules/firebase/auth')) {
+							return 'firebase-auth';
+						}
+						return undefined;
+					}
+				}
+			}
 		},
 		test: {
 			// І `.spec.ts`, і `.test.ts`: конвенція проєкту — `.spec.ts`, але

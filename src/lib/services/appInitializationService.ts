@@ -16,7 +16,6 @@ import { storageService } from "$lib/services/storage";
 import { ownCacheNames, unregisterOwnServiceWorkers } from "$lib/services/ownScope";
 
 import { urlSyncService } from "$lib/services/urlSyncService";
-import { authService } from "$lib/services/authService";
 
 const APP_VERSION_KEY = "app_version";
 const VERSION_CHECK_INTERVAL = 15 * 60 * 1000; // 15 minutes
@@ -56,7 +55,7 @@ class AppInitializationService {
          * підписка асинхронна за побудовою, а місця, яким `uid` потрібен ЗАРАЗ,
          * беруть його через `authService.ensureUser()`.
          */
-        void authService.init();
+        void import("$lib/services/authService").then(({ authService }) => authService.init());
 
         // 4. Initialize other services
         initializeTestModeSync();

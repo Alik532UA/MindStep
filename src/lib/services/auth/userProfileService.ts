@@ -1,4 +1,4 @@
-import { doc, getDoc, onSnapshot, setDoc, type Firestore } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, onSnapshot, setDoc, type Firestore } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
 import { getFirestoreDb } from '../firebaseService';
 import { logService } from "../logService.svelte";
@@ -37,12 +37,11 @@ export { userProfileStore } from '$lib/stores/authState.svelte';
 userProfileStore.profile = getInitialProfile();
 
 class UserProfileService {
-    private db: Firestore;
     /** Зняття живої підписки. `null` — її немає. */
     private unwatch: (() => void) | null = null;
 
-    constructor() {
-        this.db = getFirestoreDb();
+    private get db(): Firestore {
+        return getFirestoreDb();
     }
 
     async syncUserProfile(user: User) {
@@ -179,7 +178,11 @@ class UserProfileService {
         this.unwatch = null;
     }
 
-    async updateNickname(name: string, currentUser: User | null) {
+    async updateNickname(
+        name: string,
+        currentUser: User | null,
+        applyDisplayName?: (user: User, displayName: string | null) => Promise<void>
+    ) {
         const nameToSave = (name && name.trim() !== '' && name !== 'Player') ? name : null;
 
         if (userProfileStore.profile) userProfileStore.profile.displayName = nameToSave;
@@ -193,8 +196,9 @@ class UserProfileService {
         if (!currentUser) return;
 
         try {
-            const { updateProfile } = await import('firebase/auth');
-            await updateProfile(currentUser, { displayName: nameToSave });
+            if (applyDisplayName) {
+                await applyDisplayName(currentUser, nameToSave);
+            }
 
             const userRef = doc(this.db, 'users', currentUser.uid);
 
@@ -244,7 +248,6 @@ class UserProfileService {
             logService.warn('[UserProfileService] Public profile not deleted', error);
         });
 
-        const { deleteDoc } = await import('firebase/firestore');
         await Promise.all([
             deleteDoc(doc(this.db, 'users', uid)).catch((error: unknown) => {
                 logService.warn('[UserProfileService] User doc not deleted', error);

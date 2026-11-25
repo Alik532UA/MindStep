@@ -32,12 +32,9 @@
 	// Imports for Menus
 	import FlexibleMenu from "$lib/components/ui/FlexibleMenu/FlexibleMenu.svelte";
 	import type { IMenuItem } from "$lib/components/ui/FlexibleMenu/FlexibleMenu.types";
-	import GameModeModal from "$lib/components/GameModeModal.svelte";
-	import DevMenu from "$lib/components/main-menu/DevMenu.svelte";
-	import FeedbackModal from "$lib/components/modals/FeedbackModal.svelte";
 	import NetworkMonitorWidget from "$lib/components/widgets/test-mode/NetworkMonitorWidget.svelte";
 
-	import { roomService } from "$lib/services/roomService";
+	import { roomSessionService } from "$lib/services/room/roomSessionService";
 	import "$lib/services/commandService";
 	import ToastContainer from "$lib/components/ui/ToastContainer.svelte";
 	import LogCopyButton from "$lib/components/widgets/LogCopyButton.svelte";
@@ -193,7 +190,7 @@
 	let isAbandonedModalOpen = false;
 
 	async function checkOnlineSession(currentPath: string) {
-		const session = roomService.getSession();
+		const session = roomSessionService.getSession();
 
 		if (session.roomId && session.playerId) {
 			const basePath = base || "";

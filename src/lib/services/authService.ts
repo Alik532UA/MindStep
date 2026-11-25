@@ -1,4 +1,4 @@
-import { signInAnonymously, onAuthStateChanged, signOut, type User, type Auth, EmailAuthProvider, GoogleAuthProvider, linkWithCredential, signInWithEmailAndPassword, sendPasswordResetEmail, deleteUser, updatePassword, reauthenticateWithCredential, reauthenticateWithPopup } from 'firebase/auth';
+import { signInAnonymously, onAuthStateChanged, signOut, type User, type Auth, EmailAuthProvider, GoogleAuthProvider, linkWithCredential, linkWithPopup, signInWithCredential, signInWithEmailAndPassword, signInWithPopup, sendPasswordResetEmail, deleteUser, updatePassword, updateProfile, reauthenticateWithCredential, reauthenticateWithPopup } from 'firebase/auth';
 import { getFirebaseAuth } from './firebaseService';
 import { currentUserStore } from '$lib/stores/authState.svelte';
 import { logService } from "./logService.svelte";
@@ -229,8 +229,6 @@ class AuthService {
      */
     async loginWithGoogle(): Promise<boolean> {
         try {
-            const { GoogleAuthProvider, linkWithPopup, signInWithCredential, signInWithPopup } =
-                await import('firebase/auth');
             const provider = new GoogleAuthProvider();
             const user = this.auth.currentUser;
 
@@ -347,7 +345,9 @@ class AuthService {
 
     async updateNickname(name: string) {
         const user = this.auth.currentUser;
-        return userProfileService.updateNickname(name, user);
+        return userProfileService.updateNickname(name, user, (u, displayName) =>
+            updateProfile(u, { displayName })
+        );
     }
 
     /**
