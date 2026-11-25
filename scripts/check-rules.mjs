@@ -141,7 +141,7 @@ async function fsRead(path, token) {
  * @param {number | null} max `limit` запиту; `null` — запит БЕЗ межі
  * @param {string | null} token
  */
-async function fsQuery(collectionId, equals, max, token) {
+async function fsQuery(collectionId, equals, max, token, parentPath = '') {
 	// `raw`, а не `value`: однойменне поле затінило б функцію `value()` вище, і
 	// фільтр поїхав би сирим значенням замість REST-форми.
 	const filters = equals.map(({ path, raw }) => ({
@@ -153,7 +153,8 @@ async function fsQuery(collectionId, equals, max, token) {
 		...(filters.length > 1 ? { where: { compositeFilter: { op: 'AND', filters } } } : {}),
 		...(max === null ? {} : { limit: max })
 	};
-	const res = await fetch(`${FS}:runQuery`, {
+	const base = parentPath ? `${FS}/${parentPath}` : FS;
+	const res = await fetch(`${base}:runQuery`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', ...auth(token) },
 		body: JSON.stringify({ structuredQuery })
@@ -1078,6 +1079,36 @@ const CASES = [
 		name: 'не-господар зносить кімнату',
 		allowed: false,
 		run: () => fsDelete(`rooms/${ROOM}`, guest.token)
+	},
+	{
+		name: 'учасник читає чат кімнати з межею 50',
+		allowed: true,
+		run: () => fsQuery('messages', [], 50, host.token, `rooms/${ROOM}`)
+	},
+	{
+		name: 'читання чату БЕЗ межі (unbounded list)',
+		allowed: false,
+		run: () => fsQuery('messages', [], null, host.token, `rooms/${ROOM}`)
+	},
+	{
+		name: 'створити кімнату зі зайвим полем',
+		allowed: false,
+		run: () => fsCreate('rooms', 'room-extra-field', room({ hostId: outsider.uid, players: { [outsider.uid]: { id: outsider.uid } }, pwn: true }), outsider.token)
+	},
+	{
+		name: 'голос із хибним значенням vote',
+		allowed: false,
+		run: () => fsCreate(`rooms/${ROOM}/votes`, `${guest.uid}-bad-vote`, { vote: 'hack' }, guest.token)
+	},
+	{
+		name: 'голос із зайвим полем (votes schema)',
+		allowed: false,
+		run: () => fsCreate(`rooms/${ROOM}/votes`, guest.uid, { vote: 'continue', evil: 1 }, guest.token)
+	},
+	{
+		name: 'присутність RTDB із зайвим полем ($other)',
+		allowed: false,
+		run: () => dbWrite(`status/${ROOM}/${host.uid}`, { state: 'online', extra: 'junk' }, host.token)
 	},
 
 	// --- знесення останнє: воно прибирає стан для решти ---

@@ -315,12 +315,24 @@ service cloud.firestore {
       allow get: if signedIn();
       allow list: if signedIn() && request.query.limit <= 50;
 
-      /** Створити кімнату можна, лише назвавши господарем СЕБЕ в статусі waiting. */
+      /** Створити кімнату можна, лише назвавши господарем СЕБЕ в статусі waiting і без зайвих полів. */
       allow create: if signedIn()
                     && request.resource.data.hostId == request.auth.uid
                     && request.resource.data.status == 'waiting'
+                    && request.resource.data.isPrivate is bool
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() <= 80
                     && request.auth.uid in request.resource.data.players
-                    && request.resource.data.players.size() <= 8;
+                    && request.resource.data.players.size() <= 8
+                    && (!('maxPlayers' in request.resource.data)
+                        || (request.resource.data.maxPlayers is int
+                            && request.resource.data.maxPlayers >= 2
+                            && request.resource.data.maxPlayers <= 8))
+                    && request.resource.data.keys().hasOnly([
+                         'name', 'hostId', 'status', 'createdAt', 'lastActivity', 'expiresAt',
+                         'isPrivate', 'settingsLocked', 'allowGuestSettings', 'players',
+                         'settings', 'maxPlayers', 'match'
+                       ]);
 
       /*
        * ПРАВКА КІМНАТИ — три різні дозволи, а не один.
@@ -430,7 +442,29 @@ service cloud.firestore {
        */
       match /votes/{playerId} {
         allow read: if memberOfRoom(roomId);
-        allow write: if memberOfRoom(roomId) && playerId == request.auth.uid;
+        allow delete: if memberOfRoom(roomId) && playerId == request.auth.uid;
+        allow create, update: if memberOfRoom(roomId)
+                              && playerId == request.auth.uid
+                              && request.resource.data.keys().hasOnly([
+                                   'vote', 'finishRequested', 'claim', 'over', 'segment', 'seed', 'at'
+                                 ])
+                              && (!('vote' in request.resource.data)
+                                  || request.resource.data.vote in ['continue', 'finish'])
+                              && (!('finishRequested' in request.resource.data)
+                                  || request.resource.data.finishRequested is bool)
+                              && (!('claim' in request.resource.data)
+                                  || request.resource.data.claim == null
+                                  || (request.resource.data.claim is map
+                                      && request.resource.data.claim.keys().size() <= 10))
+                              && (!('over' in request.resource.data)
+                                  || request.resource.data.over == null
+                                  || (request.resource.data.over is map
+                                      && request.resource.data.over.keys().size() <= 10))
+                              && (!('segment' in request.resource.data)
+                                  || (request.resource.data.segment is int
+                                      && request.resource.data.segment >= 0))
+                              && (!('seed' in request.resource.data)
+                                  || request.resource.data.seed is number);
       }
 
       /**
@@ -453,7 +487,10 @@ service cloud.firestore {
        * НІКОЛИ, тож без такого запиту позитивний випадок виглядав би забороненим.
        */
       match /messages/{messageId} {
-        allow read: if signedIn() && (roomId == 'global-chat' || memberOfRoom(roomId));
+        allow get: if signedIn() && (roomId == 'global-chat' || memberOfRoom(roomId));
+        allow list: if signedIn()
+                    && request.query.limit <= 100
+                    && (roomId == 'global-chat' || memberOfRoom(roomId));
         allow create: if signedIn()
                       && (roomId == 'global-chat' || memberOfRoom(roomId))
                       && request.resource.data.senderId == request.auth.uid
