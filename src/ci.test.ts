@@ -219,6 +219,16 @@ describe('CI', () => {
 			`workflow кличе скрипт, якого немає — крок упаде на push: ${missing.join(', ')}`
 		).toEqual([]);
 	});
+
+	it('гейт правил Firebase виконується на PR і явно передає --config firebase.json', () => {
+		const prWorkflow = readWorkflow('ci.yml');
+		expect(prWorkflow, 'ci.yml має запускати check:rules на Pull Request').toContain('check:rules');
+		expect(prWorkflow, 'ci.yml має встановлювати Java для емулятора Firestore/RTDB').toContain('setup-java');
+		expect(
+			scripts['check:rules'],
+			'check:rules без --config firebase.json може запустити емулятор з відкритими правилами'
+		).toContain('--config firebase.json');
+	});
 });
 
 /**

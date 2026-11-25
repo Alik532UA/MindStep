@@ -2,7 +2,7 @@
   "name": "mindstep",
   "description": "A multi-game platform with 'Survive', 'Arena', and 'Maze' modes.",
   "private": true,
-  "version": "0.5.1042",
+  "version": "0.5.1043",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -22,7 +22,7 @@
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "check:build": "node scripts/check-build.mjs",
     "check:tests": "node scripts/check-test-discovery.mjs",
-    "check:rules": "firebase emulators:exec --project demo-mindstep --only firestore,database,auth \"node scripts/check-rules.mjs\"",
+    "check:rules": "firebase emulators:exec --config firebase.json --project demo-mindstep --only firestore,database,auth \"node scripts/check-rules.mjs\"",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "lint:knip": "knip",
