@@ -29,6 +29,7 @@ export class FirestoreMatchLog implements MatchLog {
 	#setup: MatchSetup | null = null;
 	#moves = new Map<string, MatchMove>();
 	#listeners = new Set<(snapshot: MatchSnapshot) => void>();
+	#errorListeners = new Set<(error: unknown) => void>();
 	#unsubscribeRoom: Unsubscribe | null = null;
 	#unsubscribeMoves: Unsubscribe | null = null;
 	/** Чи вже приїхали ОБИДВА джерела. До того знімок віддавати не можна. */
@@ -39,12 +40,14 @@ export class FirestoreMatchLog implements MatchLog {
 		this.#roomId = roomId;
 	}
 
-	watch(onSnapshotCallback: (snapshot: MatchSnapshot) => void): () => void {
+	watch(onSnapshotCallback: (snapshot: MatchSnapshot) => void, onError?: (error: unknown) => void): () => void {
 		this.#listeners.add(onSnapshotCallback);
+		if (onError) this.#errorListeners.add(onError);
 		if (this.#gotRoom && this.#gotMoves) onSnapshotCallback(this.#snapshot());
 		this.#subscribe();
 		return () => {
 			this.#listeners.delete(onSnapshotCallback);
+			if (onError) this.#errorListeners.delete(onError);
 			if (this.#listeners.size === 0) this.cleanup();
 		};
 	}
@@ -62,8 +65,11 @@ export class FirestoreMatchLog implements MatchLog {
 			await setDoc(ref, { ...move, at: serverTimestamp() });
 			return true;
 		} catch (error) {
+			const code = error && typeof error === 'object' && 'code' in error ? String((error as { code?: unknown }).code) : '';
 			const denied =
-				error instanceof Error && /permission|denied|already exists/i.test(error.message ?? '');
+				code === 'permission-denied' ||
+				code === 'already-exists' ||
+				(error instanceof Error && /permission|denied|already exists/i.test(error.message ?? ''));
 			if (!denied) {
 				/*
 				 * Решту кидаємо далі. Загальний `catch { return false }` перетворював би
@@ -113,9 +119,15 @@ export class FirestoreMatchLog implements MatchLog {
 		this.#unsubscribeRoom = null;
 		this.#unsubscribeMoves = null;
 		this.#listeners.clear();
+		this.#errorListeners.clear();
 		this.#moves.clear();
 		this.#gotRoom = false;
 		this.#gotMoves = false;
+	}
+
+	#notifyError(label: string, error: unknown): void {
+		logService.error(`[FirestoreMatchLog] ${label}`, error);
+		for (const listener of this.#errorListeners) listener(error);
 	}
 
 	#subscribe(): void {
@@ -128,10 +140,14 @@ export class FirestoreMatchLog implements MatchLog {
 			(snapshot) => {
 				const data = snapshot.data();
 				this.#setup = (data?.match as MatchSetup | undefined) ?? null;
+				const activeSegment = segmentOf(this.#setup);
+				for (const [key, move] of this.#moves) {
+					if ((move.segment ?? 0) < activeSegment) this.#moves.delete(key);
+				}
 				this.#gotRoom = true;
 				this.#emit();
 			},
-			(error) => logService.error('[FirestoreMatchLog] room subscription failed', error)
+			(error) => this.#notifyError('room subscription failed', error)
 		);
 
 		this.#unsubscribeMoves = onSnapshot(
@@ -152,7 +168,7 @@ export class FirestoreMatchLog implements MatchLog {
 				this.#gotMoves = true;
 				this.#emit();
 			},
-			(error) => logService.error('[FirestoreMatchLog] moves subscription failed', error)
+			(error) => this.#notifyError('moves subscription failed', error)
 		);
 	}
 

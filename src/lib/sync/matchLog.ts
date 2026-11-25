@@ -147,7 +147,7 @@ export interface MatchSnapshot {
  */
 export interface MatchLog {
 	/** Підписка на знімки. Повертає відписку. */
-	watch(onSnapshot: (snapshot: MatchSnapshot) => void): () => void;
+	watch(onSnapshot: (snapshot: MatchSnapshot) => void, onError?: (error: unknown) => void): () => void;
 
 	/**
 	 * Дописати хід.

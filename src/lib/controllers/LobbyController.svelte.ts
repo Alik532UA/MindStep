@@ -21,6 +21,7 @@ import { base } from '$app/paths';
 export class LobbyController {
     private roomUnsubscribe: (() => void) | null = null;
     private currentRoomId: string | null = null;
+    private isStarting = false;
 
     room = $state<OnlineRoom | null>(null);
     error = $state<string | null>(null);
@@ -131,10 +132,15 @@ export class LobbyController {
     }
 
     async startGame() {
-        if (!this.room || !this.amIHost) return;
-        await roomLobbyService.setStatus(this.room.id, 'playing');
-        // Навігація до гри відбудеться через onSnapshot або вручну
-        goto(`${base}/game/online?roomId=${this.room.id}&from=lobby`);
+        if (!this.room || !this.amIHost || this.isStarting) return;
+        this.isStarting = true;
+        try {
+            await roomLobbyService.setStatus(this.room.id, 'playing');
+            // Навігація до гри відбудеться через onSnapshot або вручну
+            goto(`${base}/game/online?roomId=${this.room.id}&from=lobby`);
+        } finally {
+            this.isStarting = false;
+        }
     }
 
     async updateSetting(key: string, value: any) {

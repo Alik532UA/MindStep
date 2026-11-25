@@ -28,6 +28,7 @@ import { OnlinePresenceManager } from './online/OnlinePresenceManager';
 
 import { navigationService } from '$lib/services/navigationService';
 import { BoardStateSchema, PlayerStateSchema, ScoreStateSchema } from '$lib/schemas/gameStateSchema';
+import { classifyNetProblem } from '$lib/utils/netProblem';
 
 export class OnlineGameMode extends BaseGameMode {
   /**
@@ -50,6 +51,7 @@ export class OnlineGameMode extends BaseGameMode {
   private myPlayerIndex: number = -1;
   private isApplyingRemoteState: boolean = false;
   private isEndingGame: boolean = false;
+  private isSubmittingMove: boolean = false;
   private roomData: Room | null = null;
 
   constructor() {
@@ -118,7 +120,7 @@ export class OnlineGameMode extends BaseGameMode {
     this.amIHost = this.roomData.hostId === this.myPlayerId;
     const seats = orderOnlineSeats(Object.values(this.roomData.players), this.roomData.hostId);
     const idx = seats.findIndex((p) => p.id === this.myPlayerId);
-    this.myPlayerIndex = idx >= 0 ? idx : (this.amIHost ? 0 : 1);
+    this.myPlayerIndex = idx >= 0 ? idx : -1;
 
     uiState.update(s => ({
       ...s,
@@ -329,7 +331,7 @@ export class OnlineGameMode extends BaseGameMode {
 
   async handlePlayerMove(direction: MoveDirectionType, distance: number, onEndCallback?: () => void): Promise<void> {
     const pState = playerState.state;
-    if (!pState || this.myPlayerIndex === -1) return;
+    if (!pState || this.myPlayerIndex === -1 || this.isEndingGame || uiState.state.isGameOver || this.isSubmittingMove) return;
 
     const currentPlayer = pState.players[pState.currentPlayerIndex];
     logService.GAME_MODE(`[OnlineGameMode.handlePlayerMove] Called: playerIndex=${pState.currentPlayerIndex}, playerName=${currentPlayer?.name}, playerType=${currentPlayer?.type}, myIndex=${this.myPlayerIndex}, direction=${direction}, distance=${distance}`);
@@ -340,78 +342,41 @@ export class OnlineGameMode extends BaseGameMode {
       return;
     }
 
-    /*
-     * НЕМОЖЛИВИЙ ХІД ЗАВЕРШУЄ ПАРТІЮ, а не тихо зникає.
-     *
-     * Скарга автора: в онлайні хід за межі дошки натискається й не робиться, і
-     * гра не завершується — а в соло й у місцевій грі завершується. Так і було, і
-     * причина в тому, що онлайн ходив ІНШИМ шляхом: місцева гра питає рушій і на
-     * відмову йде в `onPlayerMoveFailure` (фігура вилітає за край, партія
-     * закінчується «вийшов за межі»), а онлайн рушія не питав узагалі — дописував
-     * хід у журнал, а вже перепрогін його відкидав. Відкинутий хід нічого не
-     * означає: дошка стоїть, черга не йде, партія триває вічно.
-     *
-     * Тому перевірка тут, ПЕРЕД записом, і далі той самий шлях, що в місцевій грі:
-     * правило «вийшов за межі — програв» однакове в усіх режимах, і тепер воно
-     * буквально один код, а не два.
-     *
-     * У журнал такий хід НЕ дописується. Він і не потрібен там: перепрогін усе
-     * одно відкинув би його, а стерти запис правила не дають — тобто в кожному
-     * наступному перепрогоні він лежав би мертвим рядком. Суперник дізнається про
-     * кінець партії тим самим шляхом, яким дізнається про «суперник вийшов»:
-     * подія `GameOver` їде в бічний документ (`OnlineGameEventManager`).
-     */
-    if (!this.engine) this.initEngine();
-    const bState = boardState.state;
-    const sState = scoreState.state;
-    const uState = uiState.state;
-    if (this.engine && bState && sState && uState && bState.playerRow !== null) {
-      this.engine.updateSettings(gameSettingsState.state);
-      const probe = this.engine.performMove(
-        { ...bState, ...pState, ...sState, ...uState },
-        direction,
-        distance,
-        pState.currentPlayerIndex,
-        'online'
-      );
-      if (!probe.success) {
-        logService.GAME_MODE(
-          `[OnlineGameMode] Хід неможливий (${probe.reason}) — партія завершується`
-        );
-        await this.onPlayerMoveFailure(probe.reason, direction, distance);
-        onEndCallback?.();
-        return;
+    this.isSubmittingMove = true;
+    try {
+      if (!this.engine) this.initEngine();
+      const bState = boardState.state;
+      const sState = scoreState.state;
+      const uState = uiState.state;
+      if (this.engine && bState && sState && uState && bState.playerRow !== null) {
+        this.engine.updateSettings(gameSettingsState.state);
+        const probe = this.engine.performMove({ ...bState, ...pState, ...sState, ...uState }, direction, distance, pState.currentPlayerIndex, 'online');
+        if (!probe.success) {
+          logService.GAME_MODE(`[OnlineGameMode] Хід неможливий (${probe.reason}) — партія завершується`);
+          await this.onPlayerMoveFailure(probe.reason, direction, distance);
+          onEndCallback?.();
+          return;
+        }
       }
-    }
 
-    /*
-     * КЛІК НЕ ЗМІНЮЄ ДОШКУ. Він дописує хід у журнал, а дошка ворухнеться, коли
-     * хід приїде назад перепрогоном.
-     *
-     * Це не педантизм і не «повільніше»: Firestore відбиває власний запис
-     * одразу, тож на око різниці немає. Різниця в тому, чого більше НЕ ПОТРІБНО.
-     * Доти хід застосовувався локально, а потім увесь стан пхався в базу — і
-     * два стани доводилося примиряти. Саме на цьому тут виросли захисні періоди,
-     * прапорці «перемогу вже оголошено» й комментарі `// FIX: race condition`.
-     * З одним джерелом правди примиряти нічого.
-     */
-    const accepted = await this.stateSync?.appendMove(direction, distance);
+      const accepted = await this.stateSync?.appendMove(direction, distance);
+      if (accepted === false) {
+        logService.GAME_MODE('[OnlineGameMode] Хід не зараховано: номер уже зайнято');
+        notificationService.show({ type: 'warning', messageKey: 'onlineMenu.moveTaken' });
+      }
 
-    if (accepted === false) {
-      /*
-       * Номер уже зайнятий — тобто суперник устиг раніше, і ЦЕЙ хід не
-       * відбувся. Не помилка: журнал і є правда. Мовчати тут не можна — людина
-       * натиснула й мусить розуміти, чому нічого не сталося.
-       */
-      logService.GAME_MODE('[OnlineGameMode] Хід не зараховано: номер уже зайнято');
-      notificationService.show({ type: 'warning', messageKey: 'onlineMenu.moveTaken' });
-    }
+      onEndCallback?.();
 
-    onEndCallback?.();
-
-    // Implicit Heartbeat: Хід підтверджує присутність. Не чекаємо завершення.
-    if (this.roomId && this.myPlayerId) {
-      roomPlayerService.sendHeartbeat(this.roomId, this.myPlayerId).catch(() => { });
+      // Implicit Heartbeat: Хід підтверджує присутність. Не чекаємо завершення.
+      if (this.roomId && this.myPlayerId) {
+        roomPlayerService.sendHeartbeat(this.roomId, this.myPlayerId).catch(() => {});
+      }
+    } catch (error) {
+      logService.error('[OnlineGameMode] Move submission failed:', error);
+      notificationService.show({ type: 'error', messageKey: classifyNetProblem(error, { fallbackKey: 'onlineMenu.connectionLost' }).messageKey });
+      onEndCallback?.();
+    } finally {
+      this.isSubmittingMove = false;
     }
   }
 
@@ -575,17 +540,17 @@ export class OnlineGameMode extends BaseGameMode {
 
     const previousPlayerIndex = playerState.state?.currentPlayerIndex;
 
-    if (this.reconciler) {
-      this.reconciler.apply(remoteState);
+    if (this.reconciler) this.reconciler.apply(remoteState);
+
+    const authoritativeSeat = this.myPlayerId ? this.stateSync?.getPlayerSeatIndex(this.myPlayerId) : null;
+    if (authoritativeSeat !== null && authoritativeSeat !== undefined && authoritativeSeat !== this.myPlayerIndex) {
+      this.myPlayerIndex = authoritativeSeat;
+      uiState.update(s => ({ ...s, onlinePlayerIndex: authoritativeSeat }));
     }
 
-    if (this.matchController) {
-      this.matchController.checkVotes(remoteState);
-    }
+    if (this.matchController) this.matchController.checkVotes(remoteState);
 
-    if (remoteState.settings && remoteState.settings.turnDuration) {
-      this.turnDuration = remoteState.settings.turnDuration;
-    }
+    if (remoteState.settings?.turnDuration) this.turnDuration = remoteState.settings.turnDuration;
 
     const newPlayerIndex = remoteState.playerState.currentPlayerIndex;
     const isNewTurn = previousPlayerIndex !== newPlayerIndex;

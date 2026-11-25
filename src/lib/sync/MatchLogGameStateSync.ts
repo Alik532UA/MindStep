@@ -231,6 +231,11 @@ export class MatchLogGameStateSync implements IGameStateSync {
 	 * Повертає `null`, доки господар не написав опис: партії ще немає, і показувати
 	 * нема чого.
 	 */
+	getPlayerSeatIndex(playerId: string): number | null {
+		const ids = this.#snapshot.setup?.playerIds;
+		return ids ? ids.indexOf(playerId) : null;
+	}
+
 	pullSync(): SyncableGameState | null {
 		const setup = this.#snapshot.setup;
 		if (!setup) return null;
