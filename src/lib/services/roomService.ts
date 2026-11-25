@@ -16,6 +16,7 @@ import { RoomError, AuthError } from '$lib/models/errors';
 import { ensureNumber } from '$lib/utils/timeUtils';
 import { activityStamp, sweepOwnExpiredRooms } from '$lib/services/room/roomLifetime';
 import { generateRoomId } from '$lib/utils/roomId';
+import { classifyNetProblem, withRetry, type NetProblem } from '$lib/utils/netProblem';
 
 const ROOM_TIMEOUT_MS = 600000;
 const MAX_PLAYERS = 8;
@@ -23,6 +24,7 @@ const MAX_PLAYERS = 8;
 export type { ChatMessage };
 
 class RoomService {
+    lastPublicRoomsProblem: NetProblem | null = null;
 
     // --- Room CRUD ---
 
@@ -186,31 +188,22 @@ class RoomService {
      * невдача називається невдачею, а порожнеча — порожнечею.
      */
     async getPublicRooms(): Promise<{ rooms: RoomSummary[], latestCreatedAt?: number, unavailable?: boolean }> {
-        /*
-         * СПЕРШУ ВХІД, і лише потім запит: правило `allow list` вимагає
-         * авторизованого, а анонімний вхід тут асинхронний. Без цього рядка
-         * перший запит лобі йшов без користувача й отримував відмову — саме це
-         * й ламало екран онлайну.
-         */
         const user = await authService.ensureUser();
         if (!user) {
             logService.error('[RoomService] Немає користувача — перелік кімнат не читається');
+            this.lastPublicRoomsProblem = classifyNetProblem(new AuthError('Authentication required'), { fallbackKey: 'onlineMenu.errors.fetchFailed' });
             return { rooms: [], unavailable: true };
         }
 
         try {
-            const [querySnapshot, statsData] = await roomFirestoreService.getPublicRoomsQuerySnapshot();
+            const [querySnapshot, statsData] = await withRetry(() => roomFirestoreService.getPublicRoomsQuerySnapshot(), { attempts: 2, baseDelayMs: 300 });
             const result = this.processRoomsSnapshot(querySnapshot);
-            
-            const globalLastCreated = statsData?.lastRoomCreatedAt || 0;
-            const finalLatestCreatedAt = Math.max(result.latestCreatedAt || 0, globalLastCreated);
-
-            return {
-                rooms: result.rooms,
-                latestCreatedAt: finalLatestCreatedAt > 0 ? finalLatestCreatedAt : undefined
-            };
+            const finalLatestCreatedAt = Math.max(result.latestCreatedAt || 0, statsData?.lastRoomCreatedAt || 0);
+            this.lastPublicRoomsProblem = null;
+            return { rooms: result.rooms, latestCreatedAt: finalLatestCreatedAt > 0 ? finalLatestCreatedAt : undefined };
         } catch (error) {
             errorHandlerService.handle(error, { context: 'RoomService:GetPublicRooms', showToast: false });
+            this.lastPublicRoomsProblem = classifyNetProblem(error, { fallbackKey: 'onlineMenu.errors.fetchFailed' });
             return { rooms: [], unavailable: true };
         }
     }
@@ -232,9 +225,7 @@ class RoomService {
      * того, як екран зник, і читав би базу далі — за рахунок власника проєкту й із
      * викликом у знищений компонент.
      */
-    subscribeToPublicRooms(
-        callback: (data: { rooms: RoomSummary[], latestCreatedAt?: number, unavailable?: boolean }) => void
-    ): Unsubscribe {
+    subscribeToPublicRooms(callback: (data: { rooms: RoomSummary[], latestCreatedAt?: number, unavailable?: boolean }) => void): Unsubscribe {
         let stop: Unsubscribe | null = null;
         let cancelled = false;
 
@@ -242,43 +233,38 @@ class RoomService {
             if (cancelled) return;
             if (!user) {
                 logService.error('[RoomService] Немає користувача — живий перелік не відкривається');
+                this.lastPublicRoomsProblem = classifyNetProblem(new AuthError('Authentication required'), { fallbackKey: 'onlineMenu.errors.fetchFailed' });
                 callback({ rooms: [], unavailable: true });
                 return;
             }
 
             stop = roomFirestoreService.subscribeToPublicRooms(
                 (snapshot) => {
-                    const result = this.processRoomsSnapshot(snapshot);
-                    callback(result);
+                    this.lastPublicRoomsProblem = null;
+                    callback(this.processRoomsSnapshot(snapshot));
                 },
                 (error) => {
                     errorHandlerService.handle(error, { context: 'RoomService:SubscribePublicRooms', showToast: false });
+                    this.lastPublicRoomsProblem = classifyNetProblem(error, { fallbackKey: 'onlineMenu.errors.fetchFailed' });
                     // Та сама межа, що вище: «не прочиталося» ≠ «нікого немає».
                     callback({ rooms: [], unavailable: true });
                 }
             );
         });
 
-        return () => {
-            cancelled = true;
-            stop?.();
-            stop = null;
-        };
+        return () => { cancelled = true; stop?.(); stop = null; };
     }
 
     async joinRoom(roomId: string, playerName: string): Promise<string> {
         logService.init(`[RoomService] joinRoom START. Room: ${roomId}`);
-        
         let currentUser = authService.getCurrentUser();
         if (!currentUser) {
             logService.init("[RoomService] joinRoom: Not authenticated. Performing quick sign-in...");
             currentUser = await authService.signInAnonymously();
         }
-        
         const playerId = currentUser.uid;
-
         try {
-            const roomData = await roomFirestoreService.getRoomDoc(roomId);
+            const roomData = await withRetry(() => roomFirestoreService.getRoomDoc(roomId), { attempts: 2, baseDelayMs: 300 });
 
             if (!roomData) throw new RoomError('Room not found', 'NOT_FOUND', { roomId });
 
@@ -353,17 +339,16 @@ class RoomService {
         }
     }
 
-    subscribeToRoom(roomId: string, callback: (room: Room | null) => void): Unsubscribe {
+    subscribeToRoom(roomId: string, callback: (room: Room | null) => void, onError?: (problem: NetProblem) => void): Unsubscribe {
         return roomFirestoreService.subscribeToRoom(
             roomId,
             (room) => {
-                if (!room) {
-                    logService.init(`[RoomService] Room ${roomId} deleted or not found`);
-                }
+                if (!room) logService.init(`[RoomService] Room ${roomId} deleted or not found`);
                 callback(room);
             },
             (error) => {
                 errorHandlerService.handle(error, { context: 'RoomService:SubscribeRoom', showToast: false });
+                onError?.(classifyNetProblem(error, { fallbackKey: 'onlineMenu.errors.fetchFailed' }));
             }
         );
     }

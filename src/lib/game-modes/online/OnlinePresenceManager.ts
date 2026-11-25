@@ -10,6 +10,7 @@ import { uiState } from '$lib/stores/uiState.svelte';
 import { gameOverState } from '$lib/stores/gameOverState.svelte';
 import { isMatchFinished } from './matchFinished';
 import { ensureNumber } from "$lib/utils/timeUtils";
+import { bindOnlineRecovery } from "$lib/utils/netProblem";
 
 type DisconnectHandler = (playerId: string, disconnectStartedAt: number) => void;
 type ReconnectHandler = (playerId: string) => void;
@@ -35,6 +36,7 @@ export class OnlinePresenceManager {
      */
     private unsubscribeFromConnection: (() => void) | null = null;
     private unsubscribeFromStore: (() => void) | null = null;
+    private unsubscribeFromBrowserRecovery: (() => void) | null = null;
     private rtStatuses: Record<string, { state: string, last_changed: number }> = {};
     private playerNamesCache: Record<string, string> = {};
 
@@ -115,37 +117,26 @@ export class OnlinePresenceManager {
 
     public start(): void {
         logService.presence(`[Presence] Starting... Grace period: ${this.PRESENCE_GRACE_PERIOD_MS}ms`);
-        this.startHeartbeat();
+        this.heartbeatInterval = setInterval(() => this.sendHeartbeatPulse(), this.HEARTBEAT_MS);
+        this.sendHeartbeatPulse();
         this.startRealtimePresence();
-        this.startMonitoring();
+        this.unsubscribeFromBrowserRecovery = bindOnlineRecovery(() => this.sendHeartbeatPulse());
+        this.ensureMonitoringState();
     }
 
     public stop(): void {
         logService.presence('[Presence] Stopping...');
-
-        if (this.heartbeatInterval) {
-            clearInterval(this.heartbeatInterval);
-            this.heartbeatInterval = null;
-        }
-        if (this.monitorInterval) {
-            clearInterval(this.monitorInterval);
-            this.monitorInterval = null;
-        }
-        if (this.unsubscribeFromRtdb) {
-            this.unsubscribeFromRtdb();
-            this.unsubscribeFromRtdb = null;
-        }
-        if (this.unsubscribeFromConnection) {
-            this.unsubscribeFromConnection();
-            this.unsubscribeFromConnection = null;
-        }
-        if (this.unsubscribeFromStore) {
-            this.unsubscribeFromStore();
-            this.unsubscribeFromStore = null;
-        }
+        if (this.heartbeatInterval) clearInterval(this.heartbeatInterval);
+        if (this.monitorInterval) clearInterval(this.monitorInterval);
+        this.heartbeatInterval = null;
+        this.monitorInterval = null;
+        [this.unsubscribeFromRtdb, this.unsubscribeFromConnection, this.unsubscribeFromStore, this.unsubscribeFromBrowserRecovery].forEach((fn) => fn?.());
+        this.unsubscribeFromRtdb = null;
+        this.unsubscribeFromConnection = null;
+        this.unsubscribeFromStore = null;
+        this.unsubscribeFromBrowserRecovery = null;
         reconnectionState.reset();
-
-        presenceService.setOffline(this.config.roomId, this.config.myPlayerId).catch(() => { });
+        presenceService.setOffline(this.config.roomId, this.config.myPlayerId).catch(() => {});
     }
 
     private startRealtimePresence(): void {
@@ -196,6 +187,8 @@ export class OnlinePresenceManager {
     }
 
     public handleRoomUpdate(room: Room): void {
+        // Міграція хоста може статися між або під час матчів: оновлюємо сторож одразу.
+        this.ensureMonitoringState();
         if (room.status !== 'playing') return;
 
         const timeSinceStart = Date.now() - this.startedAt;
@@ -213,15 +206,20 @@ export class OnlinePresenceManager {
         players.forEach(p => {
             if (p.id === this.config.myPlayerId) return;
 
-            if (p.isDisconnected) {
-                const rtStatus = this.rtStatuses[p.id];
-                const isRtOnline = rtStatus && rtStatus.state === 'online';
+            const rtStatus = this.rtStatuses[p.id];
+            const isRtOnline = rtStatus && rtStatus.state === 'online';
+            const isRtOffline = rtStatus && rtStatus.state === 'offline';
 
+            if (p.isDisconnected) {
                 if (!isRtOnline) {
                     this.triggerDisconnect(p.id, ensureNumber(p.disconnectStartedAt) || Date.now());
                 } else {
                     this.triggerReconnect(p.id);
                 }
+            } else if (isRtOffline) {
+                // Якщо впав сам хост, у Firestore його isDisconnected може лишатися false:
+                // не даємо черговому snapshot-у стерти офлайн-сигнал RTDB.
+                this.triggerDisconnect(p.id, ensureNumber(rtStatus.last_changed) || Date.now());
             } else {
                 this.triggerReconnect(p.id);
             }
@@ -236,77 +234,58 @@ export class OnlinePresenceManager {
         });
     }
 
-    private startHeartbeat(): void {
-        const send = async () => {
-            if (!this.heartbeatInterval) return;
-            try {
-                await roomPlayerService.sendHeartbeat(this.config.roomId, this.config.myPlayerId);
-            } catch (e: any) {
-                if (e.code === 'not-found' || e.message?.includes('No document to update')) {
-                    this.stop();
-                }
-            }
-        };
-        send();
-        this.heartbeatInterval = setInterval(send, this.HEARTBEAT_MS);
+    private sendHeartbeatPulse(): void {
+        if (!this.heartbeatInterval) return;
+        void roomPlayerService.sendHeartbeat(this.config.roomId, this.config.myPlayerId).catch((e: unknown) => {
+            const err = e as { code?: string; message?: string };
+            if (err?.code === 'not-found' || err?.message?.includes('No document to update')) this.stop();
+        });
+    }
+
+    private ensureMonitoringState(): void {
+        if (this.config.isHost()) {
+            if (!this.monitorInterval) this.startMonitoring();
+        } else if (this.monitorInterval) {
+            clearInterval(this.monitorInterval);
+            this.monitorInterval = null;
+        }
+    }
+
+    private async tryPresenceAction(label: string, action: () => Promise<void>): Promise<void> {
+        try {
+            await action();
+        } catch (e) {
+            // Мережевий збій тут очікуваний (гравець саме й відпадає), тому warn, а не error.
+            logService.warn(`[Presence] ${label}`, e);
+        }
     }
 
     private startMonitoring(): void {
         if (!this.config.isHost()) return;
-
         this.monitorInterval = setInterval(async () => {
-            if (!this.config.isHost()) return;
-            const timeSinceStart = Date.now() - this.startedAt;
-            if (timeSinceStart < this.PRESENCE_GRACE_PERIOD_MS) return;
-
+            if (!this.config.isHost() || Date.now() - this.startedAt < this.PRESENCE_GRACE_PERIOD_MS) return;
             const now = Date.now();
-            const players = this.config.getPlayers();
-
-            for (const player of players) {
+            for (const player of this.config.getPlayers()) {
                 if (player.id === this.config.myPlayerId) continue;
-
-                const lastSeen = ensureNumber(player.lastSeen || player.joinedAt);
-                const timeSinceSeen = now - lastSeen;
-
+                const timeSinceSeen = now - ensureNumber(player.lastSeen || player.joinedAt);
                 const rtStatus = this.rtStatuses[player.id];
-                const isRtOffline = rtStatus && rtStatus.state === 'offline';
-                const isRtOnline = rtStatus && rtStatus.state === 'online';
+                const isRtOffline = rtStatus?.state === 'offline';
+                const isRtOnline = rtStatus?.state === 'online';
 
                 if (!player.isDisconnected) {
-                    if (isRtOnline) continue;
-                    const shouldMarkDisconnected = isRtOffline || timeSinceSeen > this.DISCONNECT_THRESHOLD_MS;
-
-                    if (shouldMarkDisconnected) {
-                        try {
-                            await roomPlayerService.updatePlayer(this.config.roomId, player.id, {
-                                isDisconnected: true,
-                                disconnectStartedAt: now
-                            });
-                        } catch (e) {
-                            // Мережевий збій тут очікуваний (гравець саме й
-                            // відпадає), тому warn, а не error — інакше кожен
-                            // офлайн виглядав би поломкою застосунку.
-                            logService.warn('[Presence] не вдалося позначити гравця відключеним', e);
-                        }
+                    if (!isRtOnline && (isRtOffline || timeSinceSeen > this.DISCONNECT_THRESHOLD_MS)) {
+                        await this.tryPresenceAction('не вдалося позначити гравця відключеним', () =>
+                            roomPlayerService.updatePlayer(this.config.roomId, player.id, { isDisconnected: true, disconnectStartedAt: now })
+                        );
                     }
-                } else {
-                    if (isRtOnline || timeSinceSeen < (this.DISCONNECT_THRESHOLD_MS / 2)) {
-                        try {
-                            await roomPlayerService.updatePlayer(this.config.roomId, player.id, {
-                                isDisconnected: false,
-                                disconnectStartedAt: undefined
-                            });
-                        } catch (e) {
-                            logService.warn('[Presence] не вдалося позначити гравця онлайн', e);
-                        }
-                    }
-                    else if (player.disconnectStartedAt && (now - ensureNumber(player.disconnectStartedAt) > this.KICK_TIMEOUT_MS)) {
-                        try {
-                            await roomPlayerService.leaveRoom(this.config.roomId, player.id);
-                        } catch (e) {
-                            logService.warn('[Presence] не вдалося виключити гравця з кімнати', e);
-                        }
-                    }
+                } else if (isRtOnline || timeSinceSeen < this.DISCONNECT_THRESHOLD_MS / 2) {
+                    await this.tryPresenceAction('не вдалося позначити гравця онлайн', () =>
+                        roomPlayerService.updatePlayer(this.config.roomId, player.id, { isDisconnected: false, disconnectStartedAt: undefined })
+                    );
+                } else if (player.disconnectStartedAt && now - ensureNumber(player.disconnectStartedAt) > this.KICK_TIMEOUT_MS) {
+                    await this.tryPresenceAction('не вдалося виключити гравця з кімнати', () =>
+                        roomPlayerService.leaveRoom(this.config.roomId, player.id)
+                    );
                 }
             }
         }, this.MONITOR_MS);

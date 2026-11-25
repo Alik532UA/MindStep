@@ -5,6 +5,8 @@
     import StyledButton from "$lib/components/ui/StyledButton.svelte";
     import { logService } from "$lib/services/logService.svelte";
     import type { RoomSummary } from "$lib/types/online";
+    import type { TranslationKey } from "$lib/types/i18n";
+    import { classifyNetProblem, type NetProblem } from "$lib/utils/netProblem";
     import { goto } from "$app/navigation";
     import { base } from "$app/paths";
 
@@ -23,6 +25,8 @@
      * вікні й не мала жодної підказки, що читання взагалі не відбулося.
      */
     let unavailable = $state(false);
+    let unavailableProblem = $state<NetProblem | null>(null);
+    let joinErrorKey = $state<TranslationKey | null>(null);
     let isLoading = $state(true);
     let isJoining = $state<string | null>(null);
 
@@ -36,13 +40,16 @@
      */
     async function fetchRooms() {
         isLoading = true;
+        joinErrorKey = null;
         try {
             const result = await roomService.getPublicRooms();
             rooms = result.rooms;
             unavailable = result.unavailable === true;
+            unavailableProblem = unavailable ? roomService.lastPublicRoomsProblem : null;
         } catch (error) {
             logService.error("Failed to fetch rooms:", error);
             unavailable = true;
+            unavailableProblem = classifyNetProblem(error, { fallbackKey: "onlineMenu.errors.fetchFailed" });
         } finally {
             isLoading = false;
         }
@@ -50,11 +57,13 @@
 
     async function handleJoin(roomId: string) {
         isJoining = roomId;
+        joinErrorKey = null;
         try {
             await roomService.joinRoom(roomId, playerName);
             await goto(`${base}/online/lobby/${roomId}`);
         } catch (error) {
             logService.error("Failed to join room:", error);
+            joinErrorKey = classifyNetProblem(error, { fallbackKey: "onlineMenu.errors.joinFailed" }).messageKey;
         } finally {
             isJoining = null;
         }
@@ -77,6 +86,7 @@
         roomService.subscribeToPublicRooms((result) => {
             rooms = result.rooms;
             unavailable = result.unavailable === true;
+            unavailableProblem = unavailable ? roomService.lastPublicRoomsProblem : null;
             isLoading = false;
         })
     );
@@ -90,6 +100,12 @@
         </StyledButton>
     </div>
 
+    {#if joinErrorKey}
+        <div class="join-error-banner" role="alert" data-testid="room-join-error">
+            {$t(joinErrorKey)}
+        </div>
+    {/if}
+
     {#if isLoading}
         <div class="loading">{$t("common.loading")}...</div>
     {:else if unavailable}
@@ -102,7 +118,9 @@
             хибного висновку.
         -->
         <div class="empty-state" data-testid="rooms-unavailable-text">
-            {$t("onlineMenu.roomsUnavailable")}
+            {$t(unavailableProblem && unavailableProblem.kind !== "unknown" && unavailableProblem.kind !== "unavailable"
+                ? unavailableProblem.messageKey
+                : "onlineMenu.roomsUnavailable")}
         </div>
     {:else if rooms.length === 0}
         <div class="empty-state">{$t("onlineMenu.noRooms", { lastInfo: "" })}</div>
@@ -162,5 +180,13 @@
     .room-players {
         font-size: 0.9em;
         color: var(--text-secondary);
+    }
+    .join-error-banner {
+        padding: 12px 16px;
+        border-radius: 10px;
+        background: rgba(239, 68, 68, 0.16);
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        color: var(--text-primary);
+        font-size: 0.95rem;
     }
 </style>

@@ -12,6 +12,7 @@
   import { roomService } from "$lib/services/roomService";
   import { storageService } from "$lib/services/storage";
   import { generateRandomPlayerName } from "$lib/utils/nameGenerator";
+  import { classifyNetProblem } from "$lib/utils/netProblem";
 
   let playerName = $state("");
   let roomInput = $state("");
@@ -81,13 +82,18 @@
     errorMessage = null;
     isJoining = true;
     try {
-      await roomService.joinRoom(roomId, playerName || generateRandomPlayerName());
+      await roomService.joinRoom(
+        roomId,
+        playerName || generateRandomPlayerName(),
+      );
       await goto(resolve("/online/lobby/[roomId]", { roomId }));
     } catch (error) {
       logService.error("[JoinRoom] Failed to join room:", error);
-      const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
-      errorMessage =
-        code === "NOT_FOUND" ? $t("onlineMenu.errors.roomNotFound") : $t("onlineMenu.errors.joinFailed");
+      errorMessage = $t(
+        classifyNetProblem(error, {
+          fallbackKey: "onlineMenu.errors.joinFailed",
+        }).messageKey,
+      );
     } finally {
       isJoining = false;
     }
@@ -101,7 +107,9 @@
   </div>
 
   <div class="join-card">
-    <p class="subtitle" data-testid="join-room-text">{$t("joinRoom.subtitle")}</p>
+    <p class="subtitle" data-testid="join-room-text">
+      {$t("joinRoom.subtitle")}
+    </p>
 
     <div class="field-group">
       <span class="field-label">{$t("onlineMenu.enterNameTitle")}</span>
@@ -117,8 +125,14 @@
       </div>
     </div>
 
-    <form class="join-form" data-testid="join-room-form" onsubmit={handleJoinSubmit}>
-      <label class="field-label" for="join-room-id-input">{$t("joinRoom.roomIdLabel")}</label>
+    <form
+      class="join-form"
+      data-testid="join-room-form"
+      onsubmit={handleJoinSubmit}
+    >
+      <label class="field-label" for="join-room-id-input"
+        >{$t("joinRoom.roomIdLabel")}</label
+      >
       <input
         id="join-room-id-input"
         data-testid="join-room-id-input"
@@ -130,7 +144,9 @@
       />
 
       {#if errorMessage}
-        <p class="error-banner" role="alert" data-testid="join-room-error">{errorMessage}</p>
+        <p class="error-banner" role="alert" data-testid="join-room-error">
+          {errorMessage}
+        </p>
       {/if}
 
       <div class="actions">

@@ -61,7 +61,14 @@ export default {
     fetchFailed: "Failed to fetch rooms",
     createFailed: "Failed to create room",
     joinFailed: "Failed to join room",
-    roomNotFound: "Room not found or deleted"
+    roomNotFound: "Room not found or deleted",
+    offline: "You are offline. Check your internet connection and try again.",
+    permissionDenied: "Access denied by server rules. Refresh the page or sign in again.",
+    timeout: "Server request timed out. Please try again.",
+    roomFull: "Room is already full.",
+    alreadyStarted: "Game in this room has already started.",
+    reconnectAborted: "All opponents left the game.",
+    retry: "Retry"
   },
   moveTaken: "Opponent moved first",
   playerLeft: "A player left the game",

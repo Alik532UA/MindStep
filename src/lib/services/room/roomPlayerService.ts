@@ -77,7 +77,10 @@ export class RoomPlayerService {
             logService.presence(`[RoomPlayerService] Failed to set offline: ${e}`);
         });
 
-        roomSessionService.clearSession();
+        // Очищуємо локальну сесію лише коли виходимо самі (інакше кік неактивного суперника стирає сесію хоста).
+        if (roomSessionService.getSession().playerId === playerId) {
+            roomSessionService.clearSession();
+        }
 
         try {
             const roomSnap = await getDoc(roomRef);

@@ -90,13 +90,20 @@
                 playerColor={lobbyController.myPlayer?.color || "#ffd700"}
             />
         </div>
-    {:else if lobbyController.error}
-        <div class="error-state">
+    {:else if lobbyController.error || lobbyController.errorKey}
+        <div class="error-state" data-testid="lobby-error-state">
             <div class="error-icon">⚠️</div>
-            <p>{lobbyController.error}</p>
-            <StyledButton variant="primary" onclick={() => lobbyController.leave()}>
-                {$t("common.back" as TranslationKey)}
-            </StyledButton>
+            <p>{lobbyController.errorKey ? $t(lobbyController.errorKey) : lobbyController.error}</p>
+            <div class="error-actions">
+                {#if lobbyController.errorRetryable}
+                    <StyledButton variant="primary" onclick={() => lobbyController.retry()} dataTestId="lobby-retry-btn">
+                        {$t("onlineMenu.errors.retry")}
+                    </StyledButton>
+                {/if}
+                <StyledButton variant={lobbyController.errorRetryable ? "default" : "primary"} onclick={() => lobbyController.leave()}>
+                    {$t("common.back" as TranslationKey)}
+                </StyledButton>
+            </div>
         </div>
     {:else}
         <div class="loading-state" data-testid="lobby-spinner">
@@ -131,6 +138,13 @@
 
     .error-icon {
         font-size: 48px;
+    }
+
+    .error-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
     }
 
     .lobby-content {

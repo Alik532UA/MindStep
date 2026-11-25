@@ -61,7 +61,14 @@ export default {
     fetchFailed: "Odalar listesi yüklenemedi",
     createFailed: "Oda yaratılamadı",
     joinFailed: "Odağa qoşulıp olamadı",
-    roomNotFound: "Oda tapılmadı ya da silindi"
+    roomNotFound: "Oda tapılmadı ya da silindi",
+    offline: "İnternet bağı yoq. Ağıñıznı teşkerip, kene baqıñız.",
+    permissionDenied: "Server qaideleri kirişni sıñırladı. Saifeni yañırtıñız ya da kene kiriñiz.",
+    timeout: "Serverden cevap vaqtı toldı. Kene tırışıp baqıñız.",
+    roomFull: "Oda endi toludır.",
+    alreadyStarted: "Bu odada oyun endi başladı.",
+    reconnectAborted: "Bütün raqipler oyunnı terk etti.",
+    retry: "Tektarlamaq"
   },
   moveTaken: "Raqip daa tez etti",
   playerLeft: "Oyunçı oyunnı terk etti",

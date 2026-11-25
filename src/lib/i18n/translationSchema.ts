@@ -446,7 +446,7 @@ export interface TranslationSchema {
       collapse: string;
       expand: string;
     };
-    errors: { fetchFailed: string; createFailed: string; joinFailed: string; roomNotFound: string };
+    errors: { fetchFailed: string; createFailed: string; joinFailed: string; roomNotFound: string; offline: string; permissionDenied: string; timeout: string; roomFull: string; alreadyStarted: string; reconnectAborted: string; retry: string };
     moveTaken: string;
     playerLeft: string;
     connectionLost: string;

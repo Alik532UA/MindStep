@@ -59,7 +59,14 @@ export default {
     fetchFailed: "Ophalen van kamers mislukt",
     createFailed: "Kamer maken mislukt",
     joinFailed: "Deelnemen aan kamer mislukt",
-    roomNotFound: "Kamer niet gevonden of verwijderd"
+    roomNotFound: "Kamer niet gevonden of verwijderd",
+    offline: "Geen internetverbinding. Controleer je netwerk en probeer opnieuw.",
+    permissionDenied: "Toegang geweigerd door serverregels. Vernieuw de pagina of log opnieuw in.",
+    timeout: "De server reageerde niet op tijd. Probeer het opnieuw.",
+    roomFull: "Deze kamer is al vol.",
+    alreadyStarted: "Het spel in deze kamer is al begonnen.",
+    reconnectAborted: "Alle tegenstanders hebben het spel verlaten.",
+    retry: "Opnieuw"
   },
   moveTaken: "Tegenstander was eerder",
   playerLeft: "Een speler heeft het spel verlaten",

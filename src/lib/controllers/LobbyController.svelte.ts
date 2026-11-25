@@ -4,6 +4,8 @@ import { type OnlineRoom, OnlineRoomSchema, type OnlinePlayer } from '../schemas
 import { authService } from '../services/authService';
 import { storageService } from '../services/storage';
 import { roomService } from '../services/roomService';
+import { classifyNetProblem } from '../utils/netProblem';
+import type { TranslationKey } from '../types/i18n';
 import { goto } from '$app/navigation';
 import { base } from '$app/paths';
 
@@ -18,9 +20,12 @@ import { base } from '$app/paths';
  */
 export class LobbyController {
     private roomUnsubscribe: (() => void) | null = null;
+    private currentRoomId: string | null = null;
 
     room = $state<OnlineRoom | null>(null);
     error = $state<string | null>(null);
+    errorKey = $state<TranslationKey | null>(null);
+    errorRetryable = $state(false);
     isLoading = $state(true);
     myPlayerId = $state<string | null>(null);
 
@@ -35,11 +40,21 @@ export class LobbyController {
         );
     }
 
+    private setProblemError(err: unknown, fallbackKey: TranslationKey) {
+        const problem = classifyNetProblem(err, { fallbackKey });
+        this.errorKey = problem.messageKey;
+        this.error = problem.messageKey;
+        this.errorRetryable = problem.retryable;
+    }
+
     async initialize(roomId: string) {
         this.cleanup(); // Гарантоване очищення перед новим стартом
         logService.init(`[LobbyController] Initializing lobby for room: ${roomId}`);
+        this.currentRoomId = roomId;
         this.isLoading = true;
         this.error = null;
+        this.errorKey = null;
+        this.errorRetryable = false;
         
         let currentUser = authService.getCurrentUser();
         
@@ -48,9 +63,9 @@ export class LobbyController {
             logService.init("[LobbyController] No user found, performing anonymous sign-in...");
             try {
                 currentUser = await authService.signInAnonymously();
-            } catch (e: any) {
+            } catch (e: unknown) {
                 logService.error("[LobbyController] Auth failed:", e);
-                this.error = `Authentication failed: ${e.message}`;
+                this.setProblemError(e, 'common.errorOccurred');
                 this.isLoading = false;
                 return;
             }
@@ -60,6 +75,11 @@ export class LobbyController {
         await this.joinRoom(roomId);
     }
 
+    async retry() {
+        if (!this.currentRoomId) return;
+        await this.initialize(this.currentRoomId);
+    }
+
     async joinRoom(roomId: string) {
         try {
             // Використовуємо RoomService для логіки приєднання (це забезпечить SSoT)
@@ -67,25 +87,39 @@ export class LobbyController {
             await roomService.joinRoom(roomId, playerName);
 
             // Підписуємося на оновлення кімнати через RoomService
-            this.roomUnsubscribe = roomService.subscribeToRoom(roomId, (room) => {
-                if (room) {
-                    const oldStatus = this.room?.status;
-                    this.room = { ...room, id: roomId };
-                    
-                    // АВТОМАТИЧНИЙ ПЕРЕХІД: Якщо статус змінився на 'playing', йдемо в гру
-                    if (room.status === 'playing' && oldStatus !== 'playing') {
-                        logService.init(`[LobbyController] Game started! Redirecting...`);
-                        goto(`${base}/game/online?roomId=${roomId}&from=lobby`);
+            this.roomUnsubscribe = roomService.subscribeToRoom(
+                roomId,
+                (room) => {
+                    if (room) {
+                        const oldStatus = this.room?.status;
+                        this.room = { ...room, id: roomId };
+                        this.error = null;
+                        this.errorKey = null;
+                        this.errorRetryable = false;
+                        
+                        // АВТОМАТИЧНИЙ ПЕРЕХІД: Якщо статус змінився на 'playing', йдемо в гру
+                        if (room.status === 'playing' && oldStatus !== 'playing') {
+                            logService.init(`[LobbyController] Game started! Redirecting...`);
+                            goto(`${base}/game/online?roomId=${roomId}&from=lobby`);
+                        }
+                    } else {
+                        this.errorKey = 'onlineMenu.errors.roomNotFound';
+                        this.error = this.errorKey;
+                        this.errorRetryable = false;
                     }
-                } else {
-                    this.error = 'Room not found or deleted';
+                },
+                (problem) => {
+                    this.errorKey = problem.messageKey;
+                    this.error = problem.messageKey;
+                    this.errorRetryable = problem.retryable;
+                    this.isLoading = false;
                 }
-            });
+            );
 
             this.isLoading = false;
-        } catch (e: any) {
+        } catch (e: unknown) {
             logService.error("[LobbyController] Failed to join room:", e);
-            this.error = e.message;
+            this.setProblemError(e, 'onlineMenu.errors.joinFailed');
             this.isLoading = false;
         }
     }
