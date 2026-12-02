@@ -1,0 +1,2 @@
+import{n as e}from"../chunks/BLXQ4ufn.js";import"../chunks/DItvUmgV.js";import"../chunks/B89Qeaz9.js";import"../chunks/DX1uXjUz.js";import{t}from"../chunks/YF5rQQ7K.js";var n=e({prerender:()=>!0});function r(e){t(e,{})}export{r as component,n as universal};
+//# sourceMappingURL=3.CWMBZvGU.js.map
