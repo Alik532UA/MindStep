@@ -656,6 +656,7 @@ describe('рантайм кожної дії CI перевірений люди�
 		// `runs.using: node24` — прочитано в action.yml тега, а не виведено з номера.
 		'actions/cache': { majors: ['v6'], checked: '2026-09-16' },
 		'actions/upload-artifact': { majors: ['v7'], checked: '2026-09-10' },
+		'actions/github-script': { majors: ['v8'], checked: '2026-12-02' },
 		// Не з `actions/`: власний рантайм, дивиться той самий `action.yml`.
 		'peaceiris/actions-gh-pages': { majors: ['v4'], checked: '2026-09-10' }
 	};

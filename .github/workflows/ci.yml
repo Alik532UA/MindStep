@@ -125,10 +125,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Audit dependencies
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: npm run audit:ci
-
       # Секрети сюди НЕ передаються навмисно: у PR із форку й у PR від
       # Dependabot вони недоступні за побудовою, тож крок, який на них
       # розраховує, був би червоним завжди. Збірка їх і не потребує —

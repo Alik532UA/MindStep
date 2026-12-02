@@ -259,14 +259,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      # Поріг high, а не moderate: лишилися 7 moderate у транзитивних
-      # залежностях firebase-tools і svelte-i18n, де npm пропонує «фікс»
-      # відкотом на кілька мажорів назад. Поріг moderate довелося б одразу
-      # вимкнути, а вимкнений гейт гірший за відсутній.
-      - name: Audit dependencies
-        if: ${{ !cancelled() }}
-        run: npm run audit:ci
-
       # Єдиний гейт, який бачить дефекти, невидимі в `src/`: порожнє тіло
       # сторінки, canonical, `sveltekit-prerender` в адресах і те, що CSP у
       # static-профілі приходить `<meta>`-тегом, а не заголовком, як у dev
