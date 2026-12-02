@@ -1,11 +1,11 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import type { TranslationKey } from "$lib/types/i18n";
-    import SvgIcons from "$lib/components/SvgIcons.svelte";
-    import ColorPicker from "$lib/components/local-setup/ColorPicker.svelte";
-    import EditableText from "$lib/components/ui/EditableText.svelte";
-    import { generateRandomPlayerName } from "$lib/utils/nameGenerator";
-    import type { OnlinePlayer } from "$lib/types/online";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import type { TranslationKey } from "#lib/types/i18n.ts";
+    import SvgIcons from "#lib/components/SvgIcons.svelte";
+    import ColorPicker from "#lib/components/local-setup/ColorPicker.svelte";
+    import EditableText from "#lib/components/ui/EditableText.svelte";
+    import { generateRandomPlayerName } from "#lib/utils/nameGenerator.ts";
+    import type { OnlinePlayer } from "#lib/types/online.ts";
 
     interface Props {
         player: OnlinePlayer;

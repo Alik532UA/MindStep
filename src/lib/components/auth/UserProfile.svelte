@@ -1,12 +1,12 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import { authService } from "$lib/services/authService";
-    import { userStore } from "$lib/stores/authState.svelte";
-    import { userProfileStore } from "$lib/stores/authState.svelte";
-    import StyledButton from "$lib/components/ui/StyledButton.svelte";
-    import PasswordInput from "$lib/components/ui/PasswordInput.svelte";
-    import EditableText from "$lib/components/ui/EditableText.svelte";
-    import { generateRandomPlayerName } from "$lib/utils/nameGenerator";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import { authService } from "#lib/services/authService.ts";
+    import { userStore } from "#lib/stores/authState.svelte.ts";
+    import { userProfileStore } from "#lib/stores/authState.svelte.ts";
+    import StyledButton from "#lib/components/ui/StyledButton.svelte";
+    import PasswordInput from "#lib/components/ui/PasswordInput.svelte";
+    import EditableText from "#lib/components/ui/EditableText.svelte";
+    import { generateRandomPlayerName } from "#lib/utils/nameGenerator.ts";
 
     interface Props {
         isDeleteMode?: boolean;

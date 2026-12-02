@@ -1,19 +1,19 @@
 import { signInAnonymously, onAuthStateChanged, signOut, type User, type Auth, EmailAuthProvider, GoogleAuthProvider, linkWithCredential, linkWithPopup, signInWithCredential, signInWithEmailAndPassword, signInWithPopup, sendPasswordResetEmail, deleteUser, updatePassword, updateProfile, reauthenticateWithCredential, reauthenticateWithPopup } from 'firebase/auth';
 import { getFirebaseAuth } from './firebaseService';
-import { currentUserStore } from '$lib/stores/authState.svelte';
+import { currentUserStore } from '#lib/stores/authState.svelte.ts';
 import { logService } from "./logService.svelte";
 import { userProfileService } from './auth/userProfileService';
-import { rewardsState } from '$lib/stores/rewardsState.svelte';
+import { rewardsState } from '#lib/stores/rewardsState.svelte.ts';
 
 /*
- * Стан живе у `$lib/stores/authState.svelte.ts`, а не тут.
+ * Стан живе у `#lib/stores/authState.svelte.ts`, а не тут.
  *
  * Тут — мережа: Firebase Auth. Тримати реактивний стан в одному модулі з SDK
  * заборонено інваріантом `cloud-database.spec.ts` (§ 10.4), і причина не
  * формальна: такий модуль не підміняється в тесті й не довантажується ліниво.
  * Ре-експорт лишається, щоб не переписувати шість місць імпорту.
  */
-export { currentUserStore, userStore } from '$lib/stores/authState.svelte';
+export { currentUserStore, userStore } from '#lib/stores/authState.svelte.ts';
 
 class AuthService {
     /**

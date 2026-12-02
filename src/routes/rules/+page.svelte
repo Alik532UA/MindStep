@@ -1,9 +1,9 @@
 <script>
-  import FloatingBackButton from "$lib/components/FloatingBackButton.svelte";
-  import AccordionSection from "$lib/components/AccordionSection.svelte";
-  import NotoEmoji from "$lib/components/NotoEmoji.svelte";
-  import { t } from "$lib/i18n/typedI18n";
-  import { base } from "$app/paths";
+  import FloatingBackButton from "#lib/components/FloatingBackButton.svelte";
+  import AccordionSection from "#lib/components/AccordionSection.svelte";
+  import NotoEmoji from "#lib/components/NotoEmoji.svelte";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import { resolve } from "$app/paths";
 </script>
 
 <div class="rules-page">
@@ -135,7 +135,10 @@
           {#each $t("rulesPage.proModeStep4").split(/<a[^>]*>|<\/a>/) as part, i (i)}
             {part}
             {#if i === 0}
-              <a href="{base}/controls" class="inline-link-button">
+              <a
+                href="{resolve('')}/controls"
+                class="inline-link-button"
+              >
                 {$t("rulesPage.proModeStep4").match(/<a[^>]*>(.*?)<\/a>/)?.[1] || ""}
               </a>
             {/if}

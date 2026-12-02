@@ -1,6 +1,6 @@
 import { collection, doc, onSnapshot, serverTimestamp, setDoc, type Unsubscribe } from 'firebase/firestore';
-import { getFirestoreDb } from '$lib/services/firebaseService';
-import { logService } from '$lib/services/logService.svelte';
+import { getFirestoreDb } from '#lib/services/firebaseService.ts';
+import { logService } from '#lib/services/logService.svelte.ts';
 import {
 	moveKey,
 	segmentOf,

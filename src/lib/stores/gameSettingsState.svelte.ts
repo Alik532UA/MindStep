@@ -5,13 +5,13 @@
 import type { GameSettingsState, GameModePreset } from './gameSettingsTypes';
 import { defaultGameSettings } from './gameSettingsDefaults';
 import { presetConfigurations } from './gameSettingsPresets';
-import { syncGameModeLogic } from '$lib/logic/settingsLogic';
+import { syncGameModeLogic } from '#lib/logic/settingsLogic.ts';
 import { uiState } from './uiState.svelte';
 import { boardState } from './boardState.svelte';
-import { availableMovesService } from '$lib/services/availableMovesService';
-import { logService } from "$lib/services/logService.svelte";
-import { settingsPersistenceService } from '$lib/services/SettingsPersistenceService';
-import { debounce } from '$lib/utils/debounce';
+import { availableMovesService } from '#lib/services/availableMovesService.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
+import { settingsPersistenceService } from '#lib/services/SettingsPersistenceService.ts';
+import { debounce } from '#lib/utils/debounce.ts';
 
 const debouncedSave = debounce((s: GameSettingsState) => settingsPersistenceService.save(s), 300);
 const isBrowser = typeof window !== 'undefined';

@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/typedI18n";
-  import { navigationService } from "$lib/services/navigationService.js";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import { navigationService } from "#lib/services/navigationService.js";
   import ColorPicker from "./ColorPicker.svelte";
-  import { logService } from "$lib/services/logService.svelte";
-  import { customTooltip } from "$lib/actions/customTooltip.js";
-  import { playerState } from "$lib/stores/playerState.svelte";
-  import NotoEmoji from "$lib/components/NotoEmoji.svelte";
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import { customTooltip } from "#lib/actions/customTooltip.js";
+  import { playerState } from "#lib/stores/playerState.svelte.ts";
+  import NotoEmoji from "#lib/components/NotoEmoji.svelte";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
 
   // SSoT: Використовуємо стан з Runes
   const state = $derived(playerState.state);

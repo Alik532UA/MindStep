@@ -1,24 +1,24 @@
 import { BaseGameMode } from './BaseGameMode';
-import type { Player } from '$lib/models/player';
-import { logService } from "$lib/services/logService.svelte";
-import { createOnlinePlayers, orderOnlineSeats } from '$lib/utils/playerFactory';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import { boardState } from '$lib/stores/boardState.svelte';
-import { playerState } from '$lib/stores/playerState.svelte';
-import { scoreState } from '$lib/stores/scoreState.svelte';
-import { uiState } from '$lib/stores/uiState.svelte';
-import { gameEventBus } from '$lib/services/gameEventBus';
-import type { IGameStateSync, GameStateSyncEvent, SyncableGameState } from '$lib/sync/gameStateSync.interface';
-import { createMatchLogGameStateSync, type MatchLogGameStateSync } from '$lib/sync/MatchLogGameStateSync';
-import type { ScoreChangesData } from '$lib/types/gameMove';
-import { roomService } from '$lib/services/roomService';
-import { roomPlayerService } from '$lib/services/room/roomPlayerService';
-import type { MoveDirectionType } from '$lib/models/Piece';
-import { notificationService } from '$lib/services/notificationService';
-import type { Room } from '$lib/types/online';
-import { endGameService } from '$lib/services/endGameService';
-import { modalStateRune } from '$lib/stores/modalState.svelte';
-import { networkStatsState } from '$lib/stores/networkStatsState.svelte';
+import type { Player } from '#lib/models/player.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
+import { createOnlinePlayers, orderOnlineSeats } from '#lib/utils/playerFactory.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import { boardState } from '#lib/stores/boardState.svelte.ts';
+import { playerState } from '#lib/stores/playerState.svelte.ts';
+import { scoreState } from '#lib/stores/scoreState.svelte.ts';
+import { uiState } from '#lib/stores/uiState.svelte.ts';
+import { gameEventBus } from '#lib/services/gameEventBus.ts';
+import type { IGameStateSync, GameStateSyncEvent, SyncableGameState } from '#lib/sync/gameStateSync.interface.ts';
+import { createMatchLogGameStateSync, type MatchLogGameStateSync } from '#lib/sync/MatchLogGameStateSync.ts';
+import type { ScoreChangesData } from '#lib/types/gameMove.ts';
+import { roomService } from '#lib/services/roomService.ts';
+import { roomPlayerService } from '#lib/services/room/roomPlayerService.ts';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
+import { notificationService } from '#lib/services/notificationService.ts';
+import type { Room } from '#lib/types/online.ts';
+import { endGameService } from '#lib/services/endGameService.ts';
+import { modalStateRune } from '#lib/stores/modalState.svelte.ts';
+import { networkStatsState } from '#lib/stores/networkStatsState.svelte.ts';
 
 
 import { GameStateReconciler } from './online/GameStateReconciler';
@@ -26,9 +26,9 @@ import { OnlineMatchController } from './online/OnlineMatchController';
 import { OnlineGameEventManager } from './online/OnlineGameEventManager';
 import { OnlinePresenceManager } from './online/OnlinePresenceManager';
 
-import { navigationService } from '$lib/services/navigationService';
-import { BoardStateSchema, PlayerStateSchema, ScoreStateSchema } from '$lib/schemas/gameStateSchema';
-import { classifyNetProblem } from '$lib/utils/netProblem';
+import { navigationService } from '#lib/services/navigationService.ts';
+import { BoardStateSchema, PlayerStateSchema, ScoreStateSchema } from '#lib/schemas/gameStateSchema.ts';
+import { classifyNetProblem } from '#lib/utils/netProblem.ts';
 
 export class OnlineGameMode extends BaseGameMode {
   /**

@@ -2,13 +2,13 @@ import { deleteDoc, doc, getDoc, onSnapshot, setDoc, type Firestore } from 'fire
 import type { User } from 'firebase/auth';
 import { getFirestoreDb } from '../firebaseService';
 import { logService } from "../logService.svelte";
-import { rewardsState } from '$lib/stores/rewardsState.svelte';
-import { versionState } from '$lib/stores/versionState.svelte';
+import { rewardsState } from '#lib/stores/rewardsState.svelte.ts';
+import { versionState } from '#lib/stores/versionState.svelte.ts';
 import { storageService } from '../storage';
-import { userProfileStore, type UserProfile } from '$lib/stores/authState.svelte';
+import { userProfileStore, type UserProfile } from '#lib/stores/authState.svelte.ts';
 
 // `UserProfile` оголошений разом зі станом; тут лише ре-експорт для сумісності.
-export type { UserProfile } from '$lib/stores/authState.svelte';
+export type { UserProfile } from '#lib/stores/authState.svelte.ts';
 
 const getInitialProfile = (): UserProfile => {
     if (typeof window === 'undefined') {
@@ -26,12 +26,12 @@ const getInitialProfile = (): UserProfile => {
 };
 
 /*
- * Стан живе у `$lib/stores/authState.svelte.ts` (§ 10.4: SDK і реактивний
+ * Стан живе у `#lib/stores/authState.svelte.ts` (§ 10.4: SDK і реактивний
  * модуль не змішуються). Тут — мережа: Firestore. Початкове значення
  * виставляється звідси, бо `getInitialProfile()` читає локальне сховище, а це
  * теж робота сервісу, не стану.
  */
-export { userProfileStore } from '$lib/stores/authState.svelte';
+export { userProfileStore } from '#lib/stores/authState.svelte.ts';
 
 // Початкове значення — з локального сховища, один раз на завантаження модуля.
 userProfileStore.profile = getInitialProfile();

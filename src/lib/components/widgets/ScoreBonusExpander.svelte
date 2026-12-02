@@ -1,11 +1,11 @@
 <script lang="ts">
   import { slide } from "svelte/transition";
   import { untrack } from "svelte";
-  import { t } from "$lib/i18n/typedI18n";
-  import type { TranslationKey } from "$lib/types/i18n";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import type { TranslationKey } from "#lib/types/i18n.ts";
   // Саме той тип, який приходить із `GameOverContent`. У `models/score.ts`
   // лежить однойменний інтерфейс із обов'язковими полями — не він.
-  import type { FinalScoreDetails } from "$lib/stores/gameOverState.svelte";
+  import type { FinalScoreDetails } from "#lib/stores/gameOverState.svelte.ts";
 
   /** Ключі бонусів, які показує розгортка. Порядок — порядок у списку. */
   const bonusKeys = [

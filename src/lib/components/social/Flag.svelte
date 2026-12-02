@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { locale } from 'svelte-i18n';
-	import { base } from '$app/paths';
-	import { countryName, isCountry } from '$lib/config/countries';
+	import { asset } from '$app/paths';
+	import { countryName, isCountry } from '#lib/config/countries.ts';
 
 	/**
 	 * Прапор країни гравця.
@@ -48,7 +48,7 @@
 	-->
 	<img
 		class="flag"
-		src={`${base}/flags/${known}.svg`}
+		src={asset(`flags/${known}.svg` as Parameters<typeof asset>[0])}
 		alt={label}
 		title={label}
 		width={Math.round(height * 1.5)}

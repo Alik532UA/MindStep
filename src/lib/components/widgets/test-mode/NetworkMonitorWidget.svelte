@@ -1,8 +1,8 @@
 <script lang="ts">
-    import { networkStatsState } from '$lib/stores/networkStatsState.svelte';
+    import { networkStatsState } from '#lib/stores/networkStatsState.svelte.ts';
     import { fade } from 'svelte/transition';
     import prettyBytes from 'pretty-bytes';
-    import { t } from '$lib/i18n/typedI18n';
+    import { t } from '#lib/i18n/typedI18n.ts';
 
     let expanded = $state(false);
     let scale = $state(0.5); // 0.5 means 2x smaller than the current "large" size

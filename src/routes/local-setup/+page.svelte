@@ -1,13 +1,13 @@
 <script lang="ts">
-  import FloatingBackButton from "$lib/components/FloatingBackButton.svelte";
-  import PlayerManager from "$lib/components/local-setup/PlayerManager.svelte";
-  import LocalGameSettings from "$lib/components/local-setup/LocalGameSettings.svelte";
-  import { t } from "$lib/i18n/typedI18n";
+  import FloatingBackButton from "#lib/components/FloatingBackButton.svelte";
+  import PlayerManager from "#lib/components/local-setup/PlayerManager.svelte";
+  import LocalGameSettings from "#lib/components/local-setup/LocalGameSettings.svelte";
+  import { t } from "#lib/i18n/typedI18n.ts";
   import { onMount } from "svelte";
-  import { gameService } from "$lib/services/gameService";
-  import { getRandomUnusedColor } from "$lib/utils/playerUtils";
-  import type { Player } from "$lib/models/player";
-  import { DEFAULT_PLAYER_NAMES } from "$lib/config/defaultPlayers";
+  import { gameService } from "#lib/services/gameService.ts";
+  import { getRandomUnusedColor } from "#lib/utils/playerUtils.ts";
+  import type { Player } from "#lib/models/player.ts";
+  import { DEFAULT_PLAYER_NAMES } from "#lib/config/defaultPlayers.ts";
 
   onMount(() => {
     const playerNames = DEFAULT_PLAYER_NAMES;

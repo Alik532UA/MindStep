@@ -1,12 +1,12 @@
 <script lang="ts">
-    import { dev } from "$app/environment";
+    import { dev } from '$app/env';
     import { goto } from "$app/navigation";
     import { resolve } from "$app/paths";
     import { onMount } from "svelte";
-    import StyledButton from "$lib/components/ui/StyledButton.svelte";
-    import "$lib/css/components/modal.css";
+    import StyledButton from "#lib/components/ui/StyledButton.svelte";
+    import "#lib/css/components/modal.css";
     /* FIX: Видалено імпорт видаленого файлу main-menu.css */
-    import SvgIcons from "$lib/components/SvgIcons.svelte";
+    import SvgIcons from "#lib/components/SvgIcons.svelte";
 
     onMount(() => {
         if (!dev) {
@@ -28,215 +28,213 @@
 <div class="test-container">
     <h1>Button Unification Verification</h1>
 
-    <div class="comparison-section">
-        <h2>1. Modal Buttons (Generic)</h2>
-        <div class="grid-header">
-            <div>Legacy (modal.css)</div>
-            <div>New (StyledButton)</div>
-        </div>
+        <div class="comparison-section">
+            <h2>1. Modal Buttons (Generic)</h2>
+            <div class="grid-header">
+                <div>Legacy (modal.css)</div>
+                <div>New (StyledButton)</div>
+            </div>
 
-        <!-- Default / Secondary -->
-        <div class="row">
-            <div class="cell">
-                <button
-                    class="modal-btn-generic"
-                    onclick={() => logClick("Legacy Default")}
+            <!-- Default / Secondary -->
+            <div class="row">
+                <div class="cell">
+                    <button
+                        class="modal-btn-generic"
+                        onclick={() => logClick("Legacy Default")}
                 >
                     Default
                 </button>
-            </div>
-            <div class="cell">
-                <StyledButton
-                    variant="default"
-                    onclick={() => logClick("New Default")}
+                </div>
+                <div class="cell">
+                    <StyledButton
+                        variant="default"
+                        onclick={() => logClick("New Default")}
                 >
                     Default
                 </StyledButton>
+                </div>
             </div>
-        </div>
 
-        <!-- Primary / Green -->
-        <div class="row">
-            <div class="cell">
-                <button
-                    class="modal-btn-generic green-btn"
-                    onclick={() => logClick("Legacy Primary")}
+            <!-- Primary / Green -->
+            <div class="row">
+                <div class="cell">
+                    <button
+                        class="modal-btn-generic green-btn"
+                        onclick={() => logClick("Legacy Primary")}
                 >
                     Primary / Green
                 </button>
-            </div>
-            <div class="cell">
-                <StyledButton
-                    variant="primary"
-                    onclick={() => logClick("New Primary")}
+                </div>
+                <div class="cell">
+                    <StyledButton
+                        variant="primary"
+                        onclick={() => logClick("New Primary")}
                 >
                     Primary
                 </StyledButton>
+                </div>
             </div>
-        </div>
 
-        <!-- Info / Blue -->
-        <div class="row">
-            <div class="cell">
-                <button
-                    class="modal-btn-generic blue-btn"
-                    onclick={() => logClick("Legacy Info")}
+            <!-- Info / Blue -->
+            <div class="row">
+                <div class="cell">
+                    <button
+                        class="modal-btn-generic blue-btn"
+                        onclick={() => logClick("Legacy Info")}
                 >
                     Info / Blue
                 </button>
-            </div>
-            <div class="cell">
-                <StyledButton
-                    variant="info"
-                    onclick={() => logClick("New Info")}
+                </div>
+                <div class="cell">
+                    <StyledButton
+                        variant="info"
+                        onclick={() => logClick("New Info")}
                 >
                     Info
                 </StyledButton>
+                </div>
             </div>
-        </div>
 
-        <!-- Danger / Red -->
-        <div class="row">
-            <div class="cell">
-                <button
-                    class="modal-btn-generic danger-btn"
-                    onclick={() => logClick("Legacy Danger")}
+            <!-- Danger / Red -->
+            <div class="row">
+                <div class="cell">
+                    <button
+                        class="modal-btn-generic danger-btn"
+                        onclick={() => logClick("Legacy Danger")}
                 >
                     Danger
                 </button>
-            </div>
-            <div class="cell">
-                <StyledButton
-                    variant="danger"
-                    onclick={() => logClick("New Danger")}
+                </div>
+                <div class="cell">
+                    <StyledButton
+                        variant="danger"
+                        onclick={() => logClick("New Danger")}
                 >
                     Danger
                 </StyledButton>
+                </div>
             </div>
-        </div>
 
-        <!-- Disabled -->
-        <div class="row">
-            <div class="cell">
+            <!-- Disabled -->
+            <div class="row">
+                <div class="cell">
                 <button class="modal-btn-generic" disabled> Disabled </button>
-            </div>
-            <div class="cell">
-                <StyledButton variant="default" disabled>Disabled</StyledButton>
+                </div>
+                <div class="cell">
+                    <StyledButton variant="default" disabled>Disabled</StyledButton>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="comparison-section">
-        <h2>2. Main Menu Buttons</h2>
-        <p>Note: Legacy requires #main-menu-buttons wrapper.</p>
-        <div class="grid-header">
-            <div>Legacy (main-menu.css - REMOVED)</div>
-            <div>New (StyledButton)</div>
-        </div>
+        <div class="comparison-section">
+            <h2>2. Main Menu Buttons</h2>
+            <p>Note: Legacy requires #main-menu-buttons wrapper.</p>
+            <div class="grid-header">
+                <div>Legacy (main-menu.css - REMOVED)</div>
+                <div>New (StyledButton)</div>
+            </div>
 
-        <!-- Menu Secondary -->
-        <div class="row">
-            <div class="cell">
+            <!-- Menu Secondary -->
+            <div class="row">
+                <div class="cell">
                 <div id="main-menu-buttons" style="margin:0; width: auto;">
-                    <!-- Стилі видалено, кнопка буде виглядати як дефолтна -->
-                    <button
-                        class="modal-button secondary"
-                        onclick={() => logClick("Legacy Menu")}
+                        <!-- Стилі видалено, кнопка буде виглядати як дефолтна -->
+                        <button
+                            class="modal-button secondary"
+                            onclick={() => logClick("Legacy Menu")}
                     >
                         Menu Button (Legacy)
                     </button>
+                    </div>
                 </div>
-            </div>
-            <div class="cell">
-                <StyledButton
-                    variant="menu"
-                    size="large"
-                    onclick={() => logClick("New Menu")}
+                <div class="cell">
+                    <StyledButton
+                        variant="menu"
+                        size="large"
+                        onclick={() => logClick("New Menu")}
                 >
                     Menu Button
                 </StyledButton>
+                </div>
             </div>
-        </div>
 
-        <!-- Menu Secondary with Icon -->
-        <div class="row">
-            <div class="cell">
+            <!-- Menu Secondary with Icon -->
+            <div class="row">
+                <div class="cell">
                 <div id="main-menu-buttons" style="margin:0; width: auto;">
-                    <!-- Стилі видалено -->
-                    <button
-                        class="modal-button secondary"
-                        onclick={() => logClick("Legacy Menu Icon")}
-                    >
+                        <!-- Стилі видалено -->
+                        <button
+                            class="modal-button secondary"
+                            onclick={() => logClick("Legacy Menu Icon")}
+                        >
                         <span class="icon-spacer" style="margin-right: 8px;"
                             ><SvgIcons name="trophy_bronze" /></span
                         >
-                        <span class="text">Rewards</span>
-                    </button>
+                            <span class="text">Rewards</span>
+                        </button>
+                    </div>
                 </div>
-            </div>
-            <div class="cell">
-                <StyledButton
-                    variant="menu"
-                    size="large"
-                    onclick={() => logClick("New Menu Icon")}
-                >
-                    {#snippet icon()}
+                <div class="cell">
+                    <StyledButton
+                        variant="menu"
+                        size="large"
+                        onclick={() => logClick("New Menu Icon")}
+                    >
+                        {#snippet icon()}
                         <span style="margin-right: 0px;"
                             ><SvgIcons name="trophy_bronze" /></span
                         >
-                    {/snippet}
-                    Rewards
-                </StyledButton>
+                        {/snippet}
+                        Rewards
+                    </StyledButton>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="comparison-section">
-        <h2>3. Shape Variations</h2>
-        <div class="row">
-            <div class="cell">
-                <span>Circle (Menu Variant)</span>
-            </div>
-            <div class="cell">
-                <StyledButton
-                    variant="menu"
-                    shape="circle"
-                    onclick={() => logClick("Circle Menu")}
-                >
+        <div class="comparison-section">
+            <h2>3. Shape Variations</h2>
+            <div class="row">
+                <div class="cell"><span>Circle (Menu Variant)</span></div>
+
+                <div class="cell">
+                    <StyledButton
+                        variant="menu"
+                        shape="circle"
+                        onclick={() => logClick("Circle Menu")}
+                    >
                     {#snippet icon()}<span><SvgIcons name="trophy_bronze" /></span>{/snippet}
-                </StyledButton>
+                    </StyledButton>
+                </div>
             </div>
-        </div>
-        <div class="row">
-            <div class="cell">
-                <span>Circle (Primary Variant)</span>
-            </div>
-            <div class="cell">
-                <StyledButton
-                    variant="primary"
-                    shape="circle"
-                    onclick={() => logClick("Circle Primary")}
-                >
-                    {#snippet icon()}<span>▶</span>{/snippet}
-                </StyledButton>
-            </div>
-        </div>
-    </div>
+            <div class="row">
+                <div class="cell"><span>Circle (Primary Variant)</span></div>
 
-    <div class="log-panel">
-        <h3>Interaction Log</h3>
-        <div id="log-container" class="log-container">
-            {#each keys as key, i (`${i}-${key}`)}
-                <div>{key}</div>
-            {/each}
+                <div class="cell">
+                    <StyledButton
+                        variant="primary"
+                        shape="circle"
+                        onclick={() => logClick("Circle Primary")}
+                    >
+                    {#snippet icon()}<span>▶</span>{/snippet}
+                    </StyledButton>
+                </div>
+            </div>
         </div>
-        <StyledButton
-            size="small"
-            variant="default"
-            onclick={() => (keys = [])}>Clear Log</StyledButton
-        >
+
+        <div class="log-panel">
+            <h3>Interaction Log</h3>
+            <div id="log-container" class="log-container">
+                {#each keys as key, i (`${i}-${key}`)}
+                    <div>{key}</div>
+                {/each}
+            </div>
+            <StyledButton
+                size="small"
+                variant="default"
+                onclick={() => keys = []}
+            >Clear Log</StyledButton>
+        </div>
     </div>
-</div>
 {/if}
 
 <style>

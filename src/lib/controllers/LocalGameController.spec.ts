@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { LocalGameController } from './LocalGameController.svelte';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import { WIDGETS } from '$lib/stores/layoutState.svelte';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import { WIDGETS } from '#lib/stores/layoutState.svelte.ts';
 
 // Mock dependencies
-vi.mock('$lib/services/logService.svelte', () => ({
+vi.mock('#lib/services/logService.svelte.ts', () => ({
     logService: {
         init: vi.fn(),
         ui: vi.fn(),

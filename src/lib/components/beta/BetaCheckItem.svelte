@@ -1,7 +1,7 @@
 <script lang="ts">
-    import { BETA_UI } from '$lib/beta/betaChecklist.data';
-    import { betaProgress } from '$lib/beta/betaProgress.svelte';
-    import type { BetaCheck, BetaVote } from '$lib/beta/betaChecklist.types';
+    import { BETA_UI } from '#lib/beta/betaChecklist.data.ts';
+    import { betaProgress } from '#lib/beta/betaProgress.svelte.ts';
+    import type { BetaCheck, BetaVote } from '#lib/beta/betaChecklist.types.ts';
 
     interface Props {
         check: BetaCheck;

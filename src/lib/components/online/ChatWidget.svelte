@@ -1,11 +1,11 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import SvgIcons from "$lib/components/SvgIcons.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import SvgIcons from "#lib/components/SvgIcons.svelte";
     import { fly } from "svelte/transition";
     import { onMount, onDestroy, untrack } from "svelte";
-    import { roomService, type ChatMessage } from "$lib/services/roomService";
+    import { roomService, type ChatMessage } from "#lib/services/roomService.ts";
     import type { Unsubscribe } from "firebase/firestore";
-    import NotoEmoji from "$lib/components/NotoEmoji.svelte";
+    import NotoEmoji from "#lib/components/NotoEmoji.svelte";
     import ChatMessagesList from "./chat/ChatMessagesList.svelte";
     import ChatInput from "./chat/ChatInput.svelte";
 

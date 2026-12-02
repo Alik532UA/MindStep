@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { gameModeState } from "$lib/stores/gameModeState.svelte";
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-  import { userActionService } from "$lib/services/userActionService";
-  import { t } from "$lib/i18n/typedI18n";
-  import { uiState } from "$lib/stores/uiState.svelte";
-  import ButtonGroup from "$lib/components/ui/ButtonGroup.svelte";
+  import { gameModeState } from "#lib/stores/gameModeState.svelte.ts";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+  import { userActionService } from "#lib/services/userActionService.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import { uiState } from "#lib/stores/uiState.svelte.ts";
+  import ButtonGroup from "#lib/components/ui/ButtonGroup.svelte";
 
   let activeMode = $derived(gameModeState.state.activeMode);
   let currentMode = $derived(gameSettingsState.state.gameMode);
@@ -119,7 +119,7 @@
     class:settings-expander-closed={!uiState.state.isSettingsExpanderOpen}
   >
     {#if descriptionKey}
-      {$t(descriptionKey as import("$lib/types/i18n").TranslationKey)}
+      {$t(descriptionKey as import("#lib/types/i18n.ts").TranslationKey)}
     {/if}
   </div>
 </div>

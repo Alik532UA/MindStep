@@ -3,16 +3,16 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import FloatingBackButton from "$lib/components/FloatingBackButton.svelte";
-  import EditableText from "$lib/components/ui/EditableText.svelte";
-  import StyledButton from "$lib/components/ui/StyledButton.svelte";
-  import { t } from "$lib/i18n/typedI18n";
-  import { PlayerNameSchema } from "$lib/schemas/onlineSchema";
-  import { logService } from "$lib/services/logService.svelte";
-  import { roomService } from "$lib/services/roomService";
-  import { storageService } from "$lib/services/storage";
-  import { generateRandomPlayerName } from "$lib/utils/nameGenerator";
-  import { classifyNetProblem } from "$lib/utils/netProblem";
+  import FloatingBackButton from "#lib/components/FloatingBackButton.svelte";
+  import EditableText from "#lib/components/ui/EditableText.svelte";
+  import StyledButton from "#lib/components/ui/StyledButton.svelte";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import { PlayerNameSchema } from "#lib/schemas/onlineSchema.ts";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import { roomService } from "#lib/services/roomService.ts";
+  import { storageService } from "#lib/services/storage.ts";
+  import { generateRandomPlayerName } from "#lib/utils/nameGenerator.ts";
+  import { classifyNetProblem } from "#lib/utils/netProblem.ts";
 
   let playerName = $state("");
   let roomInput = $state("");
@@ -102,7 +102,7 @@
 
 <div class="join-room-page" data-testid="join-room-container">
   <div class="header-container">
-    <FloatingBackButton onclick={() => void goto(resolve("/online"))} />
+    <FloatingBackButton onclick={() => void goto(resolve('online'))} />
     <h1 data-testid="join-room-title">{$t("joinRoom.title")}</h1>
   </div>
 
@@ -164,7 +164,7 @@
           type="button"
           variant="menu"
           size="large"
-          onclick={() => void goto(resolve("/online"))}
+          onclick={() => void goto(resolve('online'))}
           dataTestId="join-browse-rooms-btn"
         >
           {$t("joinRoom.browseRooms")}

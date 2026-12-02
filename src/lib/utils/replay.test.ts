@@ -6,7 +6,7 @@ import {
 	replaySegments,
 	type ReplayState
 } from './replay';
-import { replayAutoPlayState } from '$lib/stores/replayAutoPlayState.svelte';
+import { replayAutoPlayState } from '#lib/stores/replayAutoPlayState.svelte.ts';
 
 /**
  * Обчислення перегляду запису партії.

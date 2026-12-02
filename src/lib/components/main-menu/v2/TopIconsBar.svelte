@@ -1,11 +1,11 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
-    import { base } from "$app/paths";
-    import { t } from "$lib/i18n/typedI18n";
-    import NotoEmoji from "$lib/components/NotoEmoji.svelte";
-    import { logService } from "$lib/services/logService.svelte";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
-    import { customTooltip } from "$lib/actions/customTooltip";
+    import { resolve } from "$app/paths";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import NotoEmoji from "#lib/components/NotoEmoji.svelte";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
+    import { customTooltip } from "#lib/actions/customTooltip.js";
 
     interface Props {
         onFeedback: () => void;
@@ -15,7 +15,7 @@
 
     function navigateTo(route: string) {
         logService.action(`Click: "Навігація: ${route}" (TopIconsBar)`);
-        goto(`${base}${route}`);
+        goto(resolve(route as '/'));
     }
 
     function toggleTheme() {

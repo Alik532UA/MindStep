@@ -1,5 +1,5 @@
-import { AuthError, NetworkError, NotFoundError } from '$lib/errors';
-import type { TranslationKey } from '$lib/types/i18n';
+import { AuthError, NetworkError, NotFoundError } from '#lib/errors/index.ts';
+import type { TranslationKey } from '#lib/types/i18n.ts';
 
 type NetProblemKind =
 	| 'offline'

@@ -1,12 +1,12 @@
 // src/lib/services/animationService.ts
-import { animationState } from '$lib/stores/animationState.svelte';
+import { animationState } from '#lib/stores/animationState.svelte.ts';
 import { logService } from "./logService.svelte";
-import { gameModeState } from '$lib/stores/gameModeState.svelte';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import { uiState } from '$lib/stores/uiState.svelte';
-import { animationConfig, type AnimationConfigMode, type AnimationConfigPreset } from '$lib/config/animationConfig';
+import { gameModeState } from '#lib/stores/gameModeState.svelte.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import { uiState } from '#lib/stores/uiState.svelte.ts';
+import { animationConfig, type AnimationConfigMode, type AnimationConfigPreset } from '#lib/config/animationConfig.ts';
 import { gameEventBus } from './gameEventBus';
-import type { MoveDirectionType } from '$lib/models/Piece';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
 
 function createAnimationService() {
   let unsubscribe: (() => void) | null = null;

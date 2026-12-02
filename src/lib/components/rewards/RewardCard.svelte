@@ -1,12 +1,12 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import type { TranslationKey } from "$lib/types/i18n";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import type { TranslationKey } from "#lib/types/i18n.ts";
     import { locale } from "svelte-i18n";
-    import type { Achievement } from "$lib/types/rewards";
-    import type { UnlockedReward } from "$lib/types/rewards";
-    import { formatDate } from "$lib/utils/dateUtils";
-    import { customTooltip } from "$lib/actions/customTooltip";
-    import NotoEmoji from "$lib/components/NotoEmoji.svelte"; // Імпорт
+    import type { Achievement } from "#lib/types/rewards.ts";
+    import type { UnlockedReward } from "#lib/types/rewards.ts";
+    import { formatDate } from "#lib/utils/dateUtils.ts";
+    import { customTooltip } from "#lib/actions/customTooltip.js";
+    import NotoEmoji from "#lib/components/NotoEmoji.svelte"; // Імпорт
 
     interface Props {
         achievement: Achievement;

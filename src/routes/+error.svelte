@@ -11,8 +11,8 @@
      */
 
     import { page } from "$app/state";
-    import { base } from "$app/paths";
-    import { browser } from "$app/environment";
+    import { resolve } from "$app/paths";
+    import { browser } from '$app/env';
 
     /** Чи знаходимося ми в режимі розробки */
     const isDev = import.meta.env.DEV;
@@ -153,10 +153,8 @@ ${stack ? `\nStack:\n${stack}` : ""}
 
         <!-- Кнопки навігації (завжди показуємо) -->
         <div class="action-buttons">
-            <button class="action-btn secondary" onclick={reload}>
-                🔄 Оновити сторінку
-            </button>
-            <a href="{base}/" class="action-btn primary"> 🏠 На головну </a>
+            <button class="action-btn secondary" onclick={reload}>🔄 Оновити сторінку</button>
+            <a href="{resolve('')}/" class="action-btn primary">🏠 На головну</a>
         </div>
     </div>
 </div>

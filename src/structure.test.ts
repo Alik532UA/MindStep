@@ -126,8 +126,8 @@ const CANDIDATES = ['', '.ts', '.js', '.svelte', '/index.ts', '/index.js', '/ind
  */
 function resolveSpec(from: string, spec: string): string | null | undefined {
 	let base: string;
-	if (spec === '$lib') base = 'src/lib';
-	else if (spec.startsWith('$lib/')) base = `src/lib/${spec.slice(5)}`;
+	if (spec === '#lib') base = 'src/lib';
+	else if (spec.startsWith('#lib/')) base = `src/lib/${spec.slice(5)}`;
 	else if (spec.startsWith('./') || spec.startsWith('../')) base = norm(join(dirname(from), spec));
 	else return null;
 

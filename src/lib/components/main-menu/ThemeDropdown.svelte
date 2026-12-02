@@ -1,10 +1,10 @@
 <script lang="ts">
-    import { appSettingsState } from "$lib/stores/appSettingsState.svelte";
-    import { logService } from "$lib/services/logService.svelte";
-    import { t } from "$lib/i18n/typedI18n";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
-    import ThemePicker from "$lib/components/ui/ThemePicker.svelte";
-    import { acceptsShortcut } from "$lib/services/keyboard";
+    import { appSettingsState } from "#lib/stores/appSettingsState.svelte.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
+    import ThemePicker from "#lib/components/ui/ThemePicker.svelte";
+    import { acceptsShortcut } from "#lib/services/keyboard.ts";
 
     /*
      * Рядки пікера живуть у `ui/ThemePicker.svelte` — див. його докблок. Тут

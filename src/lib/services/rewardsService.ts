@@ -1,5 +1,5 @@
-import type { Achievement, RewardConditionContext } from '$lib/types/rewards';
-import { rewardsState } from '$lib/stores/rewardsState.svelte';
+import type { Achievement, RewardConditionContext } from '#lib/types/rewards.ts';
+import { rewardsState } from '#lib/stores/rewardsState.svelte.ts';
 import { logService } from "./logService.svelte";
 import { notificationService } from './notificationService';
 

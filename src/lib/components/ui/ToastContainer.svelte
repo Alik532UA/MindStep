@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { notificationState } from '$lib/stores/notificationState.svelte';
+    import { notificationState } from '#lib/stores/notificationState.svelte.ts';
     import Toast from './Toast.svelte';
     import { flip } from 'svelte/animate';
 

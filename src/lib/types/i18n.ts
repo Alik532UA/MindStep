@@ -19,6 +19,6 @@ export type TranslationKey = Paths<TranslationSchema>;
 /**
  * Приклад використання:
  * import { _ } from 'svelte-i18n';
- * import type { TranslationKey } from '$lib/types/i18n';
+ * import type { TranslationKey } from '#lib/types/i18n.ts';
  * const $t = get(_) as (key: TranslationKey, vars?: object) => string;
  */

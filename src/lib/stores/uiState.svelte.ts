@@ -1,4 +1,4 @@
-import { initialUIState, type UiState } from '$lib/types/uiState';
+import { initialUIState, type UiState } from '#lib/types/uiState.ts';
 
 class UiStateRune {
     private _state = $state<UiState>(initialUIState);

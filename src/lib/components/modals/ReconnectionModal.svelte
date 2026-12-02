@@ -1,12 +1,12 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
+    import { t } from "#lib/i18n/typedI18n.ts";
     import { onDestroy, onMount } from "svelte";
-    import { roomPlayerService } from "$lib/services/room/roomPlayerService";
-    import { navigationService } from "$lib/services/navigationService";
+    import { roomPlayerService } from "#lib/services/room/roomPlayerService.ts";
+    import { navigationService } from "#lib/services/navigationService.ts";
     import { 
         reconnectionState, 
         type DisconnectedPlayer 
-    } from "$lib/stores/reconnectionState.svelte";
+    } from "#lib/stores/reconnectionState.svelte.ts";
 
     const rState = $derived(reconnectionState.state);
     let players = $derived(rState.players);

@@ -1,9 +1,9 @@
 <script lang="ts">
-    import EditableText from "$lib/components/ui/EditableText.svelte";
-    import { userProfileStore } from "$lib/stores/authState.svelte";
-    import { authService } from "$lib/services/authService";
-    import NotoEmoji from "$lib/components/NotoEmoji.svelte"; // Імпорт
-    import { t } from "$lib/i18n/typedI18n";
+    import EditableText from "#lib/components/ui/EditableText.svelte";
+    import { userProfileStore } from "#lib/stores/authState.svelte.ts";
+    import { authService } from "#lib/services/authService.ts";
+    import NotoEmoji from "#lib/components/NotoEmoji.svelte"; // Імпорт
+    import { t } from "#lib/i18n/typedI18n.ts";
 
     function handleNameChange(newName: string) {
         authService.updateNickname(newName);

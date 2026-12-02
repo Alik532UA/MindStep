@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { storageService } from './storage';
-import { STORAGE_PREFIX } from '$lib/config/storage';
+import { STORAGE_PREFIX } from '#lib/config/storage.ts';
 
 /** Мінімальне сховище в пам'яті — обходить особливості localStorage у jsdom. */
 function makeMemoryStorage(overrides: Partial<Storage> = {}): Storage {

@@ -1,8 +1,8 @@
 <script lang="ts">
-    import SvgIcons from "$lib/components/SvgIcons.svelte";
-    import StyledButton from "$lib/components/ui/StyledButton.svelte";
-    import { t } from "$lib/i18n/typedI18n";
-    import { voiceControlState } from "$lib/stores/voiceControlState.svelte";
+    import SvgIcons from "#lib/components/SvgIcons.svelte";
+    import StyledButton from "#lib/components/ui/StyledButton.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import { voiceControlState } from "#lib/stores/voiceControlState.svelte.ts";
 
     interface Props {
         confirmDisabled?: boolean;

@@ -1,5 +1,5 @@
 // src/lib/gameModes/gameMode.interface.ts
-import type { Player } from '$lib/models/player';
+import type { Player } from '#lib/models/player.ts';
 import type { MoveDirectionType } from '../models/Piece';
 
 export interface IGameMode {

@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/typedI18n";
-  import type { TranslationKey } from "$lib/types/i18n";
-  import { modalStateRune } from "$lib/stores/modalState.svelte";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import type { TranslationKey } from "#lib/types/i18n.ts";
+  import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
   import { onMount, onDestroy } from "svelte";
-  import { logService } from "$lib/services/logService.svelte";
-  import StyledButton from "$lib/components/ui/StyledButton.svelte";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import StyledButton from "#lib/components/ui/StyledButton.svelte";
 
   import { goto } from "$app/navigation";
-  import { base } from "$app/paths";
-  import { userActionService } from "$lib/services/userActionService";
+  import { resolve } from "$app/paths";
+  import { userActionService } from "#lib/services/userActionService.ts";
 
   interface Props {
     onOk?: () => void;
@@ -20,8 +20,8 @@
       userActionService.navigateToGame();
     }, 
     onRules = () => {
-      goto(`${base}/rules`);
-    } 
+      goto(resolve(`rules`));
+    }
   }: Props = $props();
 
   onMount(() => {
@@ -71,7 +71,7 @@
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-              />
+              ></polyline>
             </svg>
           </span>
         </summary>

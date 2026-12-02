@@ -1,5 +1,5 @@
-import { tooltipState } from '$lib/stores/tooltipState.svelte';
-import { logService } from "$lib/services/logService.svelte";
+import { tooltipState } from '#lib/stores/tooltipState.svelte.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
 
 /**
  * A Svelte action to show a custom tooltip.

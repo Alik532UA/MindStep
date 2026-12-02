@@ -1,7 +1,7 @@
 <script lang="ts">
-    import { hotkeyTooltip } from "$lib/actions/hotkeyTooltip.js";
-    import type { MoveDirectionType } from "$lib/models/Piece";
-    import { t } from "$lib/i18n/typedI18n";
+    import { hotkeyTooltip } from "#lib/actions/hotkeyTooltip.js";
+    import type { MoveDirectionType } from "#lib/models/Piece.ts";
+    import { t } from "#lib/i18n/typedI18n.ts";
     import type { Snippet } from "svelte";
 
     interface Props {

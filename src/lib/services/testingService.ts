@@ -4,23 +4,23 @@
 // Він гарантує, що кожен тест починається з чистого та передбачуваного стану,
 // вирішуючи проблему "гонки станів" при паралельному виконанні тестів.
 
-import { animationState } from '$lib/stores/animationState.svelte';
-import { appSettingsState } from '$lib/stores/appSettingsState.svelte';
-import { availableMovesState } from '$lib/stores/availableMovesState.svelte';
-import { boardState } from '$lib/stores/boardState.svelte';
-import { gameModeState, initialGameModeState } from '$lib/stores/gameModeState.svelte';
-import { gameOverState } from '$lib/stores/gameOverState.svelte';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import { gameState } from '$lib/stores/gameState.svelte';
-import { playerState } from '$lib/stores/playerState.svelte';
-import { scoreState } from '$lib/stores/scoreState.svelte';
-import { testModeState } from '$lib/stores/testModeState.svelte';
-import { timerState } from '$lib/stores/timerState.svelte';
-import { uiState } from '$lib/stores/uiState.svelte';
-import { uiEffectsState } from '$lib/stores/uiEffectsState.svelte';
-import { replayAutoPlayState } from '$lib/stores/replayAutoPlayState.svelte';
-import { initialUIState } from '$lib/types/uiState';
-import { defaultGameSettings } from '$lib/stores/gameSettingsDefaults';
+import { animationState } from '#lib/stores/animationState.svelte.ts';
+import { appSettingsState } from '#lib/stores/appSettingsState.svelte.ts';
+import { availableMovesState } from '#lib/stores/availableMovesState.svelte.ts';
+import { boardState } from '#lib/stores/boardState.svelte.ts';
+import { gameModeState, initialGameModeState } from '#lib/stores/gameModeState.svelte.ts';
+import { gameOverState } from '#lib/stores/gameOverState.svelte.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import { gameState } from '#lib/stores/gameState.svelte.ts';
+import { playerState } from '#lib/stores/playerState.svelte.ts';
+import { scoreState } from '#lib/stores/scoreState.svelte.ts';
+import { testModeState } from '#lib/stores/testModeState.svelte.ts';
+import { timerState } from '#lib/stores/timerState.svelte.ts';
+import { uiState } from '#lib/stores/uiState.svelte.ts';
+import { uiEffectsState } from '#lib/stores/uiEffectsState.svelte.ts';
+import { replayAutoPlayState } from '#lib/stores/replayAutoPlayState.svelte.ts';
+import { initialUIState } from '#lib/types/uiState.ts';
+import { defaultGameSettings } from '#lib/stores/gameSettingsDefaults.ts';
 
 /**
  * Скидає всі стори до їхніх початкових значень та скасовує побічні ефекти.

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { modalStateRune } from "$lib/stores/modalState.svelte";
+  import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
   import BoardHiddenExplanationModal from "../modals/BoardHiddenExplanationModal.svelte";
-  import { uiState } from "$lib/stores/uiState.svelte";
-  import { t } from "$lib/i18n/typedI18n";
-  import StyledButton from "$lib/components/ui/StyledButton.svelte";
+  import { uiState } from "#lib/stores/uiState.svelte.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import StyledButton from "#lib/components/ui/StyledButton.svelte";
 
   function showExplanation() {
     modalStateRune.showModal({

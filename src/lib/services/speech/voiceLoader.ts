@@ -1,4 +1,4 @@
-import { logService } from "$lib/services/logService.svelte";
+import { logService } from "#lib/services/logService.svelte.ts";
 
 // Типи для голосів
 type SupportedLanguage = 'uk' | 'en' | 'crh' | 'nl';

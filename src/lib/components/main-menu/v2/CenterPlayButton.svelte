@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import NotoEmoji from "$lib/components/NotoEmoji.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import NotoEmoji from "#lib/components/NotoEmoji.svelte";
 
     interface Props {
         onPlay: () => void;

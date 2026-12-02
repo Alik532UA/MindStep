@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { derivedState } from "$lib/stores/derivedState.svelte";
-  import { gameState } from '$lib/stores/gameState.svelte';
+  import { derivedState } from "#lib/stores/derivedState.svelte.ts";
+  import { gameState } from '#lib/stores/gameState.svelte.ts';
 
   const mode = $derived(gameState.state.mode);
 

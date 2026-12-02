@@ -5,7 +5,7 @@ import hotkeyService from './hotkeyService';
 import { logService } from "./logService.svelte";
 import { showArrowKeyHintModal } from './arrowKeyHintService';
 import { modalStateRune } from '../stores/modalState.svelte';
-import { t as tStore } from '$lib/i18n/typedI18n';
+import { t as tStore } from '#lib/i18n/typedI18n.ts';
 import type { TranslationKey } from '../types/i18n';
 import SimpleModalContent from '../components/modals/SimpleModalContent.svelte';
 

@@ -4,9 +4,9 @@
  */
 
 import type { Position } from './position';
-import type { MoveDirectionType } from '$lib/models/Piece';
-import type { Player } from '$lib/models/player';
-import type { SideEffect } from '$lib/services/sideEffectService';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
+import type { Player } from '#lib/models/player.ts';
+import type { SideEffect } from '#lib/services/sideEffectService.ts';
 
 /**
  * Зміни стану дошки після ходу

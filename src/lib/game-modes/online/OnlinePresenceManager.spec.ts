@@ -1,17 +1,17 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Room } from '$lib/types/online';
+import type { Room } from '#lib/types/online.ts';
 
 let rtdbCallback: ((statuses: Record<string, { state: string; last_changed: number }>) => void) | null = null;
 
-vi.mock('$lib/components/modals/ReconnectionModal.svelte', () => ({ default: {} }));
-vi.mock('$lib/services/timeService', () => ({
+vi.mock('#lib/components/modals/ReconnectionModal.svelte', () => ({ default: {} }));
+vi.mock('#lib/services/timeService.ts', () => ({
 	timeService: {
 		pauseTurnTimer: vi.fn(),
 		resumeTurnTimer: vi.fn()
 	}
 }));
-vi.mock('$lib/services/presenceService', () => ({
+vi.mock('#lib/services/presenceService.ts', () => ({
 	presenceService: {
 		trackPresence: vi.fn(() => () => {}),
 		subscribeToRoomPresence: vi.fn((_roomId: string, cb: typeof rtdbCallback) => {
@@ -23,7 +23,7 @@ vi.mock('$lib/services/presenceService', () => ({
 		setOffline: vi.fn(async () => {})
 	}
 }));
-vi.mock('$lib/services/room/roomPlayerService', () => ({
+vi.mock('#lib/services/room/roomPlayerService.ts', () => ({
 	roomPlayerService: {
 		sendHeartbeat: vi.fn(async () => {}),
 		updatePlayer: vi.fn(async () => {}),
@@ -32,8 +32,8 @@ vi.mock('$lib/services/room/roomPlayerService', () => ({
 }));
 
 import { OnlinePresenceManager } from './OnlinePresenceManager';
-import { reconnectionState } from '$lib/stores/reconnectionState.svelte';
-import { roomPlayerService } from '$lib/services/room/roomPlayerService';
+import { reconnectionState } from '#lib/stores/reconnectionState.svelte.ts';
+import { roomPlayerService } from '#lib/services/room/roomPlayerService.ts';
 
 function makeRoom(overrides: Partial<Room> = {}): Room {
 	return {

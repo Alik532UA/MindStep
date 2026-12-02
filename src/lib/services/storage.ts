@@ -17,7 +17,7 @@
  * зі збереження налаштувань, стану дошки й онлайн-присутності. Один такий
  * виняток — і застосунок стає.
  */
-import { STORAGE_PREFIX, getStorageKey } from "$lib/config/storage";
+import { STORAGE_PREFIX, getStorageKey } from "#lib/config/storage.ts";
 
 /**
  * Вимикається назавжди після першої відмови: у приватному режимі вона не

@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { navigationService } from "$lib/services/navigationService.js";
-  import { t } from "$lib/i18n/typedI18n";
+  import { navigationService } from "#lib/services/navigationService.js";
+  import { t } from "#lib/i18n/typedI18n.ts";
   import SvgIcons from "../SvgIcons.svelte";
-  import { showGameInfoModal } from "$lib/utils/uiHelpers.js";
-  import { hotkeyTooltip } from "$lib/actions/hotkeyTooltip.js";
-  import { customTooltip } from "$lib/actions/customTooltip.js";
+  import { showGameInfoModal } from "#lib/utils/uiHelpers.js";
+  import { hotkeyTooltip } from "#lib/actions/hotkeyTooltip.js";
+  import { customTooltip } from "#lib/actions/customTooltip.js";
   import { page } from "$app/state";
   import { onMount } from "svelte";
-  import { columnStyleState } from "$lib/stores/columnStyleState.svelte";
-  import { uiState } from "$lib/stores/uiState.svelte";
+  import { columnStyleState } from "#lib/stores/columnStyleState.svelte.ts";
+  import { uiState } from "#lib/stores/uiState.svelte.ts";
 
   const columnMode = $derived(columnStyleState.state);
 

@@ -1,21 +1,21 @@
-import { appSettingsState } from "$lib/stores/appSettingsState.svelte";
-import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-import { defaultGameSettings } from "$lib/stores/gameSettingsDefaults";
-import { settingsPersistenceService } from "$lib/services/SettingsPersistenceService";
-import { debounce } from "$lib/utils/debounce";
-import { initializeI18n } from "$lib/i18n/init.svelte";
-import { initializeTestModeSync } from "$lib/services/testModeService.svelte";
-import { rewardsService } from "$lib/services/rewardsService";
-import { logService } from "$lib/services/logService.svelte";
-import { versionState } from "$lib/stores/versionState.svelte";
+import { appSettingsState } from "#lib/stores/appSettingsState.svelte.ts";
+import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+import { defaultGameSettings } from "#lib/stores/gameSettingsDefaults.ts";
+import { settingsPersistenceService } from "#lib/services/SettingsPersistenceService.ts";
+import { debounce } from "#lib/utils/debounce.ts";
+import { initializeI18n } from "#lib/i18n/init.svelte.ts";
+import { initializeTestModeSync } from "#lib/services/testModeService.svelte.ts";
+import { rewardsService } from "#lib/services/rewardsService.ts";
+import { logService } from "#lib/services/logService.svelte.ts";
+import { versionState } from "#lib/stores/versionState.svelte.ts";
 import { get } from "svelte/store";
-import { base } from "$app/paths";
-import { animationService } from "$lib/services/animationService";
-import { uiState } from "$lib/stores/uiState.svelte";
-import { storageService } from "$lib/services/storage";
-import { ownCacheNames, unregisterOwnServiceWorkers } from "$lib/services/ownScope";
+import { asset } from "$app/paths";
+import { animationService } from "#lib/services/animationService.ts";
+import { uiState } from "#lib/stores/uiState.svelte.ts";
+import { storageService } from "#lib/services/storage.ts";
+import { ownCacheNames, unregisterOwnServiceWorkers } from "#lib/services/ownScope.ts";
 
-import { urlSyncService } from "$lib/services/urlSyncService";
+import { urlSyncService } from "#lib/services/urlSyncService.ts";
 
 const APP_VERSION_KEY = "app_version";
 const VERSION_CHECK_INTERVAL = 15 * 60 * 1000; // 15 minutes
@@ -55,7 +55,7 @@ class AppInitializationService {
          * підписка асинхронна за побудовою, а місця, яким `uid` потрібен ЗАРАЗ,
          * беруть його через `authService.ensureUser()`.
          */
-        void import("$lib/services/authService").then(({ authService }) => authService.init());
+        void import("#lib/services/authService.ts").then(({ authService }) => authService.init());
 
         // 4. Initialize other services
         initializeTestModeSync();
@@ -101,12 +101,9 @@ class AppInitializationService {
 
         this.visibilityHandler = () => {
             const isVisible = document.visibilityState === 'visible';
-            logService.ui(`[AppInitializationService] Visibility changed: ${document.visibilityState}`);
 
-            uiState.update(s => ({
-                ...s,
-                isTabVisible: isVisible
-            }));
+            logService.ui(`[AppInitializationService] Visibility changed: ${document.visibilityState}`);
+            uiState.update((s) => ({ ...s, isTabVisible: isVisible }));
         };
         document.addEventListener('visibilitychange', this.visibilityHandler);
     }
@@ -150,7 +147,7 @@ class AppInitializationService {
         }
 
         try {
-            const response = await fetch(`${base}/version.json?v=${new Date().getTime()}`);
+            const response = await fetch(`${asset('version.json')}?v=${new Date().getTime()}`);
             if (!response.ok) return;
 
             const serverVersionData = await response.json();

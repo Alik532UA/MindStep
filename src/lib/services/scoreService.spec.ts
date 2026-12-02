@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { calculateFinalScore, calculateMoveScore } from './scoreService';
-import type { Player } from '$lib/models/player';
+import type { Player } from '#lib/models/player.ts';
 
 describe('scoreService', () => {
     describe('calculateFinalScore', () => {

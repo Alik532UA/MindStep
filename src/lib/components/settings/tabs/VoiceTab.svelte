@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/typedI18n";
+  import { t } from "#lib/i18n/typedI18n.ts";
   import { onMount, onDestroy } from "svelte";
 
   let showFade = $state(false);
@@ -23,8 +23,8 @@
   onMount(() => {
     // Завантажуємо компоненти після монтування таба
     Promise.all([
-        import("$lib/components/VoiceSettings.svelte"),
-        import("$lib/components/VoiceList.svelte")
+        import("#lib/components/VoiceSettings.svelte"),
+        import("#lib/components/VoiceList.svelte")
     ]).then(([vs, vl]) => {
         VoiceSettings = vs.default;
         VoiceList = vl.default;

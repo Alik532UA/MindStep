@@ -1,7 +1,7 @@
 // src/lib/stores/availableMovesState.svelte.ts
 // SSoT для доступних ходів. Svelte 5 Runes.
 
-import type { Move } from '$lib/utils/gameUtils';
+import type { Move } from '#lib/utils/gameUtils.ts';
 
 class AvailableMovesStateRune {
     private _state = $state<Move[]>([]);

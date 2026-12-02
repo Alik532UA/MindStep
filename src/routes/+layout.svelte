@@ -1,50 +1,50 @@
 <script lang="ts">
 	import "../app.css";
-	import { appInitializationService } from "$lib/services/appInitializationService";
-	import { ownServiceWorkerRegistrations } from "$lib/services/ownScope";
-	import { initAnalytics, trackPageView } from "$lib/services/analyticsService";
-	import { webVitals } from "$lib/controllers/webVitals.svelte";
-	import { versionState } from "$lib/stores/versionState.svelte";
+	import { appInitializationService } from "#lib/services/appInitializationService.ts";
+	import { ownServiceWorkerRegistrations } from "#lib/services/ownScope.ts";
+	import { initAnalytics, trackPageView } from "#lib/services/analyticsService.ts";
+	import { webVitals } from "#lib/controllers/webVitals.svelte.ts";
+	import { versionState } from "#lib/stores/versionState.svelte.ts";
 	import { onMount, onDestroy } from "svelte";
 	import { get } from "svelte/store";
-	import { base } from "$app/paths";
-	import ReloadPrompt from "$lib/components/pwa/ReloadPrompt.svelte";
-	import { clearCache } from "$lib/utils/cacheManager.js";
-	import Modal from "$lib/components/Modal.svelte";
-	import { modalStateRune } from "$lib/stores/modalState.svelte";
+	import { resolve } from "$app/paths";
+	import ReloadPrompt from "#lib/components/pwa/ReloadPrompt.svelte";
+	import { clearCache } from "#lib/utils/cacheManager.js";
+	import Modal from "#lib/components/Modal.svelte";
+	import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
 	import { afterNavigate, goto } from "$app/navigation";
 	        import { page } from "$app/state";
-	        import { logService } from "$lib/services/logService.svelte";
-	        import { notificationService } from "$lib/services/notificationService";
-	        import TestModeWidget from "$lib/components/widgets/TestModeWidget.svelte";	import { tooltipState } from "$lib/stores/tooltipState.svelte";
-	import { uiState } from "$lib/stores/uiState.svelte";
-	import Tooltip from "$lib/components/Tooltip.svelte";
-	import ModalManager from "$lib/components/ModalManager.svelte";
-	import { testModeState } from "$lib/stores/testModeState.svelte";
-	import { resetAllStores } from "$lib/services/testingService";
-	import hotkeyService from "$lib/services/hotkeyService";
+	        import { logService } from "#lib/services/logService.svelte.ts";
+	        import { notificationService } from "#lib/services/notificationService.ts";
+	        import TestModeWidget from "#lib/components/widgets/TestModeWidget.svelte";	import { tooltipState } from "#lib/stores/tooltipState.svelte.ts";
+	import { uiState } from "#lib/stores/uiState.svelte.ts";
+	import Tooltip from "#lib/components/Tooltip.svelte";
+	import ModalManager from "#lib/components/ModalManager.svelte";
+	import { testModeState } from "#lib/stores/testModeState.svelte.ts";
+	import { resetAllStores } from "#lib/services/testingService.ts";
+	import hotkeyService from "#lib/services/hotkeyService.ts";
 	// Тема й мова — для глобальних клавіш `T` і `L` (див. onMount нижче).
-	import { appSettingsState } from "$lib/stores/appSettingsState.svelte";
+	import { appSettingsState } from "#lib/stores/appSettingsState.svelte.ts";
 	import { locale } from "svelte-i18n";
-	import { i18nReady } from "$lib/i18n/init.svelte";
-	import ErrorBoundary from "$lib/components/ErrorBoundary.svelte";
+	import { i18nReady } from "#lib/i18n/init.svelte.ts";
+	import ErrorBoundary from "#lib/components/ErrorBoundary.svelte";
 
 	// Imports for Menus
-	import FlexibleMenu from "$lib/components/ui/FlexibleMenu/FlexibleMenu.svelte";
-	import type { IMenuItem } from "$lib/components/ui/FlexibleMenu/FlexibleMenu.types";
-	import NetworkMonitorWidget from "$lib/components/widgets/test-mode/NetworkMonitorWidget.svelte";
+	import FlexibleMenu from "#lib/components/ui/FlexibleMenu/FlexibleMenu.svelte";
+	import type { IMenuItem } from "#lib/components/ui/FlexibleMenu/FlexibleMenu.types.ts";
+	import NetworkMonitorWidget from "#lib/components/widgets/test-mode/NetworkMonitorWidget.svelte";
 
-	import { roomSessionService } from "$lib/services/room/roomSessionService";
-	import "$lib/services/commandService";
-	import ToastContainer from "$lib/components/ui/ToastContainer.svelte";
-	import LogCopyButton from "$lib/components/widgets/LogCopyButton.svelte";
-	import { errorHandlerService } from "$lib/services/errorHandlerService";
-	import { audioService } from "$lib/services/audioService";
+	import { roomSessionService } from "#lib/services/room/roomSessionService.ts";
+	import "#lib/services/commandService.ts";
+	import ToastContainer from "#lib/components/ui/ToastContainer.svelte";
+	import LogCopyButton from "#lib/components/widgets/LogCopyButton.svelte";
+	import { errorHandlerService } from "#lib/services/errorHandlerService.ts";
+	import { audioService } from "#lib/services/audioService.ts";
 
 	import { untrack } from "svelte";
 
-	import { storageService } from "$lib/services/storage.ts";
-	import { migrateStorage } from "$lib/services/storageMigration";
+	import { storageService } from "#lib/services/storage.ts";
+	import { migrateStorage } from "#lib/services/storageMigration.ts";
 
 	interface Props {
 		children?: import("svelte").Snippet;
@@ -98,7 +98,7 @@
 			}
 		});
 
-		const isTest = import.meta.env.MODE === 'test' || (typeof window !== 'undefined' && (window as any).__playwright_test__);
+		const isTest = import.meta.env.MODE === 'test' || typeof window !== 'undefined' && (window as any).__playwright_test__;
 
 		if (import.meta.env.DEV || isTest) {
 			(window as any).toggleTestMode = () => testModeState.toggle();
@@ -193,14 +193,12 @@
 		const session = roomSessionService.getSession();
 
 		if (session.roomId && session.playerId) {
-			const basePath = base || "";
+			const basePath = resolve('') || "";
 
 			// Safe zones where we DO NOT show the modal
-			const isLobby = currentPath.includes(
-				`${basePath}/online/lobby/${session.roomId}`,
-			);
-			const isGame = currentPath.includes(`${basePath}/game/online`);
+			const isLobby = currentPath.includes(`${basePath}/online/lobby/${session.roomId}`);
 
+			const isGame = currentPath.includes(`${basePath}/game/online`);
 			const isSafeZone = isLobby || isGame;
 
 			logService.init(
@@ -215,7 +213,7 @@
 					dataTestId: "abandoned-game-modal",
 					component: (
 						await import(
-							"$lib/components/modals/AbandonedGameModal.svelte"
+							"#lib/components/modals/AbandonedGameModal.svelte"
 						)
 					).default,
 					props: {
@@ -237,9 +235,9 @@
 		}
 	}
 
+	afterNavigate(({ from, to, shallow, type }) => {
+		if (shallow && type === 'goto') return;
 
-
-	afterNavigate(({ from, to }) => {
 		// Only on a pathname change: modal state lives in the query string, and
 		// afterNavigate fires for those too — counting them would report every
 		// opened modal as a page view.
@@ -294,14 +292,14 @@
 			id: "rewards",
 			emoji: "trophy",
 			tooltip: "Нагороди",
-			onClick: () => goto(`${base}/rewards`),
+			onClick: () => goto(resolve(`rewards`))
 		},
 		{
 			id: "donate",
 			emoji: "coins",
 			tooltip: "Підтримати",
 			dataTestId: "donate-btn",
-			onClick: () => goto(`${base}/supporters`),
+			onClick: () => goto(resolve(`supporters`))
 		},
 		{
 			id: "play",
@@ -314,7 +312,7 @@
 			id: "settings",
 			emoji: "gear",
 			tooltip: "Налаштування",
-			onClick: () => goto(`${base}/settings`),
+			onClick: () => goto(resolve(`settings`))
 		},
 		{
 			id: "feedback",
@@ -331,46 +329,46 @@
 
 	const devMenuItems = $derived(i18nReady.ready
 		? [
-				                                                                                                                                {
-				                                                                                                                                        id: "main-menu-link",
-				                                                                                                                                        emoji: "house", // FIX: Changed from 🏠 to house
-				                                                                                                                                        tooltip: "На головну",
-				                                                                                                                                        onClick: () => goto(`${base}/`),
-				                                                                                                                                        dataTestId: "left-menu-home-btn",
-				                                                                                                                                },
-				                                                                                                                                                                {
-				                                                                                                                                                                        id: "copy-logs-btn",
-				                                                                                                                                                                        emoji: "memo", // memo emoji exists
-				                                                                                                                                                                        tooltip: "Копіювати логи",
-				                                                                                                                                                                        onClick: () => {
-							// Шапка звіту (версія, адреса, пристрій, стан мережі) живе в
-							// `getLogReport()`, а не тут: доти її будували двоє й по-різному,
-							// і сходилися вони лише в номері версії.
-							navigator.clipboard.writeText(logService.getLogReport()).then(() => {
-								notificationService.show({ type: 'info', messageRaw: 'Logs copied to clipboard' });
-							});
-				                                                                                                                                                                        },
+			{
+				id: "main-menu-link",
+				emoji: "house", // FIX: Changed from 🏠 to house
+				tooltip: "На головну",
+				onClick: () => goto(resolve('/')),
+				dataTestId: "left-menu-home-btn"
+			},
+			{
+				id: "copy-logs-btn",
+				emoji: "memo", // memo emoji exists
+				tooltip: "Копіювати логи",
+				onClick: () => {
+					// Шапка звіту (версія, адреса, пристрій, стан мережі) живе в
+					// `getLogReport()`, а не тут: доти її будували двоє й по-різному,
+					// і сходилися вони лише в номері версії.
+					navigator.clipboard.writeText(logService.getLogReport()).then(() => {
+						notificationService.show({ type: 'info', messageRaw: 'Logs copied to clipboard' });
+					});
+				},
 				                                                                                                                                                                        dataTestId: "left-menu-copy-logs-btn",
 				                                                                                                                                                                },				                                                                {
-				                                                                        id: "test-mode-btn",
-				                                                                        emoji: "gear", // FIX: Changed from 🛠️ to gear
-				                                                                        tooltip: "Тестовий режим",
-				                                                                        onClick: () => testModeState.toggle(),
-				                                                                        primary: true,
+				id: "test-mode-btn",
+				emoji: "gear", // FIX: Changed from 🛠️ to gear
+				tooltip: "Тестовий режим",
+				onClick: () => testModeState.toggle(),
+				primary: true,
 				                                                                        isActive: testModeState.state.isEnabled,
 				                                                                },				{
-					id: "dev-menu-modal",
-					emoji: "menu", // FIX: Changed from hamburger-menu icon to menu emoji (mapped to Lucide)
-					tooltip: "Dev Меню",
+				id: "dev-menu-modal",
+				emoji: "menu", // FIX: Changed from hamburger-menu icon to menu emoji (mapped to Lucide)
+				tooltip: "Dev Меню",
 					onClick: openDevMenuModal,
-				},
-				{
-					id: "dev-clear-cache-btn",
-					emoji: "broom", // FIX: Changed from clear-cache icon to broom emoji (mapped to Lucide Eraser)
-					tooltip: "Очистити кеш",
+			},
+			{
+				id: "dev-clear-cache-btn",
+				emoji: "broom", // FIX: Changed from clear-cache icon to broom emoji (mapped to Lucide Eraser)
+				tooltip: "Очистити кеш",
 					onClick: () => clearCache({ keepAppearance: false }),
 				},
-			]
+		]
 		: []);
 </script>
 
@@ -391,7 +389,7 @@
 			Видимої різниці немає: `items` уже були `i18nReady.ready ? […] : []`, тож
 			доти тут малювалася порожня оболонка меню.
 		-->
-		{#if i18nReady.ready && (import.meta.env.DEV || (typeof window !== 'undefined' && (window as any).__playwright_test__))}
+		{#if i18nReady.ready && (import.meta.env.DEV || typeof window !== 'undefined' && (window as any).__playwright_test__)}
 			<FlexibleMenu
 				items={devMenuItems}
 				position="left"
@@ -408,7 +406,7 @@
 			{/if}
 		</main>
 
-		{#if i18nReady.ready && (import.meta.env.DEV || (typeof window !== 'undefined' && (window as any).__playwright_test__))}
+		{#if i18nReady.ready && (import.meta.env.DEV || typeof window !== 'undefined' && (window as any).__playwright_test__)}
 			<FlexibleMenu
 				items={menuItems}
 				position="right"

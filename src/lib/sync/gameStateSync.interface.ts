@@ -1,9 +1,9 @@
 // src/lib/sync/gameStateSync.interface.ts
-import type { BoardState } from '$lib/stores/boardState.svelte';
-import type { PlayerState } from '$lib/stores/playerState.svelte';
-import type { ScoreState } from '$lib/stores/scoreState.svelte';
-import type { GameSettingsState } from '$lib/stores/gameSettingsTypes';
-import type { GameOverPayload, PlayerScoreResult } from '$lib/stores/gameOverState.svelte';
+import type { BoardState } from '#lib/stores/boardState.svelte.ts';
+import type { PlayerState } from '#lib/stores/playerState.svelte.ts';
+import type { ScoreState } from '#lib/stores/scoreState.svelte.ts';
+import type { GameSettingsState } from '#lib/stores/gameSettingsTypes.ts';
+import type { GameOverPayload, PlayerScoreResult } from '#lib/stores/gameOverState.svelte.ts';
 
 /**
  * Дані про заяву "Немає ходів"

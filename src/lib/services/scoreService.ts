@@ -1,14 +1,14 @@
 // src/lib/services/scoreService.ts
-import type { Player } from '$lib/models/player';
-import { getMovePath } from '$lib/utils/boardUtils';
+import type { Player } from '#lib/models/player.ts';
+import { getMovePath } from '#lib/utils/boardUtils.ts';
 import { isMirrorMove, isCellBlocked } from '../logic/availableMovesLogic';
 import { logService } from "./logService.svelte";
-import type { FinalScoreDetails } from '$lib/models/score';
-import type { BoardState } from '$lib/stores/boardState.svelte';
-import type { PlayerState } from '$lib/stores/playerState.svelte';
-import type { ScoreState } from '$lib/stores/scoreState.svelte';
-import type { UiState } from '$lib/types/uiState';
-import type { GameSettingsState } from '$lib/stores/gameSettingsTypes';
+import type { FinalScoreDetails } from '#lib/models/score.ts';
+import type { BoardState } from '#lib/stores/boardState.svelte.ts';
+import type { PlayerState } from '#lib/stores/playerState.svelte.ts';
+import type { ScoreState } from '#lib/stores/scoreState.svelte.ts';
+import type { UiState } from '#lib/types/uiState.ts';
+import type { GameSettingsState } from '#lib/stores/gameSettingsTypes.ts';
 
 export function calculateFinalScore(
   boardState: BoardState,

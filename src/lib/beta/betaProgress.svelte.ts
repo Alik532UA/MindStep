@@ -1,5 +1,5 @@
-import { storageService } from '$lib/services/storage';
-import { logService } from '$lib/services/logService.svelte';
+import { storageService } from '#lib/services/storage.ts';
+import { logService } from '#lib/services/logService.svelte.ts';
 import { BETA_CHECKS } from './betaChecklist.data';
 import type { BetaMark, BetaVote } from './betaChecklist.types';
 

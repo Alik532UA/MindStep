@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/typedI18n";
-  import type { TranslationKey } from "$lib/types/i18n";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import type { TranslationKey } from "#lib/types/i18n.ts";
   import ScoreBonusExpander from "../widgets/ScoreBonusExpander.svelte";
-  import NotoEmoji from "$lib/components/NotoEmoji.svelte";
-  import StyledButton from "$lib/components/ui/StyledButton.svelte";
+  import NotoEmoji from "#lib/components/NotoEmoji.svelte";
+  import StyledButton from "#lib/components/ui/StyledButton.svelte";
   import type {
     FinalScoreDetails,
     PlayerScoreResult,
-  } from "$lib/stores/gameOverState.svelte";
+  } from "#lib/stores/gameOverState.svelte.ts";
 
   interface Props {
     content: any;

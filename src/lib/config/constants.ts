@@ -1,5 +1,5 @@
 // src/lib/constants.ts
-import { flags } from '$lib/icons/flags';
+import { flags } from '#lib/icons/flags/index.ts';
 import type { ComponentType, SvelteComponent } from 'svelte';
 
 export interface Language {

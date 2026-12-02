@@ -1,15 +1,15 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/typedI18n";
-  import type { TranslationKey } from "$lib/types/i18n";
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-  import type { KeybindingAction } from "$lib/stores/gameSettingsTypes";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import type { TranslationKey } from "#lib/types/i18n.ts";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+  import type { KeybindingAction } from "#lib/stores/gameSettingsTypes.ts";
   import { onMount } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
-  import { userActionService } from "$lib/services/userActionService";
-  import { modalStateRune } from "$lib/stores/modalState.svelte";
+  import { userActionService } from "#lib/services/userActionService.ts";
+  import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
   import KeybindingButton from "./KeybindingButton.svelte";
-  import StyledButton from "$lib/components/ui/StyledButton.svelte";
-  import { actionGroups } from "$lib/config/hotkeyConfig";
+  import StyledButton from "#lib/components/ui/StyledButton.svelte";
+  import { actionGroups } from "#lib/config/hotkeyConfig.ts";
 
   let listeningFor = $state<{ action: KeybindingAction; index: number } | null>(null);
 

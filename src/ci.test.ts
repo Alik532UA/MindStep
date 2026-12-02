@@ -521,10 +521,16 @@ describe('версія Node узгоджена в трьох місцях (§ 2.
 		expect(nvmrcMajor, '.nvmrc не містить номера версії').not.toBeNaN();
 
 		const ciMajors = files
-			.flatMap((file) => [
-				...readWorkflow(file).matchAll(/node-version:\s*["']?v?(\d+)/g)
-			])
-			.map((m) => Number(m[1]));
+			.flatMap((file) => {
+				const content = readWorkflow(file);
+				const explicit = [...content.matchAll(/node-version:\s*["']?v?(\d+)/g)].map((m) =>
+					Number(m[1])
+				);
+				const fromFile = [...content.matchAll(/node-version-file:\s*["']?(\.nvmrc)["']?/g)].map(
+					() => nvmrcMajor
+				);
+				return [...explicit, ...fromFile];
+			});
 		expect(
 			ciMajors.length,
 			'у workflow не знайдено node-version — перевірка мертва'

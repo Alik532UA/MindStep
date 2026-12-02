@@ -1,10 +1,10 @@
 // src/lib/services/aiService.ts
 import { logService } from "./logService.svelte";
 import type { MoveDirectionType } from '../models/Piece';
-import type { BoardState } from '$lib/stores/boardState.svelte';
-import type { PlayerState } from '$lib/stores/playerState.svelte';
-import type { UiState } from '$lib/types/uiState';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
+import type { BoardState } from '#lib/stores/boardState.svelte.ts';
+import type { PlayerState } from '#lib/stores/playerState.svelte.ts';
+import type { UiState } from '#lib/types/uiState.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 
 class AiService {
   private worker: Worker | null = null;

@@ -1,7 +1,7 @@
-import { uiState } from '$lib/stores/uiState.svelte';
+import { uiState } from '#lib/stores/uiState.svelte.ts';
 import { userActionService } from './userActionService';
 import { logService } from "./logService.svelte";
-import { voiceControlState } from '$lib/stores/voiceControlState.svelte';
+import { voiceControlState } from '#lib/stores/voiceControlState.svelte.ts';
 import { voiceCommandParser, type VoiceCommandResult } from './voice/VoiceCommandParser';
 
 class VoiceControlService {

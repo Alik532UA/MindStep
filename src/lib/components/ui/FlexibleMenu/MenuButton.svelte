@@ -1,9 +1,9 @@
 <script lang="ts">
-    import SvgIcons from "$lib/components/SvgIcons.svelte";
-    import NotoEmoji from "$lib/components/NotoEmoji.svelte";
+    import SvgIcons from "#lib/components/SvgIcons.svelte";
+    import NotoEmoji from "#lib/components/NotoEmoji.svelte";
     import type { IMenuItem } from "./FlexibleMenu.types";
-    import { logService } from "$lib/services/logService.svelte";
-    import { customTooltip } from "$lib/actions/customTooltip";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import { customTooltip } from "#lib/actions/customTooltip.js";
 
     interface Props {
         item: IMenuItem;

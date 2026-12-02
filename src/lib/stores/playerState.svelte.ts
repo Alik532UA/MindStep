@@ -1,8 +1,8 @@
 // src/lib/stores/playerState.svelte.ts
 // SSoT для стану гравців. Використовує Svelte 5 Runes.
 
-import type { Player, BonusHistoryItem } from '$lib/models/player';
-import { generateId, getRandomUnusedColor, getRandomUnusedName } from '$lib/utils/playerUtils';
+import type { Player, BonusHistoryItem } from '#lib/models/player.ts';
+import { generateId, getRandomUnusedColor, getRandomUnusedName } from '#lib/utils/playerUtils.ts';
 
 export interface PlayerState {
   players: Player[];

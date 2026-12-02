@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { defaultGameSettings } from '$lib/stores/gameSettingsDefaults';
+import { defaultGameSettings } from '#lib/stores/gameSettingsDefaults.ts';
 
 /**
  * Гарячі клавіші: інваріанти по джерелах (HOTKEYS-v8, `GATE-HOTKEYS`).
@@ -33,13 +33,13 @@ const ROOT = 'src';
 /**
  * Імпорт модуля захистів — за ФОРМОЮ ІМПОРТУ, а не за підрядком з аліасом.
  *
- * Перший варіант цієї перевірки шукав рядок `$lib/services/keyboard` і одразу ж
+ * Перший варіант цієї перевірки шукав рядок `#lib/services/keyboard.ts` і одразу ж
  * оголосив порушником `services/hotkeyService.ts` — єдиний файл проєкту, який
  * ці захисти й кличе. Він імпортує сусіда відносним шляхом (`./keyboard`), як і
  * має, бо лежить у тому самому каталозі. Тобто перевірка червоніла саме на
  * правильному коді — а такий гейт довго не живе (CODE-QUALITY-v8 § 6.4.1).
  */
-const KEYBOARD_IMPORT = /from\s+['"](?:\$lib\/services\/keyboard|(?:\.{1,2}\/)+(?:services\/)?keyboard)['"]/;
+const KEYBOARD_IMPORT = /from\s+['"](?:(?:#|\$)lib\/services\/keyboard(?:\.ts)?|(?:\.{1,2}\/)+(?:services\/)?keyboard(?:\.ts)?)['"]/;
 
 function walk(dir: string, out: string[] = []): string[] {
 	for (const name of readdirSync(dir)) {

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import "$lib/css/components/styled-button.css";
-  import { customTooltip } from "$lib/actions/customTooltip.js";
+  import "#lib/css/components/styled-button.css";
+  import { customTooltip } from "#lib/actions/customTooltip.js";
   import type { Snippet } from "svelte";
   import type { HTMLButtonAttributes } from 'svelte/elements';
 

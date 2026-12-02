@@ -1,20 +1,20 @@
-import { boardState, type BoardState } from '$lib/stores/boardState.svelte';
-import { playerState, type PlayerState } from '$lib/stores/playerState.svelte';
-import { scoreState, type ScoreState } from '$lib/stores/scoreState.svelte';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import { testModeState } from '$lib/stores/testModeState.svelte';
-import { gameOverState } from '$lib/stores/gameOverState.svelte';
-import { getInitialPosition } from '$lib/utils/initialPositionUtils';
-import { createEmptyBoard } from '$lib/utils/boardUtils';
-import type { Player, BonusHistoryItem } from '$lib/models/player';
+import { boardState, type BoardState } from '#lib/stores/boardState.svelte.ts';
+import { playerState, type PlayerState } from '#lib/stores/playerState.svelte.ts';
+import { scoreState, type ScoreState } from '#lib/stores/scoreState.svelte.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import { testModeState } from '#lib/stores/testModeState.svelte.ts';
+import { gameOverState } from '#lib/stores/gameOverState.svelte.ts';
+import { getInitialPosition } from '#lib/utils/initialPositionUtils.ts';
+import { createEmptyBoard } from '#lib/utils/boardUtils.ts';
+import type { Player, BonusHistoryItem } from '#lib/models/player.ts';
 import { availableMovesService } from './availableMovesService';
 import { animationService } from './animationService';
 import { logService } from "./logService.svelte";
-import { DEFAULT_PLAYER_NAMES } from '$lib/config/defaultPlayers';
-import { getRandomUnusedColor } from '$lib/utils/playerUtils';
-import { uiState } from '$lib/stores/uiState.svelte';
-import { initialUIState, type UiState } from '$lib/types/uiState';
-import { uiEffectsState } from '$lib/stores/uiEffectsState.svelte';
+import { DEFAULT_PLAYER_NAMES } from '#lib/config/defaultPlayers.ts';
+import { getRandomUnusedColor } from '#lib/utils/playerUtils.ts';
+import { uiState } from '#lib/stores/uiState.svelte.ts';
+import { initialUIState, type UiState } from '#lib/types/uiState.ts';
+import { uiEffectsState } from '#lib/stores/uiEffectsState.svelte.ts';
 
 export const gameService = {
   initializeNewGame(config: {

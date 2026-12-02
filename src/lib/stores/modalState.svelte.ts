@@ -1,5 +1,5 @@
-import { logService } from "$lib/services/logService.svelte";
-import { browser } from '$app/environment';
+import { logService } from "#lib/services/logService.svelte.ts";
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 
 /**
@@ -64,8 +64,13 @@ class ModalStateRune {
     private _state = $state<ModalState>({ ...initialState });
     private modalStack: ModalState[] = [];
 
-    get state() { return this._state; }
-    get isOpen() { return this._state.isOpen; }
+    get state() {
+        return this._state;
+    }
+
+    get isOpen() {
+        return this._state.isOpen;
+    }
 
     /**
      * Відкриває модальне вікно через URL.
@@ -104,7 +109,7 @@ class ModalStateRune {
      * Спроба оновити URL, якщо модалка системна.
      */
     private async trySyncUrl(modalId: string) {
-        const { MODAL_REGISTRY } = await import('$lib/config/modalRegistry');
+        const { MODAL_REGISTRY } = await import('#lib/config/modalRegistry.ts');
         if (MODAL_REGISTRY[modalId]) {
             this.updateUrl(modalId);
         }
@@ -119,11 +124,11 @@ class ModalStateRune {
         if (modalId && currentModal !== modalId) {
             url.searchParams.set('modal', modalId);
             logService.modal(`[ModalState] Navigating to ?modal=${modalId}`);
-            goto(url.toString(), { replaceState: false, keepFocus: true, noScroll: true });
+            goto(url.toString(), { replace: false, reset: false });
         } else if (!modalId && currentModal) {
             url.searchParams.delete('modal');
             logService.modal(`[ModalState] Removing modal from URL`);
-            goto(url.toString(), { replaceState: true, keepFocus: true, noScroll: true });
+            goto(url.toString(), { replace: true, reset: false });
         }
     }
 
@@ -149,13 +154,13 @@ class ModalStateRune {
     /**
      * Відновлює стан модальних вікон з реєстру на основі URL.
      */
-    async syncWithUrl(url: URL): Promise<void> {
+    async syncWithUrl(url: { searchParams: { get(key: string): string | null } }): Promise<void> {
         const modalId = url.searchParams.get('modal');
         
         if (!modalId) {
             if (this._state.isOpen) {
                 // Перевіряємо, чи поточна модалка була з реєстру
-                const { MODAL_REGISTRY } = await import('$lib/config/modalRegistry');
+                const { MODAL_REGISTRY } = await import('#lib/config/modalRegistry.ts');
                 if (this._state.dataTestId && MODAL_REGISTRY[this._state.dataTestId]) {
                     logService.modal(`[ModalState] URL sync: Closing system modal '${this._state.dataTestId}'`);
                     this.reset();
@@ -167,7 +172,7 @@ class ModalStateRune {
 
         if (this._state.dataTestId === modalId) return;
 
-        const { MODAL_REGISTRY } = await import('$lib/config/modalRegistry');
+        const { MODAL_REGISTRY } = await import('#lib/config/modalRegistry.ts');
         const modalConfig = MODAL_REGISTRY[modalId];
 
         if (modalConfig) {
@@ -222,7 +227,7 @@ class ModalStateRune {
         return () => this.subscribers.delete(fn);
     }
     private notifySubscribers() {
-        this.subscribers.forEach(fn => fn(this._state));
+        this.subscribers.forEach((fn) => fn(this._state));
     }
 }
 

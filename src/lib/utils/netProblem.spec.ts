@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { AuthError, NetworkError, NotFoundError } from '$lib/errors';
+import { AuthError, NetworkError, NotFoundError } from '#lib/errors/index.ts';
 import { classifyNetProblem, isTransientNetProblem, withRetry } from './netProblem';
 
 describe('classifyNetProblem', () => {

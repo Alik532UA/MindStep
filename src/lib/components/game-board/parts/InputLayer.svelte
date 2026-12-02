@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/typedI18n";
+  import { t } from "#lib/i18n/typedI18n.ts";
   interface Props {
     boardSize: number;
     oncellRightClick?: (data: { event: MouseEvent; row: number; col: number }) => void;

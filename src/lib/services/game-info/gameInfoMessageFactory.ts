@@ -1,7 +1,7 @@
-import type { PlayerState } from '$lib/stores/playerState.svelte';
-import type { UiState } from "$lib/types/uiState";
-import type { TranslationKey } from "$lib/types/i18n";
-import type { GameSettingsState } from '$lib/stores/gameSettingsTypes';
+import type { PlayerState } from '#lib/stores/playerState.svelte.ts';
+import type { UiState } from "#lib/types/uiState.ts";
+import type { TranslationKey } from "#lib/types/i18n.ts";
+import type { GameSettingsState } from '#lib/stores/gameSettingsTypes.ts';
 
 export interface GameInfoContext {
     playerState: PlayerState;

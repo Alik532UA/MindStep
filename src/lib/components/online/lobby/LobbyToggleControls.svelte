@@ -1,11 +1,11 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import ToggleButton from "$lib/components/ToggleButton.svelte";
-    import SvgIcons from "$lib/components/SvgIcons.svelte";
-    import type { Room } from "$lib/types/online";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import ToggleButton from "#lib/components/ToggleButton.svelte";
+    import SvgIcons from "#lib/components/SvgIcons.svelte";
+    import type { Room } from "#lib/types/online.ts";
     import { slide } from "svelte/transition";
 
-    import type { GameSettingsState } from "$lib/stores/gameSettingsTypes";
+    import type { GameSettingsState } from "#lib/stores/gameSettingsTypes.ts";
 
     interface Props {
         room: Room;

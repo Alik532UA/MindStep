@@ -1,6 +1,6 @@
-import { LayoutSchema } from '$lib/schemas/layoutSchema';
-import { logService } from "$lib/services/logService.svelte";
-import { storageService } from '$lib/services/storage';
+import { LayoutSchema } from '#lib/schemas/layoutSchema.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
+import { storageService } from '#lib/services/storage.ts';
 
 export const WIDGETS = {
     BOARD_HIDDEN_INFO: 'board-hidden-info',

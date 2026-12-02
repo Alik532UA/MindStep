@@ -1,11 +1,11 @@
 <script>
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import { base } from '$app/paths';
+  import { resolve } from '$app/paths';
 
   onMount(() => {
     // Redirect to the new location (Settings -> Hotkeys tab)
-    goto(`${base}/settings?tab=hotkeys`);
+    goto(resolve(`settings?tab=hotkeys`));
   });
 </script>
 

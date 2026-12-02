@@ -1,5 +1,5 @@
 // file: src/lib/services/timeService.ts
-import { timerState } from '$lib/stores/timerState.svelte';
+import { timerState } from '#lib/stores/timerState.svelte.ts';
 import { logService } from "./logService.svelte";
 
 class TimeService {

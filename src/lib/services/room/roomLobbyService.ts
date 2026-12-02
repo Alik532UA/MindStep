@@ -1,7 +1,7 @@
 import { doc, updateDoc } from 'firebase/firestore';
 import { getFirestoreDb } from '../firebaseService';
-import { COLLECTIONS } from '$lib/types/firebaseSchema';
-import type { OnlinePlayer } from '$lib/schemas/onlineSchema';
+import { COLLECTIONS } from '#lib/types/firebaseSchema.ts';
+import type { OnlinePlayer } from '#lib/schemas/onlineSchema.ts';
 import { activityStamp } from './roomLifetime';
 
 /**

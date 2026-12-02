@@ -1,11 +1,11 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import StyledButton from "$lib/components/ui/StyledButton.svelte";
-    import { roomService } from "$lib/services/roomService";
-    import { navigationService } from "$lib/services/navigationService";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import StyledButton from "#lib/components/ui/StyledButton.svelte";
+    import { roomService } from "#lib/services/roomService.ts";
+    import { navigationService } from "#lib/services/navigationService.ts";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
 
-    import { logService } from "$lib/services/logService.svelte";
+    import { logService } from "#lib/services/logService.svelte.ts";
 
     interface Props {
         roomId: string;

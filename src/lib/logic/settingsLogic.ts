@@ -1,5 +1,5 @@
-import type { GameSettingsState, GameModePreset } from '$lib/stores/gameSettingsTypes';
-import type { UiState } from '$lib/types/uiState';
+import type { GameSettingsState, GameModePreset } from '#lib/stores/gameSettingsTypes.ts';
+import type { UiState } from '#lib/types/uiState.ts';
 
 /**
  * Чиста функція для синхронізації режиму гри з контекстом UI.

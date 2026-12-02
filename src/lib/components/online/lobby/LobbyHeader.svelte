@@ -1,12 +1,12 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import type { TranslationKey } from "$lib/types/i18n";
-    import type { Room } from "$lib/types/online";
-    import EditableText from "$lib/components/ui/EditableText.svelte";
-    import { roomService } from "$lib/services/roomService";
-    import { logService } from "$lib/services/logService.svelte";
-    import { generateRandomRoomName } from "$lib/utils/nameGenerator";
-    import SvgIcons from "$lib/components/SvgIcons.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import type { TranslationKey } from "#lib/types/i18n.ts";
+    import type { Room } from "#lib/types/online.ts";
+    import EditableText from "#lib/components/ui/EditableText.svelte";
+    import { roomService } from "#lib/services/roomService.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import { generateRandomRoomName } from "#lib/utils/nameGenerator.ts";
+    import SvgIcons from "#lib/components/SvgIcons.svelte";
     import { fade } from "svelte/transition";
 
     interface Props {

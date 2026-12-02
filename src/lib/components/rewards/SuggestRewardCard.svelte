@@ -1,9 +1,9 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
-    import FeedbackModal from "$lib/components/modals/FeedbackModal.svelte";
-    import { logService } from "$lib/services/logService.svelte";
-    import NotoEmoji from "$lib/components/NotoEmoji.svelte"; // Імпорт
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
+    import FeedbackModal from "#lib/components/modals/FeedbackModal.svelte";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import NotoEmoji from "#lib/components/NotoEmoji.svelte"; // Імпорт
 
     function handleClick() {
         logService.action('Click: "Suggest Reward"');

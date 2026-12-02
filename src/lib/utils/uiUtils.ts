@@ -1,6 +1,6 @@
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import type { GameSettingsState } from '$lib/stores/gameSettingsTypes';
-import { logService } from "$lib/services/logService.svelte";
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import type { GameSettingsState } from '#lib/stores/gameSettingsTypes.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
 
 // НАВІЩО: Гарантуємо, що всі візуальні опції (showBoard, showPiece, showMoves) будуть активовані для коректного UX при старті нової гри.
 export function enableAllGameCheckboxesIfNeeded() {

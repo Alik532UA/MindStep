@@ -1,7 +1,7 @@
 import { goto } from '$app/navigation';
-import { base } from '$app/paths';
-import { uiState } from '$lib/stores/uiState.svelte';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
+import { resolve } from '$app/paths';
+import { uiState } from '#lib/stores/uiState.svelte.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 
 export function navigateToGame() {
   const { intendedGameType } = uiState.state;
@@ -34,7 +34,7 @@ export function navigateToGame() {
   if (blockModeEnabled !== undefined) params.set("block", blockModeEnabled ? "1" : "0");
 
   const search = params.toString();
-  const finalUrl = `${base}${targetPath}${search ? "?" + search : ""}`;
+  const finalUrl = resolve(`${targetPath}${search ? "?" + search : ""}` as '/');
 
   goto(finalUrl);
 }

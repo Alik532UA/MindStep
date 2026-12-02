@@ -5,9 +5,9 @@ import { modalService } from './modalService';
 import { gameEventBus } from './gameEventBus';
 import { logService } from "./logService.svelte";
 import { storageService } from './storage';
-import type { MoveDirectionType } from '$lib/models/Piece';
-import type { GameOverPayload } from '$lib/stores/gameOverState.svelte';
-import type { ModalState } from '$lib/stores/modalState.svelte';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
+import type { GameOverPayload } from '#lib/stores/gameOverState.svelte.ts';
+import type { ModalState } from '#lib/stores/modalState.svelte.ts';
 
 export type SideEffect =
   | { type: 'navigate'; payload: string }

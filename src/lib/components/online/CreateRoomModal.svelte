@@ -1,15 +1,15 @@
 <script lang="ts">
-    import { storageService } from "$lib/services/storage";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
-    import StyledButton from "$lib/components/ui/StyledButton.svelte";
-    import EditableText from "$lib/components/ui/EditableText.svelte";
-    import { t } from "$lib/i18n/typedI18n";
-    import { generateRandomPlayerName } from "$lib/utils/nameGenerator";
+    import { storageService } from "#lib/services/storage.ts";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
+    import StyledButton from "#lib/components/ui/StyledButton.svelte";
+    import EditableText from "#lib/components/ui/EditableText.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import { generateRandomPlayerName } from "#lib/utils/nameGenerator.ts";
     import { goto } from "$app/navigation";
-    import { base } from "$app/paths";
-    import { logService } from "$lib/services/logService.svelte";
+    import { resolve } from "$app/paths";
+    import { logService } from "#lib/services/logService.svelte.ts";
 
-    import { roomService } from "$lib/services/roomService";
+    import { roomService } from "#lib/services/roomService.ts";
 
     let roomName = $state("");
     let isCreating = $state(false);
@@ -35,8 +35,8 @@
         try {
             const roomId = await roomService.createRoom(playerName, false, roomName);
             modalStateRune.closeModal();
-            goto(`${base}/online/lobby/${roomId}`);
-        } catch (e) {
+            goto(resolve(`online/lobby/${roomId}`));
+        } catch(e) {
             logService.error("[CreateRoomModal] Failed to create room:", e);
         } finally {
             isCreating = false;

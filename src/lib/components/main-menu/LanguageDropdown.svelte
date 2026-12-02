@@ -1,8 +1,8 @@
 <script lang="ts">
-    import { appSettingsState } from "$lib/stores/appSettingsState.svelte";
-    import { logService } from "$lib/services/logService.svelte";
-    import { languages } from "$lib/config/constants";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
+    import { appSettingsState } from "#lib/stores/appSettingsState.svelte.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import { languages } from "#lib/config/constants.ts";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
 
     function selectLang(lang: "uk" | "en" | "crh" | "nl") {
         logService.action(`Click: "Мова: ${lang}" (LanguageDropdown)`);

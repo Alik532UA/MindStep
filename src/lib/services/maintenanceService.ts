@@ -1,6 +1,6 @@
 import { logService } from "./logService.svelte";
 import { storageService } from "./storage";
-import { base } from "$app/paths";
+import { resolve } from "$app/paths";
 import { ownCacheNames, unregisterOwnServiceWorkers } from "./ownScope";
 
 /**
@@ -39,7 +39,7 @@ export const maintenanceService = {
 
             // 2. Очищення куків (Лише для шляху цього проекту)
             const cookies = document.cookie.split(";");
-            const projectPath = base || "/";
+            const projectPath = resolve('') || "/";
             for (let i = 0; i < cookies.length; i++) {
                 const cookie = cookies[i];
                 const eqPos = cookie.indexOf("=");
@@ -52,9 +52,8 @@ export const maintenanceService = {
                 try {
                     const cacheNames = await caches.keys();
                     // Той самий префікс, що й у сховища — з єдиного джерела.
-                    await Promise.all(
-                        ownCacheNames(cacheNames).map(name => caches.delete(name))
-                    );
+                    await Promise.all(ownCacheNames(cacheNames).map((name) => caches.delete(name)));
+
                     logService.info('[Maintenance] Project-specific caches cleared.');
                 } catch (e) {
                     logService.error('[Maintenance] Failed to clear caches', e);

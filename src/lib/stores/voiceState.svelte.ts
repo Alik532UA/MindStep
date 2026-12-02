@@ -3,10 +3,10 @@
  * @file Стан для керування голосами озвучування.
  */
 
-import { loadAndGetVoices, filterVoicesByLang } from '$lib/services/speechService';
-import { VoiceLoader } from '$lib/services/speech/voiceLoader';
+import { loadAndGetVoices, filterVoicesByLang } from '#lib/services/speechService.ts';
+import { VoiceLoader } from '#lib/services/speech/voiceLoader.ts';
 import { locale } from 'svelte-i18n';
-import { logService } from "$lib/services/logService.svelte";
+import { logService } from "#lib/services/logService.svelte.ts";
 import { gameSettingsState } from './gameSettingsState.svelte';
 import { get } from 'svelte/store';
 

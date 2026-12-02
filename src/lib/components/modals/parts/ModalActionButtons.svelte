@@ -1,12 +1,12 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import type { TranslationKey } from "$lib/types/i18n";
-    import { i18nReady } from "$lib/i18n/init.svelte";
-    import { gameEventBus } from "$lib/services/gameEventBus";
-    import { logService } from "$lib/services/logService.svelte";
-    import StyledButton from "$lib/components/ui/StyledButton.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import type { TranslationKey } from "#lib/types/i18n.ts";
+    import { i18nReady } from "#lib/i18n/init.svelte.ts";
+    import { gameEventBus } from "#lib/services/gameEventBus.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import StyledButton from "#lib/components/ui/StyledButton.svelte";
     import DontShowAgainCheckbox from "../../DontShowAgainCheckbox.svelte";
-    import type { ModalState } from "$lib/stores/modalState.svelte";
+    import type { ModalState } from "#lib/stores/modalState.svelte.ts";
     import type { Snippet } from "svelte";
 
     interface Props {

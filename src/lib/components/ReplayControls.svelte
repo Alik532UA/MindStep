@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/typedI18n";
+  import { t } from "#lib/i18n/typedI18n.ts";
   import ToggleButton from "./ToggleButton.svelte";
   import StyledButton from "./ui/StyledButton.svelte";
 

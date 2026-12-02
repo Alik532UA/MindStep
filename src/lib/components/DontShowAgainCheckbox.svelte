@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-  import { t } from "$lib/i18n/typedI18n";
-  import { hotkeyTooltip } from "$lib/actions/hotkeyTooltip.js";
-  import { logService } from "$lib/services/logService.svelte";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import { hotkeyTooltip } from "#lib/actions/hotkeyTooltip.js";
+  import { logService } from "#lib/services/logService.svelte.ts";
   import { onMount } from "svelte";
-  import hotkeyService from "$lib/services/hotkeyService";
+  import hotkeyService from "#lib/services/hotkeyService.ts";
 
   interface Props {
     tid: string;

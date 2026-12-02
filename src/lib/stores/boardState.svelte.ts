@@ -8,10 +8,10 @@
  * беруться з останнього запису в moveHistory.
  */
 
-import { logService } from "$lib/services/logService.svelte";
-import type { MoveHistoryEntry } from '$lib/models/moveHistory';
-import type { MoveDirectionType } from '$lib/models/Piece';
-import type { Resettable } from '$lib/types/utils';
+import { logService } from "#lib/services/logService.svelte.ts";
+import type { MoveHistoryEntry } from '#lib/models/moveHistory.ts';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
+import type { Resettable } from '#lib/types/utils.ts';
 
 export interface BoardState {
   boardSize: number;

@@ -1,13 +1,13 @@
 <script lang="ts">
-    import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-    import { userActionService } from "$lib/services/userActionService";
-    import { logService } from "$lib/services/logService.svelte";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
-    import { t } from "$lib/i18n/typedI18n";
-    import { blurOnClick } from "$lib/utils/actions";
-    import { customTooltip } from "$lib/actions/customTooltip.js";
-    import ToggleButton from "$lib/components/ToggleButton.svelte";
-    import SvgIcons from "$lib/components/SvgIcons.svelte";
+    import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+    import { userActionService } from "#lib/services/userActionService.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import { blurOnClick } from "#lib/utils/actions.ts";
+    import { customTooltip } from "#lib/actions/customTooltip.js";
+    import ToggleButton from "#lib/components/ToggleButton.svelte";
+    import SvgIcons from "#lib/components/SvgIcons.svelte";
 
     let speechEnabled = $derived(gameSettingsState.state.speechEnabled);
 

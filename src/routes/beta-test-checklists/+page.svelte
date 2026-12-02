@@ -1,15 +1,15 @@
 <script lang="ts">
     import { locale } from 'svelte-i18n';
     import { resolve } from '$app/paths';
-    import type { Pathname } from '$app/types';
-    import { BETA_CHECKS, BETA_TABS, BETA_UI } from '$lib/beta/betaChecklist.data';
-    import { checksOfLevel, checksOfTab, progressOf } from '$lib/beta/betaChecklist';
-    import { COVERAGE_ORDER, type Coverage } from '$lib/beta/betaChecklist.types';
-    import { betaProgress } from '$lib/beta/betaProgress.svelte';
-    import { buildReport } from '$lib/beta/betaReport';
-    import { appSettingsState } from '$lib/stores/appSettingsState.svelte';
-    import { logService } from '$lib/services/logService.svelte';
-    import BetaCheckItem from '$lib/components/beta/BetaCheckItem.svelte';
+    import type { Path } from '$app/types';
+    import { BETA_CHECKS, BETA_TABS, BETA_UI } from '#lib/beta/betaChecklist.data.ts';
+    import { checksOfLevel, checksOfTab, progressOf } from '#lib/beta/betaChecklist.ts';
+    import { COVERAGE_ORDER, type Coverage } from '#lib/beta/betaChecklist.types.ts';
+    import { betaProgress } from '#lib/beta/betaProgress.svelte.ts';
+    import { buildReport } from '#lib/beta/betaReport.ts';
+    import { appSettingsState } from '#lib/stores/appSettingsState.svelte.ts';
+    import { logService } from '#lib/services/logService.svelte.ts';
+    import BetaCheckItem from '#lib/components/beta/BetaCheckItem.svelte';
 
     /**
      * Сторінка службова: у пошуку їй нема чого робити — вона конкурувала б із
@@ -208,7 +208,7 @@
             <button
                 type="button"
                 class="lang"
-                onclick={() => (chosenLang = lang === 'uk' ? 'en' : 'uk')}
+                onclick={() => chosenLang = lang === 'uk' ? 'en' : 'uk'}
                 data-testid="beta-lang-btn"
             >
                 {BETA_UI.langSwitch[lang]}
@@ -275,7 +275,7 @@
             {#each screens as route (route)}
                 <a
                     class="screen"
-                    href={resolve(route as Pathname)}
+                    href={resolve(route as Path)}
                     data-testid="beta-screen-{screenTid(route)}-link"
                 >
                     {route}
@@ -298,7 +298,11 @@
                 <p class="level-hint">{BETA_UI[LEVEL_HINT[level]][lang]}</p>
                 <ul class="items">
                     {#each items as check, position (check.id)}
-                        <BetaCheckItem {check} {lang} number={offset + position + 1} />
+                        <BetaCheckItem
+                            check={check}
+                            lang={lang}
+                            number={offset + position + 1}
+                        />
                     {/each}
                 </ul>
             </section>

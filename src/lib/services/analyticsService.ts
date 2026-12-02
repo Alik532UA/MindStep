@@ -1,4 +1,4 @@
-import { dev } from "$app/environment";
+import { dev } from '$app/env';
 
 /**
  * Google Analytics 4.
@@ -13,10 +13,9 @@ import { dev } from "$app/environment";
  * new project without it reporting into this property.
  */
 const GA_ID: string = "G-CPGNM62XZW";
+
 const PLACEHOLDER: string = "G-XXXXXXXXXX";
-
-const isConfigured = GA_ID !== PLACEHOLDER && /^G-[A-Z0-9]{6,}$/.test(GA_ID);
-
+const isConfigured = GA_ID !== PLACEHOLDER && (/^G-[A-Z0-9]{6,}$/).test(GA_ID);
 const isBrowser = typeof window !== "undefined";
 
 /**
@@ -81,7 +80,7 @@ export function initAnalytics() {
     if (!enabled() || started) return;
     started = true;
 
-    const dataLayer = (window.dataLayer = window.dataLayer ?? []);
+    const dataLayer = window.dataLayer = window.dataLayer ?? [];
     window.gtag = function gtag() {
         // gtag.js reads the raw `arguments` object back off the queue, so this
         // cannot be an arrow function taking rest parameters.

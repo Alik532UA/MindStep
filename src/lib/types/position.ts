@@ -3,7 +3,7 @@
  * Використовуються в Piece.ts та пов'язаних модулях.
  */
 
-import type { MoveDirectionType } from '$lib/models/Piece';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
 
 /**
  * Позиція на дошці (рядок та колонка)

@@ -4,7 +4,7 @@
    * Рендерить SVG іконку за ім'ям з колекції.
    * Використовує Svelte 5 Runes.
    */
-  import { icons, type IconName } from "$lib/icons";
+  import { icons, type IconName } from "#lib/icons/index.ts";
   import type { SVGAttributes } from "svelte/elements";
   import type { Component } from "svelte";
 

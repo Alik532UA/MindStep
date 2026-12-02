@@ -1,4 +1,4 @@
-import type { KeybindingAction } from "$lib/stores/gameSettingsTypes";
+import type { KeybindingAction } from "#lib/stores/gameSettingsTypes.ts";
 
 export const actionGroups: { title: string; actions: KeybindingAction[] }[] = [
     {

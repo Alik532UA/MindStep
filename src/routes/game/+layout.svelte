@@ -1,27 +1,27 @@
 <script lang="ts">
-  import { appSettingsState } from "$lib/stores/appSettingsState.svelte";
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-  import { gameModeService } from "$lib/services/gameModeService";
-  import { userActionService } from "$lib/services/userActionService";
-  import { logService } from "$lib/services/logService.svelte";
+  import { appSettingsState } from "#lib/stores/appSettingsState.svelte.ts";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+  import { gameModeService } from "#lib/services/gameModeService.ts";
+  import { userActionService } from "#lib/services/userActionService.ts";
+  import { logService } from "#lib/services/logService.svelte.ts";
   import { onMount, onDestroy, type Snippet } from "svelte";
-  import PlayerColorProvider from "$lib/components/PlayerColorProvider.svelte";
-  import hotkeyService from "$lib/services/hotkeyService";
-  import { gameState } from "$lib/stores/gameState.svelte";
-  import { uiState } from "$lib/stores/uiState.svelte";
-  import { boardState } from '$lib/stores/boardState.svelte';
-  import { enableAllGameCheckboxesIfNeeded } from "$lib/utils/uiUtils.js";
+  import PlayerColorProvider from "#lib/components/PlayerColorProvider.svelte";
+  import hotkeyService from "#lib/services/hotkeyService.ts";
+  import { gameState } from "#lib/stores/gameState.svelte.ts";
+  import { uiState } from "#lib/stores/uiState.svelte.ts";
+  import { boardState } from '#lib/stores/boardState.svelte.ts';
+  import { enableAllGameCheckboxesIfNeeded } from "#lib/utils/uiUtils.js";
 
   import {
     initializeGameHotkeys,
     cleanupGameHotkeys,
     registerGameAction,
-  } from "$lib/services/gameHotkeyService";
-  import { testModeState } from "$lib/stores/testModeState.svelte";
-  import "$lib/services/commandService.ts";
-  import { animationService } from "$lib/services/animationService";
-  import ErrorBoundary from "$lib/components/ErrorBoundary.svelte";
-  import { urlSyncService } from "$lib/services/urlSyncService";
+  } from "#lib/services/gameHotkeyService.ts";
+  import { testModeState } from "#lib/stores/testModeState.svelte.ts";
+  import "#lib/services/commandService.ts";
+  import { animationService } from "#lib/services/animationService.ts";
+  import ErrorBoundary from "#lib/components/ErrorBoundary.svelte";
+  import { urlSyncService } from "#lib/services/urlSyncService.ts";
 
   let { children }: { children: Snippet } = $props();
 

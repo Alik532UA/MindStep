@@ -4,12 +4,12 @@
  * Визначає спільну логіку для всіх режимів гри.
  */
 
-import { gameModeService } from "$lib/services/gameModeService";
-import { logService } from "$lib/services/logService.svelte";
-import { boardState } from '$lib/stores/boardState.svelte';
-import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-import { WIDGETS } from "$lib/stores/layoutState.svelte";
-import type { Resettable } from "$lib/types/utils";
+import { gameModeService } from "#lib/services/gameModeService.ts";
+import { logService } from "#lib/services/logService.svelte.ts";
+import { boardState } from '#lib/stores/boardState.svelte.ts';
+import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+import { WIDGETS } from "#lib/stores/layoutState.svelte.ts";
+import type { Resettable } from "#lib/types/utils.ts";
 
 export abstract class BaseGameController implements Resettable {
   // --- State ---

@@ -3,10 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { BETA_CHECKS, BETA_TABS, BETA_UNCOVERED_ROUTES } from '$lib/beta/betaChecklist.data';
-import { COVERAGE_ORDER, type BetaCheck } from '$lib/beta/betaChecklist.types';
-import { sortChecks } from '$lib/beta/betaChecklist';
-import { languages } from '$lib/config/constants';
+import { BETA_CHECKS, BETA_TABS, BETA_UNCOVERED_ROUTES } from '#lib/beta/betaChecklist.data.ts';
+import { COVERAGE_ORDER, type BetaCheck } from '#lib/beta/betaChecklist.types.ts';
+import { sortChecks } from '#lib/beta/betaChecklist.ts';
+import { languages } from '#lib/config/constants.ts';
 
 /**
  * Джерела САМОЇ сторінки й рядка пункта — окремо від решти проєкту.

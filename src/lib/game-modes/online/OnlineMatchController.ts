@@ -1,12 +1,12 @@
-import { roomService } from '$lib/services/roomService';
-import { modalService } from '$lib/services/modalService';
-import { navigationService } from '$lib/services/navigationService';
-import { gameEventBus } from '$lib/services/gameEventBus';
-import { logService } from "$lib/services/logService.svelte";
-import type { SyncableGameState, VoteType } from '$lib/sync/gameStateSync.interface';
-import type { MatchLogGameStateSync } from '$lib/sync/MatchLogGameStateSync';
-import type { Room } from '$lib/types/online';
-import { endGameService } from '$lib/services/endGameService';
+import { roomService } from '#lib/services/roomService.ts';
+import { modalService } from '#lib/services/modalService.ts';
+import { navigationService } from '#lib/services/navigationService.ts';
+import { gameEventBus } from '#lib/services/gameEventBus.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
+import type { SyncableGameState, VoteType } from '#lib/sync/gameStateSync.interface.ts';
+import type { MatchLogGameStateSync } from '#lib/sync/MatchLogGameStateSync.ts';
+import type { Room } from '#lib/types/online.ts';
+import { endGameService } from '#lib/services/endGameService.ts';
 
 export class OnlineMatchController {
     // FIX: Захисний період після початку гри для запобігання race condition

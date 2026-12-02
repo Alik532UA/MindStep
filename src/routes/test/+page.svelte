@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { dev } from "$app/environment";
+	import { dev } from '$app/env';
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import SvgIcons from "$lib/components/SvgIcons.svelte";
-	import NotoEmoji from "$lib/components/NotoEmoji.svelte";
+	import SvgIcons from "#lib/components/SvgIcons.svelte";
+	import NotoEmoji from "#lib/components/NotoEmoji.svelte";
 	import { onMount } from "svelte";
 
 	onMount(() => {
@@ -27,120 +27,120 @@
 <div class="test-container">
 	<h1>Тестування Inward Pulse (Хвилі всередину)</h1>
 
-	<div class="grid">
-		<!-- Варіант 1: Standard Inward -->
-		<div class="card">
-			<h3>1. Standard Inward</h3>
+		<div class="grid">
+			<!-- Варіант 1: Standard Inward -->
+			<div class="card">
+				<h3>1. Standard Inward</h3>
 			<p>Класичний подвійний пульс, що звужується до кнопки.</p>
-			<div class="center-container">
-				<button class="play-btn-circle inward-1">
+				<div class="center-container">
+					<button class="play-btn-circle inward-1">
 					<div class="play-icon">
 						<NotoEmoji name="crown" size="100%" />
 					</div>
-					<!-- Використовуємо HTML елементи для хвиль, щоб мати повний контроль -->
-					<div class="wave"></div>
-					<div class="wave" style="animation-delay: 1s;"></div>
-				</button>
+						<!-- Використовуємо HTML елементи для хвиль, щоб мати повний контроль -->
+						<div class="wave"></div>
+						<div class="wave" style="animation-delay: 1s;"></div>
+					</button>
+				</div>
 			</div>
-		</div>
 
-		<!-- Варіант 2: Wide Inward -->
-		<div class="card">
-			<h3>2. Wide Inward</h3>
-			<p>Хвилі починаються дуже далеко (Scale 2.2).</p>
-			<div class="center-container">
-				<button class="play-btn-circle inward-2">
+			<!-- Варіант 2: Wide Inward -->
+			<div class="card">
+				<h3>2. Wide Inward</h3>
+				<p>Хвилі починаються дуже далеко (Scale 2.2).</p>
+				<div class="center-container">
+					<button class="play-btn-circle inward-2">
 					<div class="play-icon">
 						<NotoEmoji name="crown" size="100%" />
 					</div>
-					<div class="wave"></div>
-					<div class="wave" style="animation-delay: 1s;"></div>
-				</button>
+						<div class="wave"></div>
+						<div class="wave" style="animation-delay: 1s;"></div>
+					</button>
+				</div>
 			</div>
-		</div>
 
-		<!-- Варіант 3: Triple Flow -->
-		<div class="card">
-			<h3>3. Triple Flow</h3>
-			<p>3 хвилі, швидший темп, постійний рух.</p>
-			<div class="center-container">
-				<button class="play-btn-circle inward-3">
+			<!-- Варіант 3: Triple Flow -->
+			<div class="card">
+				<h3>3. Triple Flow</h3>
+				<p>3 хвилі, швидший темп, постійний рух.</p>
+				<div class="center-container">
+					<button class="play-btn-circle inward-3">
 					<div class="play-icon">
 						<NotoEmoji name="crown" size="100%" />
 					</div>
-					<div class="wave"></div>
-					<div class="wave" style="animation-delay: 0.66s;"></div>
-					<div class="wave" style="animation-delay: 1.33s;"></div>
-				</button>
+						<div class="wave"></div>
+						<div class="wave" style="animation-delay: 0.66s;"></div>
+						<div class="wave" style="animation-delay: 1.33s;"></div>
+					</button>
+				</div>
 			</div>
-		</div>
 
-		<!-- Варіант 4: Soft & Slow -->
-		<div class="card">
-			<h3>4. Soft & Slow</h3>
-			<p>Дуже повільне, ледь помітне "дихання" всередину.</p>
-			<div class="center-container">
-				<button class="play-btn-circle inward-4">
+			<!-- Варіант 4: Soft & Slow -->
+			<div class="card">
+				<h3>4. Soft & Slow</h3>
+				<p>Дуже повільне, ледь помітне "дихання" всередину.</p>
+				<div class="center-container">
+					<button class="play-btn-circle inward-4">
 					<div class="play-icon">
 						<NotoEmoji name="crown" size="100%" />
 					</div>
-					<div class="wave"></div>
-					<div class="wave" style="animation-delay: 1.5s;"></div>
-				</button>
+						<div class="wave"></div>
+						<div class="wave" style="animation-delay: 1.5s;"></div>
+					</button>
+				</div>
 			</div>
 		</div>
-	</div>
 
-	<!-- Варіант 5: Конструктор -->
-	<div class="playground-section">
-		<h2>5. Конструктор анімації (Dev Playground)</h2>
+		<!-- Варіант 5: Конструктор -->
+		<div class="playground-section">
+			<h2>5. Конструктор анімації (Dev Playground)</h2>
 
-		<div class="controls">
-			<div class="control-group">
-				<label for="waveCount">Кількість хвиль: {waveCount}</label>
-				<input
-					id="waveCount"
-					type="range"
-					min="1"
-					max="6"
-					step="1"
-					bind:value={waveCount}
-				/>
+			<div class="controls">
+				<div class="control-group">
+					<label for="waveCount">Кількість хвиль: {waveCount}</label>
+					<input
+						id="waveCount"
+						type="range"
+						min="1"
+						max="6"
+						step="1"
+						bind:value={waveCount}
+					/>
+				</div>
+				<div class="control-group">
+					<label for="maxScale">Розмах (Scale): {maxScale}</label>
+					<input
+						id="maxScale"
+						type="range"
+						min="1.1"
+						max="3.0"
+						step="0.1"
+						bind:value={maxScale}
+					/>
+				</div>
+				<div class="control-group">
+					<label for="duration">Швидкість (сек): {duration}s</label>
+					<input
+						id="duration"
+						type="range"
+						min="0.5"
+						max="5.0"
+						step="0.1"
+						bind:value={duration}
+					/>
+				</div>
+				<div class="control-group">
+					<label for="maxOpacity">Прозорість: {maxOpacity}</label>
+					<input
+						id="maxOpacity"
+						type="range"
+						min="0.1"
+						max="1.0"
+						step="0.05"
+						bind:value={maxOpacity}
+					/>
+				</div>
 			</div>
-			<div class="control-group">
-				<label for="maxScale">Розмах (Scale): {maxScale}</label>
-				<input
-					id="maxScale"
-					type="range"
-					min="1.1"
-					max="3.0"
-					step="0.1"
-					bind:value={maxScale}
-				/>
-			</div>
-			<div class="control-group">
-				<label for="duration">Швидкість (сек): {duration}s</label>
-				<input
-					id="duration"
-					type="range"
-					min="0.5"
-					max="5.0"
-					step="0.1"
-					bind:value={duration}
-				/>
-			</div>
-			<div class="control-group">
-				<label for="maxOpacity">Прозорість: {maxOpacity}</label>
-				<input
-					id="maxOpacity"
-					type="range"
-					min="0.1"
-					max="1.0"
-					step="0.05"
-					bind:value={maxOpacity}
-				/>
-			</div>
-		</div>
 
 		<div class="center-container dynamic-preview">
 			<button
@@ -158,12 +158,12 @@
 							--max-scale: {maxScale};
 							--max-opacity: {maxOpacity};
 						"
-					></div>
-				{/each}
-			</button>
+						></div>
+					{/each}
+				</button>
+			</div>
 		</div>
 	</div>
-</div>
 {/if}
 
 <style>

@@ -1,7 +1,7 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import StyledButton from "$lib/components/ui/StyledButton.svelte";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import StyledButton from "#lib/components/ui/StyledButton.svelte";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
 
     interface Props {
         dataTestId?: string;

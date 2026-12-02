@@ -1,17 +1,17 @@
 <script lang="ts">
-    import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-    import { gameModeState } from "$lib/stores/gameModeState.svelte";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
-    import { userActionService } from "$lib/services/userActionService";
-    import { gameModeService } from "$lib/services/gameModeService";
-    import { uiState } from "$lib/stores/uiState.svelte";
-    import { logService } from "$lib/services/logService.svelte";
-    import { t } from "$lib/i18n/typedI18n";
-    import ToggleButton from "$lib/components/ToggleButton.svelte";
-    import ButtonGroup from "$lib/components/ui/ButtonGroup.svelte";
+    import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+    import { gameModeState } from "#lib/stores/gameModeState.svelte.ts";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
+    import { userActionService } from "#lib/services/userActionService.ts";
+    import { gameModeService } from "#lib/services/gameModeService.ts";
+    import { uiState } from "#lib/stores/uiState.svelte.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import ToggleButton from "#lib/components/ToggleButton.svelte";
+    import ButtonGroup from "#lib/components/ui/ButtonGroup.svelte";
     import { goto } from "$app/navigation";
-    import { base } from "$app/paths";
-    import SimpleModalContent from "$lib/components/modals/SimpleModalContent.svelte";
+    import { resolve } from "$app/paths";
+    import SimpleModalContent from "#lib/components/modals/SimpleModalContent.svelte";
 
     interface Props {
         isCompetitiveMode?: boolean;
@@ -29,7 +29,7 @@
                 uiState.update((s) => ({ ...s, settingsMode: "default" }));
             } else {
                 gameModeService.initializeGameMode("training");
-                goto(`${base}/game/training`);
+                goto(resolve(`game/training`));
             }
         };
 

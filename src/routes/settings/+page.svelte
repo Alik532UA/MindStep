@@ -1,7 +1,7 @@
 <script>
-  import Settings from '$lib/components/Settings.svelte';
-  import FloatingBackButton from '$lib/components/FloatingBackButton.svelte';
-  import { t } from '$lib/i18n/typedI18n';
+  import Settings from '#lib/components/Settings.svelte';
+  import FloatingBackButton from '#lib/components/FloatingBackButton.svelte';
+  import { t } from '#lib/i18n/typedI18n.ts';
 </script>
 
 <div class="page-container" data-testid="settings-page-container">

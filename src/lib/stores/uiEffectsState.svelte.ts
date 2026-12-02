@@ -1,8 +1,8 @@
 // src/lib/stores/uiEffectsState.svelte.ts
 import { gameSettingsState } from './gameSettingsState.svelte';
-import { logService } from "$lib/services/logService.svelte";
+import { logService } from "#lib/services/logService.svelte.ts";
 import { uiState } from './uiState.svelte';
-import { gameEventBus } from '$lib/services/gameEventBus';
+import { gameEventBus } from '#lib/services/gameEventBus.ts';
 
 /**
  * Клас для централізованого керування побічними ефектами UI (таймери, затримки, автоприховування тощо).

@@ -64,7 +64,7 @@ vi.mock('./auth/userProfileService', () => ({
 	}
 }));
 
-vi.mock('$lib/stores/authState.svelte', () => ({
+vi.mock('#lib/stores/authState.svelte.ts', () => ({
 	currentUserStore: { user: null }
 }));
 

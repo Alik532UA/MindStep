@@ -1,8 +1,8 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import SvgIcons from "$lib/components/SvgIcons.svelte";
-    import { logService } from "$lib/services/logService.svelte";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import SvgIcons from "#lib/components/SvgIcons.svelte";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
 
     interface Props {
         onPlay: () => void;

@@ -1,5 +1,5 @@
 import { logService } from "./logService.svelte";
-import { notificationState } from '$lib/stores/notificationState.svelte';
+import { notificationState } from '#lib/stores/notificationState.svelte.ts';
 
 export interface ErrorOptions {
     context?: string;

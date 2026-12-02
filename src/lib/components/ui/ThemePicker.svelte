@@ -1,8 +1,8 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import type { TranslationKey } from "$lib/types/i18n";
-    import NotoEmoji from "$lib/components/NotoEmoji.svelte";
-    import { appSettingsState } from "$lib/stores/appSettingsState.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import type { TranslationKey } from "#lib/types/i18n.ts";
+    import NotoEmoji from "#lib/components/NotoEmoji.svelte";
+    import { appSettingsState } from "#lib/stores/appSettingsState.svelte.ts";
 
     /**
      * Вибір стилю й теми — ОДИН компонент на обидва місця.

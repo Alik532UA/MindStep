@@ -1,11 +1,11 @@
 import { doc, updateDoc, getDoc, deleteDoc, deleteField } from 'firebase/firestore';
-import { getFirestoreDb } from '$lib/services/firebaseService';
-import { logService } from "$lib/services/logService.svelte";
-import type { OnlinePlayer, Room } from '$lib/types/online';
+import { getFirestoreDb } from '#lib/services/firebaseService.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
+import type { OnlinePlayer, Room } from '#lib/types/online.ts';
 import { roomSessionService } from './roomSessionService';
-import { networkStatsState } from '$lib/stores/networkStatsState.svelte';
+import { networkStatsState } from '#lib/stores/networkStatsState.svelte.ts';
 import { roomFirestoreService } from './roomFirestoreService';
-import { presenceService } from '$lib/services/presenceService';
+import { presenceService } from '#lib/services/presenceService.ts';
 import { activityStamp } from './roomLifetime';
 
 export class RoomPlayerService {

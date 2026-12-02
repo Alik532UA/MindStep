@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { playerState } from "$lib/stores/playerState.svelte";
-  import { customTooltip } from "$lib/actions/customTooltip.js";
+  import { playerState } from "#lib/stores/playerState.svelte.ts";
+  import { customTooltip } from "#lib/actions/customTooltip.js";
 
   // SSoT: Використовуємо стан з Runes
   const state = $derived(playerState.state);

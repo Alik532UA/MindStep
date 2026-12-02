@@ -1,14 +1,14 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { registerGameAction } from "$lib/services/gameHotkeyService";
-  import { logService } from "$lib/services/logService.svelte";
-  import { voiceControlService } from "$lib/services/voiceControlService.js";
-  import type { MoveDirectionType } from "$lib/models/Piece";
-  import type { CenterInfoState } from "$lib/utils/centerInfoUtil";
-  import { uiState } from "$lib/stores/uiState.svelte";
+  import { registerGameAction } from "#lib/services/gameHotkeyService.ts";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import { voiceControlService } from "#lib/services/voiceControlService.js";
+  import type { MoveDirectionType } from "#lib/models/Piece.ts";
+  import type { CenterInfoState } from "#lib/utils/centerInfoUtil.ts";
+  import { uiState } from "#lib/stores/uiState.svelte.ts";
 
   // FIX: Import external styles
-  import "$lib/css/widgets/direction-controls.css";
+  import "#lib/css/widgets/direction-controls.css";
 
   import DirectionGrid from "./controls/DirectionGrid.svelte";
   import DistanceSelector from "./controls/DistanceSelector.svelte";
@@ -80,7 +80,7 @@
     availableDirections.forEach((dir) => {
       if (dir) {
         registerGameAction(
-          dir as import("$lib/stores/gameSettingsTypes").KeybindingAction,
+          dir as import("#lib/stores/gameSettingsTypes.ts").KeybindingAction,
           () => handleDirection(dir as MoveDirectionType),
         );
       }

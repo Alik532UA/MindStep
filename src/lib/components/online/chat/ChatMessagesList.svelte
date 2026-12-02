@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import type { ChatMessage } from "$lib/services/roomService";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import type { ChatMessage } from "#lib/services/roomService.ts";
 
     interface Props {
         messages?: ChatMessage[];

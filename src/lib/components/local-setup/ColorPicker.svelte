@@ -1,8 +1,8 @@
 <script lang="ts">
-  import SvgIcons from "$lib/components/SvgIcons.svelte";
-  import { logService } from "$lib/services/logService.svelte";
-  import { customTooltip } from "$lib/actions/customTooltip.js";
-  import { t } from "$lib/i18n/typedI18n";
+  import SvgIcons from "#lib/components/SvgIcons.svelte";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import { customTooltip } from "#lib/actions/customTooltip.js";
+  import { t } from "#lib/i18n/typedI18n.ts";
 
   interface Props {
     value?: string;

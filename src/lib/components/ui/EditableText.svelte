@@ -1,9 +1,9 @@
 <script lang="ts">
     import { tick } from "svelte";
-    import { customTooltip } from "$lib/actions/customTooltip";
-    import NotoEmoji from "$lib/components/NotoEmoji.svelte";
-    import { t } from "$lib/i18n/typedI18n";
-    import { logService } from "$lib/services/logService.svelte";
+    import { customTooltip } from "#lib/actions/customTooltip.js";
+    import NotoEmoji from "#lib/components/NotoEmoji.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
 
     interface Props {
         value: string;

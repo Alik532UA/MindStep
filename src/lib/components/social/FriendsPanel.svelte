@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { t } from '$lib/i18n/typedI18n';
+	import { t } from '#lib/i18n/typedI18n.ts';
 	import { locale } from 'svelte-i18n';
-	import StyledButton from '$lib/components/ui/StyledButton.svelte';
+	import StyledButton from '#lib/components/ui/StyledButton.svelte';
 	import Avatar from './Avatar.svelte';
 	import Flag from './Flag.svelte';
-	import { socialState } from '$lib/stores/socialState.svelte';
-	import { AVATAR_COLORS, AVATAR_ICONS, formatAvatar, parseAvatar } from '$lib/config/avatars';
-	import { countriesByName } from '$lib/config/countries';
-	import type { Privacy } from '$lib/services/social/profilesService';
+	import { socialState } from '#lib/stores/socialState.svelte.ts';
+	import { AVATAR_COLORS, AVATAR_ICONS, formatAvatar, parseAvatar } from '#lib/config/avatars.ts';
+	import { countriesByName } from '#lib/config/countries.ts';
+	import type { Privacy } from '#lib/services/social/profilesService.ts';
 
 	/**
 	 * ДРУЗІ: публічний профіль, пошук, підписки й приватність — одним екраном.

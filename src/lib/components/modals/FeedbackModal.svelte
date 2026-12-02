@@ -1,16 +1,16 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
+    import { t } from "#lib/i18n/typedI18n.ts";
     import {
         feedbackService,
         type FeedbackType,
-    } from "$lib/services/feedbackService";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
-    import { logService } from "$lib/services/logService.svelte";
+    } from "#lib/services/feedbackService.ts";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
     import { onMount, untrack } from "svelte";
 
-    import { userStore } from "$lib/stores/authState.svelte";
-    import AuthModal from "$lib/components/modals/AuthModal.svelte";
-    import GlobalChatModal from "$lib/components/modals/GlobalChatModal.svelte";
+    import { userStore } from "#lib/stores/authState.svelte.ts";
+    import AuthModal from "#lib/components/modals/AuthModal.svelte";
+    import GlobalChatModal from "#lib/components/modals/GlobalChatModal.svelte";
 
     // FIX: Import new sub-components
     import FeedbackMenu from "./feedback/FeedbackMenu.svelte";

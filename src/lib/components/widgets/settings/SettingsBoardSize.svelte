@@ -1,9 +1,9 @@
 <script lang="ts">
-    import { boardState } from "$lib/stores/boardState.svelte";
-    import { userActionService } from "$lib/services/userActionService";
-    import { logService } from "$lib/services/logService.svelte";
-    import { t } from "$lib/i18n/typedI18n";
-    import Stepper from "$lib/components/ui/Stepper.svelte";
+    import { boardState } from "#lib/stores/boardState.svelte.ts";
+    import { userActionService } from "#lib/services/userActionService.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import Stepper from "#lib/components/ui/Stepper.svelte";
 
     function changeBoardSize(increment: number) {
         logService.action(

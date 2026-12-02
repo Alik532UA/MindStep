@@ -1,5 +1,5 @@
-import { logService } from "$lib/services/logService.svelte";
-import type { MoveDirectionType } from '$lib/models/Piece';
+import { logService } from "#lib/services/logService.svelte.ts";
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
 
 const directionArrows: Record<MoveDirectionType, string> = {
   'up-left': '↖',

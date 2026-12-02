@@ -1,8 +1,10 @@
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { VitePWA, type ManifestOptions, type Display } from 'vite-plugin-pwa';
-import { readFileSync } from 'fs';
 
 const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'));
 
@@ -10,6 +12,63 @@ const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'));
 // Синхронізуємо з svelte.config.js: для prod використовуємо /MindStep
 const isProd = process.env.NODE_ENV === 'production';
 const base = process.env.BASE_PATH || (isProd ? '/MindStep' : '/');
+const basePath = (process.env.BASE_PATH || (process.argv.includes('dev') ? '' : '/MindStep')) as
+	| ''
+	| `/${string}`;
+
+function inlineScriptHashes(templatePath: string): `sha256-${string}`[] {
+	const template = readFileSync(templatePath, 'utf8');
+	const inline = [...template.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)];
+	return inline.map(
+		(m) =>
+			`sha256-${createHash('sha256').update(m[1].replace(/\r\n/g, '\n')).digest('base64')}` as `sha256-${string}`
+	);
+}
+
+const appHtmlHashes = inlineScriptHashes('src/app.html');
+
+export const kitCsp = {
+	mode: 'hash',
+	directives: {
+		'default-src': ['self'],
+		'script-src': [
+			'self',
+			...appHtmlHashes,
+			'https://*.googleapis.com',
+			'https://apis.google.com',
+			'https://*.firebaseapp.com',
+			'https://www.googletagmanager.com'
+		],
+		'style-src': ['self', 'unsafe-inline', 'https://fonts.googleapis.com'],
+		'font-src': ['self', 'https://fonts.gstatic.com'],
+		'connect-src': [
+			'self',
+			'http://localhost:*',
+			'ws://localhost:*',
+			'http://127.0.0.1:*',
+			'ws://127.0.0.1:*',
+			'https://*.googleapis.com',
+			'https://*.firebaseio.com',
+			'https://*.firebasedatabase.app',
+			'wss://*.firebasedatabase.app',
+			'https://*.google-analytics.com',
+			'https://stats.g.doubleclick.net'
+		],
+		'img-src': [
+			'self',
+			'data:',
+			'http://localhost:*',
+			'http://127.0.0.1:*',
+			'https://*.google-analytics.com',
+			'https://www.google-analytics.com',
+			'https://www.google.com'
+		],
+		'frame-src': ['self', 'https://*.firebaseapp.com', 'https://accounts.google.com'],
+		'object-src': ['none'],
+		'base-uri': ['self'],
+		'form-action': ['self']
+	}
+} satisfies NonNullable<Parameters<typeof sveltekit>[0]>['csp'];
 
 const manifest: Partial<ManifestOptions> = {
 	name: 'MindStep',
@@ -75,7 +134,18 @@ export default defineConfig(({ mode }) => {
 			__APP_VERSION__: JSON.stringify(pkg.version),
 		},
 		plugins: [
-			sveltekit(),
+			sveltekit({
+				adapter: adapter({
+					fallback: '404.html'
+				}),
+				prerender: {
+					entries: ['*']
+				},
+				paths: {
+					base: basePath
+				},
+				csp: kitCsp
+			}),
 			visualizer({
 				filename: 'bundle-stats.html',
 				template: 'treemap',
@@ -83,6 +153,7 @@ export default defineConfig(({ mode }) => {
 				sourcemap: false
 			}),
 			VitePWA({
+				outDir: '.svelte-kit/output/client',
 				filename: 'service-worker.js',
 				/*
 				 * `prompt`, а не `autoUpdate` (VERSIONING-v9 § 4.4, § 4.5
@@ -138,9 +209,12 @@ export default defineConfig(({ mode }) => {
 				}
 			})
 		],
+		ssr: {
+			noExternal: ['cookie']
+		},
 		build: {
 			sourcemap: true,
-			rollupOptions: {
+			rolldownOptions: {
 				output: {
 					manualChunks(id) {
 						if (id.includes('node_modules/@firebase/firestore') || id.includes('node_modules/firebase/firestore')) {

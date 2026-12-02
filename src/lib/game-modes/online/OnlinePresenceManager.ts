@@ -1,16 +1,16 @@
-import { roomPlayerService } from "$lib/services/room/roomPlayerService";
-import { presenceService } from "$lib/services/presenceService";
-import { logService } from "$lib/services/logService.svelte";
-import type { OnlinePlayer, Room } from "$lib/types/online";
-import { modalStateRune } from '$lib/stores/modalState.svelte';
-import { timeService } from '$lib/services/timeService';
-import ReconnectionModal from '$lib/components/modals/ReconnectionModal.svelte';
-import { reconnectionState } from '$lib/stores/reconnectionState.svelte';
-import { uiState } from '$lib/stores/uiState.svelte';
-import { gameOverState } from '$lib/stores/gameOverState.svelte';
+import { roomPlayerService } from "#lib/services/room/roomPlayerService.ts";
+import { presenceService } from "#lib/services/presenceService.ts";
+import { logService } from "#lib/services/logService.svelte.ts";
+import type { OnlinePlayer, Room } from "#lib/types/online.ts";
+import { modalStateRune } from '#lib/stores/modalState.svelte.ts';
+import { timeService } from '#lib/services/timeService.ts';
+import ReconnectionModal from '#lib/components/modals/ReconnectionModal.svelte';
+import { reconnectionState } from '#lib/stores/reconnectionState.svelte.ts';
+import { uiState } from '#lib/stores/uiState.svelte.ts';
+import { gameOverState } from '#lib/stores/gameOverState.svelte.ts';
 import { isMatchFinished } from './matchFinished';
-import { ensureNumber } from "$lib/utils/timeUtils";
-import { bindOnlineRecovery } from "$lib/utils/netProblem";
+import { ensureNumber } from "#lib/utils/timeUtils.ts";
+import { bindOnlineRecovery } from "#lib/utils/netProblem.ts";
 
 type DisconnectHandler = (playerId: string, disconnectStartedAt: number) => void;
 type ReconnectHandler = (playerId: string) => void;

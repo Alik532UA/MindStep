@@ -1,14 +1,14 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { t } from "$lib/i18n/typedI18n";
-    import { roomService } from "$lib/services/roomService";
-    import StyledButton from "$lib/components/ui/StyledButton.svelte";
-    import { logService } from "$lib/services/logService.svelte";
-    import type { RoomSummary } from "$lib/types/online";
-    import type { TranslationKey } from "$lib/types/i18n";
-    import { classifyNetProblem, type NetProblem } from "$lib/utils/netProblem";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import { roomService } from "#lib/services/roomService.ts";
+    import StyledButton from "#lib/components/ui/StyledButton.svelte";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import type { RoomSummary } from "#lib/types/online.ts";
+    import type { TranslationKey } from "#lib/types/i18n.ts";
+    import { classifyNetProblem, type NetProblem } from "#lib/utils/netProblem.ts";
     import { goto } from "$app/navigation";
-    import { base } from "$app/paths";
+    import { resolve } from "$app/paths";
 
     interface Props {
         playerName: string;
@@ -60,8 +60,8 @@
         joinErrorKey = null;
         try {
             await roomService.joinRoom(roomId, playerName);
-            await goto(`${base}/online/lobby/${roomId}`);
-        } catch (error) {
+            await goto(resolve(`online/lobby/${roomId}`));
+        } catch(error) {
             logService.error("Failed to join room:", error);
             joinErrorKey = classifyNetProblem(error, { fallbackKey: "onlineMenu.errors.joinFailed" }).messageKey;
         } finally {

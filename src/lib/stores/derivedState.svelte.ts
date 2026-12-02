@@ -5,8 +5,8 @@ import { timerState } from './timerState.svelte';
 import { animationState } from './animationState.svelte';
 import { availableMovesState } from './availableMovesState.svelte';
 import { appSettingsState } from './appSettingsState.svelte';
-import { languages } from '$lib/config/constants';
-import type { MoveDirectionType } from '$lib/models/Piece';
+import { languages } from '#lib/config/constants.ts';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
 
 const oppositeDirections: Record<string, string> = {
     'up': 'down', 'down': 'up',

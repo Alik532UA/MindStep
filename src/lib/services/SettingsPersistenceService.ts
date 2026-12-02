@@ -4,7 +4,7 @@ import { defaultGameSettings } from '../stores/gameSettingsDefaults';
 import type { GameSettingsState } from '../stores/gameSettingsTypes';
 import { GameSettingsSchema } from '../schemas/gameSettingsSchema';
 import { storageService } from './storage';
-import { getStorageKey } from '$lib/config/storage';
+import { getStorageKey } from '#lib/config/storage.ts';
 
 const isBrowser = typeof window !== 'undefined';
 const GAME_SETTINGS_KEY = 'gameSettings';

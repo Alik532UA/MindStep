@@ -1,5 +1,5 @@
 // src/lib/utils/initialPositionUtils.ts
-import type { TestModeState } from '$lib/stores/testModeState.svelte';
+import type { TestModeState } from '#lib/stores/testModeState.svelte.ts';
 
 /**
  * Генерує випадкову позицію на дошці

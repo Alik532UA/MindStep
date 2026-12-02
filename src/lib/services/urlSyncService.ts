@@ -1,8 +1,8 @@
 import { goto } from '$app/navigation';
 import { logService } from "./logService.svelte";
-import type { GameSettingsState } from '$lib/stores/gameSettingsTypes';
-import { GameModePresetSchema } from '$lib/schemas/gameSettingsSchema';
-import { debounce } from '$lib/utils/debounce';
+import type { GameSettingsState } from '#lib/stores/gameSettingsTypes.ts';
+import { GameModePresetSchema } from '#lib/schemas/gameSettingsSchema.ts';
+import { debounce } from '#lib/utils/debounce.ts';
 
 /**
  * Сервіс для синхронізації стану гри з URL параметрами.
@@ -12,8 +12,8 @@ export const urlSyncService = {
      * Отримує параметри з URL.
      * @param urlObj Об'єкт URL (опціонально). Якщо не передано, використовується window.location.
      */
-    getParamsFromUrl(urlObj?: URL) {
-        let url: URL;
+    getParamsFromUrl(urlObj?: { searchParams: { get(key: string): string | null } }) {
+        let url: { searchParams: { get(key: string): string | null } };
         
         if (urlObj) {
             url = urlObj;
@@ -126,9 +126,8 @@ export const urlSyncService = {
             logService.state('[UrlSyncService] Syncing URL (actual change detected):', targetUrl);
             
             goto(targetUrl, { 
-                replaceState: true, 
-                keepFocus: true, 
-                noScroll: true
+                replace: true, 
+                reset: false
             }).catch(err => {
                 // Ігноруємо помилки переривання навігації (якщо нова почалася швидше)
                 if (err?.message !== 'navigation-cancelled') {

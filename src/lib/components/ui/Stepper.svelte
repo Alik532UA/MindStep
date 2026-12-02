@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import { scrubbable } from "$lib/actions/scrubbable";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import { scrubbable } from "#lib/actions/scrubbable.ts";
 
     interface Props {
         value: string | number;

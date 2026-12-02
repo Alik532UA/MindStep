@@ -1,7 +1,7 @@
-import { testModeState } from '$lib/stores/testModeState.svelte';
-import { uiState } from '$lib/stores/uiState.svelte';
+import { testModeState } from '#lib/stores/testModeState.svelte.ts';
+import { uiState } from '#lib/stores/uiState.svelte.ts';
 import { logService } from "./logService.svelte";
-import type { MoveDirectionType } from '$lib/models/Piece';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
 import { untrack } from 'svelte';
 
 let isInitialized = false;

@@ -1,17 +1,17 @@
 <script lang="ts">
     import { onMount, onDestroy } from "svelte";
-    import { lobbyController } from "$lib/controllers/LobbyController.svelte";
-    import { t } from "$lib/i18n/typedI18n";
-    import FloatingBackButton from "$lib/components/FloatingBackButton.svelte";
+    import { lobbyController } from "#lib/controllers/LobbyController.svelte.ts";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import FloatingBackButton from "#lib/components/FloatingBackButton.svelte";
     import LobbyHeader from "./lobby/LobbyHeader.svelte";
     import LobbyPlayerList from "./lobby/LobbyPlayerList.svelte";
     import LobbySettings from "./lobby/LobbySettings.svelte";
     import ChatWidget from "./ChatWidget.svelte";
-    import StyledButton from "$lib/components/ui/StyledButton.svelte";
+    import StyledButton from "#lib/components/ui/StyledButton.svelte";
     import { beforeNavigate } from "$app/navigation";
     import { fly, fade } from "svelte/transition";
-    import type { Room, OnlinePlayer } from "$lib/types/online";
-    import type { TranslationKey } from "$lib/types/i18n";
+    import type { Room, OnlinePlayer } from "#lib/types/online.ts";
+    import type { TranslationKey } from "#lib/types/i18n.ts";
 
     interface Props {
         roomId: string;
@@ -23,7 +23,9 @@
         lobbyController.initialize(roomId);
     });
 
-    beforeNavigate(({ to }) => {
+    beforeNavigate(({ to, shallow, type }) => {
+        if (shallow && type === 'goto') return;
+
         lobbyController.handleNavigation(to);
     });
 
@@ -35,7 +37,7 @@
 <div class="lobby-page" 
     data-testid="lobby-container"
     data-players-count={lobbyController.playersList.length}
-    data-all-ready={lobbyController.playersList.length >= 2 && lobbyController.playersList.every(p => p.isReady)}
+    data-all-ready={lobbyController.playersList.length >= 2 && lobbyController.playersList.every((p) => p.isReady)}
     data-am-i-host={lobbyController.amIHost}
 >
 
@@ -50,13 +52,13 @@
                     in:fly={{ y: 20, duration: 400, delay: 100 }}
                 >
                     <LobbyHeader
-                        {room}
-                        {roomId}
+                        room={room}
+                        roomId={roomId}
                         amIHost={lobbyController.amIHost}
                     />
 
                     <LobbySettings
-                        {room}
+                        room={room}
                         canEditSettings={lobbyController.canEditSettings}
                         amIHost={lobbyController.amIHost}
                         onUpdateSetting={(k, v) =>
@@ -84,7 +86,7 @@
             </div>
 
             <ChatWidget
-                {roomId}
+                roomId={roomId}
                 playerId={lobbyController.myPlayerId}
                 playerName={lobbyController.myName}
                 playerColor={lobbyController.myPlayer?.color || "#ffd700"}

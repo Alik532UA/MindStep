@@ -1,11 +1,11 @@
-import { gameEventBus, type ShowNoMovesModalPayload } from '$lib/services/gameEventBus';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import { modalStateRune } from '$lib/stores/modalState.svelte';
-import { roomService } from '$lib/services/roomService';
-import { timeService } from '$lib/services/timeService';
-import { logService } from "$lib/services/logService.svelte";
-import { uiState } from '$lib/stores/uiState.svelte';
-import type { GameOverPayload } from '$lib/stores/gameOverState.svelte';
+import { gameEventBus, type ShowNoMovesModalPayload } from '#lib/services/gameEventBus.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import { modalStateRune } from '#lib/stores/modalState.svelte.ts';
+import { roomService } from '#lib/services/roomService.ts';
+import { timeService } from '#lib/services/timeService.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
+import { uiState } from '#lib/stores/uiState.svelte.ts';
+import type { GameOverPayload } from '#lib/stores/gameOverState.svelte.ts';
 import type { OnlineMatchController } from './OnlineMatchController';
 
 export interface EventManagerCallbacks {

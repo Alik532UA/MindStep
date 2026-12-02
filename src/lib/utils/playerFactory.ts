@@ -4,10 +4,10 @@
  * Усуває дублювання логіки ініціалізації гравців у різних GameModes.
  */
 
-import type { Player, BonusHistoryItem } from '$lib/models/player';
-import { DEFAULT_PLAYER_NAMES } from '$lib/config/defaultPlayers';
-import { getRandomUnusedColor } from '$lib/utils/playerUtils';
-import type { OnlinePlayer } from '$lib/types/online';
+import type { Player, BonusHistoryItem } from '#lib/models/player.ts';
+import { DEFAULT_PLAYER_NAMES } from '#lib/config/defaultPlayers.ts';
+import { getRandomUnusedColor } from '#lib/utils/playerUtils.ts';
+import type { OnlinePlayer } from '#lib/types/online.ts';
 
 /**
  * Базова конфігурація для створення гравця

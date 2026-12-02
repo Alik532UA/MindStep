@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { userActionService } from "$lib/services/userActionService";
-  import { t } from "$lib/i18n/typedI18n";
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-  import { derivedState } from "$lib/stores/derivedState.svelte";
-  import { modalStateRune } from "$lib/stores/modalState.svelte";
+  import { userActionService } from "#lib/services/userActionService.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+  import { derivedState } from "#lib/stores/derivedState.svelte.ts";
+  import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
   import DirectionControls from "./DirectionControls.svelte";
-  import SimpleModalContent from "$lib/components/modals/SimpleModalContent.svelte";
-  import { getCenterInfoState, type CenterInfoState } from "$lib/utils/centerInfoUtil";
-  import { logService } from "$lib/services/logService.svelte";
-  import { uiState } from "$lib/stores/uiState.svelte";
-  import { voiceControlState } from "$lib/stores/voiceControlState.svelte";
-  import { debugLogState } from "$lib/stores/debugLogState.svelte";
+  import SimpleModalContent from "#lib/components/modals/SimpleModalContent.svelte";
+  import { getCenterInfoState, type CenterInfoState } from "#lib/utils/centerInfoUtil.ts";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import { uiState } from "#lib/stores/uiState.svelte.ts";
+  import { voiceControlState } from "#lib/stores/voiceControlState.svelte.ts";
+  import { debugLogState } from "#lib/stores/debugLogState.svelte.ts";
 
   let showDebug = $state(false);
   let clickCount = $state(0);

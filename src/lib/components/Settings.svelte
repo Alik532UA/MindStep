@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { t } from "$lib/i18n/typedI18n";
+  import { t } from "#lib/i18n/typedI18n.ts";
   import { page } from "$app/state";
 
   // Імпорт вкладок

@@ -6,17 +6,17 @@ import { describe, expect, it, vi } from 'vitest';
  * вимагає лінивої ініціалізації SDK: тест логіки не має потребувати оточення
  * браузера, щоб узагалі зібратися.
  */
-vi.mock('$lib/services/logService.svelte', () => ({
+vi.mock('#lib/services/logService.svelte.ts', () => ({
 	logService: new Proxy({}, { get: () => () => {} })
 }));
 
 const { MemoryMatchLog, moveKey } = await import('./matchLog');
 const { replayMatch, initialState, initialCellFromSeed, rulesOf } = await import('./matchReplay');
-const { GameEngine } = await import('$lib/logic/GameEngine');
+const { GameEngine } = await import('#lib/logic/GameEngine.ts');
 
 import type { MatchMove, MatchSetup } from './matchLog';
-import type { GameSettingsState } from '$lib/stores/gameSettingsTypes';
-import type { Player } from '$lib/models/player';
+import type { GameSettingsState } from '#lib/stores/gameSettingsTypes.ts';
+import type { Player } from '#lib/models/player.ts';
 
 /**
  * Онлайн-партія MindStep: стан як чиста функція від (зерно, склад, журнал).

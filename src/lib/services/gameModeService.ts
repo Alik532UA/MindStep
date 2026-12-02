@@ -1,17 +1,17 @@
 import { get } from 'svelte/store';
-import { gameState } from '$lib/stores/gameState.svelte';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import { gameModeState } from '$lib/stores/gameModeState.svelte';
-import { BaseGameMode } from '$lib/game-modes/BaseGameMode';
-import { TrainingGameMode } from '$lib/game-modes/TrainingGameMode';
-import { LocalGameMode } from '$lib/game-modes/LocalGameMode';
-import { TimedGameMode } from '$lib/game-modes/TimedGameMode';
-import { VirtualPlayerGameMode } from '$lib/game-modes/VirtualPlayerGameMode';
-import { OnlineGameMode } from '$lib/game-modes/OnlineGameMode'; // Import OnlineGameMode
+import { gameState } from '#lib/stores/gameState.svelte.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import { gameModeState } from '#lib/stores/gameModeState.svelte.ts';
+import { BaseGameMode } from '#lib/game-modes/BaseGameMode.ts';
+import { TrainingGameMode } from '#lib/game-modes/TrainingGameMode.ts';
+import { LocalGameMode } from '#lib/game-modes/LocalGameMode.ts';
+import { TimedGameMode } from '#lib/game-modes/TimedGameMode.ts';
+import { VirtualPlayerGameMode } from '#lib/game-modes/VirtualPlayerGameMode.ts';
+import { OnlineGameMode } from '#lib/game-modes/OnlineGameMode.ts'; // Import OnlineGameMode
 import { logService } from "./logService.svelte";
 import { track } from "./analyticsService";
-import { timerState } from '$lib/stores/timerState.svelte';
-import { GameModePresetSchema } from '$lib/schemas/gameSettingsSchema';
+import { timerState } from '#lib/stores/timerState.svelte.ts';
+import { GameModePresetSchema } from '#lib/schemas/gameSettingsSchema.ts';
 
 class GameModeService {
   private modes: Map<string, BaseGameMode> = new Map();

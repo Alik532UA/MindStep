@@ -1,17 +1,17 @@
 <script lang="ts">
-  import { base } from "$app/paths";
+  import { resolve } from "$app/paths";
   import { goto } from "$app/navigation";
-  import { t } from "$lib/i18n/typedI18n";
-  import { modalStateRune } from "$lib/stores/modalState.svelte";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
   import { onMount } from "svelte";
-  import { logService } from "$lib/services/logService.svelte";
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
   import GameModeButton from "./game-modes/GameModeButton.svelte";
   import NotoEmoji from "./NotoEmoji.svelte";
 
-  import { showGameInfoModal } from "$lib/utils/uiHelpers";
+  import { showGameInfoModal } from "#lib/utils/uiHelpers.ts";
 
-  import { uiState } from "$lib/stores/uiState.svelte";
+  import { uiState } from "#lib/stores/uiState.svelte.ts";
 
   interface Props {
     extended?: boolean;
@@ -23,9 +23,9 @@
 
   async function handleOnlineGame() {
     logService.ui("Online Game selected from modal");
-    uiState.update(s => ({ ...s, intendedGameType: 'online' }));
+    uiState.update((s) => ({ ...s, intendedGameType: 'online' }));
     modalStateRune.closeModal();
-    await goto(`${base}/online`);
+    await goto(resolve(`online`));
   }
 
   function selectMode(mode: string) {
@@ -33,26 +33,24 @@
     gameSettingsState.applyPreset(mode as any);
     
     // Встановлюємо тип гри для правильної маршрутизації в uiService
-    const gameType = (mode === 'timed' || mode === 'virtual-player-timed') 
-      ? 'timed' 
-      : 'virtual-player';
-      
-    uiState.update(s => ({ ...s, intendedGameType: gameType }));
+    const gameType = mode === 'timed' || mode === 'virtual-player-timed' ? 'timed' : 'virtual-player';
+
+    uiState.update((s) => ({ ...s, intendedGameType: gameType }));
 
     if (mode === 'beginner') {
       showGameInfoModal();
     } else {
       modalStateRune.closeModal();
-      goto(`${base}/game/virtual-player`);
+      goto(resolve(`game/virtual-player`));
     }
   }
 
   function handleLocalGame() {
     logService.ui("Local Game selected");
-    uiState.update(s => ({ ...s, intendedGameType: 'local' }));
+    uiState.update((s) => ({ ...s, intendedGameType: 'local' }));
     gameSettingsState.applyPreset('local');
     modalStateRune.closeModal();
-    goto(`${base}/local-setup`);
+    goto(resolve(`local-setup`));
   }
 
   onMount(() => {

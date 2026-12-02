@@ -4,17 +4,17 @@
  */
 
 import { goto } from '$app/navigation';
-import { base } from '$app/paths';
+import { resolve } from '$app/paths';
 import { logService } from "./logService.svelte";
-import { modalStateRune } from '$lib/stores/modalState.svelte';
+import { modalStateRune } from '#lib/stores/modalState.svelte.ts';
 
 export const navigationService = {
     goTo(route: string): void {
         try {
-            logService.ui('NavigationService: Navigating to', `${base}${route}`);
+            logService.ui('NavigationService: Navigating to', resolve(route as '/'));
             modalStateRune.closeAllModals(); // FIX: Гарантовано закриваємо всі модалки
-            goto(`${base}${route}`);
-        } catch (error) {
+            goto(resolve(route as '/'));
+        } catch(error) {
             logService.ui('NavigationService: Error navigating to', route, error);
         }
     },
@@ -27,8 +27,8 @@ export const navigationService = {
         try {
             logService.ui('NavigationService: Going to main menu');
             modalStateRune.closeAllModals(); // FIX: Гарантовано закриваємо всі модалки
-            goto(`${base}/`);
-        } catch (error) {
+            goto(resolve('/'));
+        } catch(error) {
             logService.ui('NavigationService: Error going to main menu', error);
         }
     },

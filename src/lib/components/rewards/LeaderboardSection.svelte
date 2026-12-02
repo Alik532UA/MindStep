@@ -3,10 +3,10 @@
     import {
         leaderboardService,
         type LeaderboardEntry,
-    } from "$lib/services/leaderboardService";
-    import { userProfileStore } from "$lib/stores/authState.svelte";
-    import NotoEmoji from "$lib/components/NotoEmoji.svelte";
-    import { t } from "$lib/i18n/typedI18n";
+    } from "#lib/services/leaderboardService.ts";
+    import { userProfileStore } from "#lib/stores/authState.svelte.ts";
+    import NotoEmoji from "#lib/components/NotoEmoji.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
 
     let leaders: LeaderboardEntry[] = [];
     let isLoadingLeaders = true;

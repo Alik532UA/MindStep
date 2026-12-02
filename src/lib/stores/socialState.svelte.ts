@@ -1,6 +1,6 @@
-import { logService } from '$lib/services/logService.svelte';
-import type { Privacy, PublicProfile } from '$lib/services/social/profilesService';
-import type { Follow } from '$lib/services/social/friendsService';
+import { logService } from '#lib/services/logService.svelte.ts';
+import type { Privacy, PublicProfile } from '#lib/services/social/profilesService.ts';
+import type { Follow } from '#lib/services/social/friendsService.ts';
 
 /**
  * ДРУЗІ Й ПУБЛІЧНИЙ ПРОФІЛЬ — стан екрана, і ТІЛЬКИ він.
@@ -71,7 +71,7 @@ class SocialState {
 	/** Прочитати все своє. Кличе екран профілю при відкритті. */
 	async load(uid: string, email: string | null): Promise<void> {
 		const { readProfile, saveProfile, OPEN_PRIVACY } = await import(
-			'$lib/services/social/profilesService'
+			'#lib/services/social/profilesService.ts'
 		);
 		const mine = await readProfile(uid);
 
@@ -99,8 +99,8 @@ class SocialState {
 	/** Перечитати підписки — обидва боки, разом із профілями. */
 	async loadFollows(uid: string): Promise<void> {
 		const [{ listFollowing, listFollowers }, { readProfiles }] = await Promise.all([
-			import('$lib/services/social/friendsService'),
-			import('$lib/services/social/profilesService')
+			import('#lib/services/social/friendsService.ts'),
+			import('#lib/services/social/profilesService.ts')
 		]);
 
 		const [following, followers] = await Promise.all([listFollowing(uid), listFollowers(uid)]);
@@ -128,7 +128,7 @@ class SocialState {
 			this.found = [];
 			return;
 		}
-		const { findByEmail } = await import('$lib/services/social/profilesService');
+		const { findByEmail } = await import('#lib/services/social/profilesService.ts');
 		this.found = await findByEmail(email);
 	}
 
@@ -139,7 +139,7 @@ class SocialState {
 		next: { displayName: string; avatar?: string; country?: string }
 	): Promise<boolean> {
 		return this.run('save-profile', async () => {
-			const { saveProfile, readProfile } = await import('$lib/services/social/profilesService');
+			const { saveProfile, readProfile } = await import('#lib/services/social/profilesService.ts');
 			await saveProfile(uid, email, { ...next, privacy: this.privacy });
 			this.profile = await readProfile(uid);
 		});
@@ -154,7 +154,7 @@ class SocialState {
 	 */
 	async setPrivacy(uid: string, email: string | null, next: Privacy): Promise<boolean> {
 		const done = await this.run('privacy', async () => {
-			const { saveProfile } = await import('$lib/services/social/profilesService');
+			const { saveProfile } = await import('#lib/services/social/profilesService.ts');
 			await saveProfile(uid, email, {
 				displayName: this.profile?.displayName ?? '',
 				avatar: this.profile?.avatar,
@@ -167,7 +167,7 @@ class SocialState {
 		this.privacy = next;
 		if (this.profile) this.profile = { ...this.profile, privacy: next };
 		if (!next.board) {
-			const { leaderboardService } = await import('$lib/services/leaderboardService');
+			const { leaderboardService } = await import('#lib/services/leaderboardService.ts');
 			await leaderboardService.removeMyEntries(uid);
 		}
 		return true;
@@ -176,7 +176,7 @@ class SocialState {
 	/** Підписатися. Відмова означає «ця людина закрила підписки на себе». */
 	async add(uid: string, target: string): Promise<boolean> {
 		const done = await this.run('follow', async () => {
-			const { follow } = await import('$lib/services/social/friendsService');
+			const { follow } = await import('#lib/services/social/friendsService.ts');
 			await follow(uid, target);
 		});
 		if (done) await this.loadFollows(uid);
@@ -185,7 +185,7 @@ class SocialState {
 
 	async remove(uid: string, target: string): Promise<boolean> {
 		const done = await this.run('unfollow', async () => {
-			const { unfollow } = await import('$lib/services/social/friendsService');
+			const { unfollow } = await import('#lib/services/social/friendsService.ts');
 			await unfollow(uid, target);
 		});
 		if (done) await this.loadFollows(uid);
@@ -195,7 +195,7 @@ class SocialState {
 	/** Прибрати чужу підписку на себе. */
 	async drop(uid: string, who: string): Promise<boolean> {
 		const done = await this.run('remove-follower', async () => {
-			const { removeFollower } = await import('$lib/services/social/friendsService');
+			const { removeFollower } = await import('#lib/services/social/friendsService.ts');
 			await removeFollower(uid, who);
 		});
 		if (done) await this.loadFollows(uid);

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SyncableGameState } from '$lib/sync/gameStateSync.interface';
-import type { MoveDirectionType } from '$lib/models/Piece';
+import type { SyncableGameState } from '#lib/sync/gameStateSync.interface.ts';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
 
 const { appendMoveMock, sendHeartbeatMock, showNotificationMock } = vi.hoisted(() => ({
 	appendMoveMock: vi.fn<() => Promise<boolean>>(),
@@ -9,34 +9,34 @@ const { appendMoveMock, sendHeartbeatMock, showNotificationMock } = vi.hoisted((
 	showNotificationMock: vi.fn()
 }));
 
-vi.mock('$lib/services/roomService', () => ({
+vi.mock('#lib/services/roomService.ts', () => ({
 	roomService: {
 		getSession: () => ({ roomId: 'r1', playerId: 'uid-guest' }),
 		getRoom: vi.fn(),
 		subscribeToRoom: vi.fn(() => () => {})
 	}
 }));
-vi.mock('$lib/services/room/roomPlayerService', () => ({
+vi.mock('#lib/services/room/roomPlayerService.ts', () => ({
 	roomPlayerService: {
 		sendHeartbeat: sendHeartbeatMock
 	}
 }));
-vi.mock('$lib/services/notificationService', () => ({
+vi.mock('#lib/services/notificationService.ts', () => ({
 	notificationService: { show: showNotificationMock }
 }));
-vi.mock('$lib/services/endGameService', () => ({
+vi.mock('#lib/services/endGameService.ts', () => ({
 	endGameService: { endGame: vi.fn() }
 }));
-vi.mock('$lib/services/navigationService', () => ({
+vi.mock('#lib/services/navigationService.ts', () => ({
 	navigationService: { goTo: vi.fn() }
 }));
-vi.mock('$lib/services/noMovesService', () => ({
+vi.mock('#lib/services/noMovesService.ts', () => ({
 	noMovesService: {}
 }));
-vi.mock('$lib/services/gameModeService', () => ({
+vi.mock('#lib/services/gameModeService.ts', () => ({
 	gameModeService: {}
 }));
-vi.mock('$lib/services/logService.svelte', () => ({
+vi.mock('#lib/services/logService.svelte.ts', () => ({
 	logService: {
 		GAME_MODE: vi.fn(),
 		init: vi.fn(),
@@ -47,12 +47,12 @@ vi.mock('$lib/services/logService.svelte', () => ({
 		state: vi.fn()
 	}
 }));
-vi.mock('$lib/components/modals/ReconnectionModal.svelte', () => ({ default: {} }));
+vi.mock('#lib/components/modals/ReconnectionModal.svelte', () => ({ default: {} }));
 
 import { OnlineGameMode } from '../OnlineGameMode';
-import { playerState } from '$lib/stores/playerState.svelte';
-import { uiState } from '$lib/stores/uiState.svelte';
-import { boardState } from '$lib/stores/boardState.svelte';
+import { playerState } from '#lib/stores/playerState.svelte.ts';
+import { uiState } from '#lib/stores/uiState.svelte.ts';
+import { boardState } from '#lib/stores/boardState.svelte.ts';
 
 interface OnlineModeHarness {
 	roomId: string | null;

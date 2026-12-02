@@ -1,13 +1,13 @@
 // src/lib/gameModes/TimedGameMode.ts
-import { timeService } from '$lib/services/timeService';
-import { endGameService } from '$lib/services/endGameService';
+import { timeService } from '#lib/services/timeService.ts';
+import { endGameService } from '#lib/services/endGameService.ts';
 import { TrainingGameMode } from './TrainingGameMode';
-import { uiState } from '$lib/stores/uiState.svelte';
-import { timerState } from '$lib/stores/timerState.svelte';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
+import { uiState } from '#lib/stores/uiState.svelte.ts';
+import { timerState } from '#lib/stores/timerState.svelte.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 
-import { type MoveDirectionType } from '$lib/models/Piece';
-import { TIMED_GAME_DEFAULT_DURATION } from '$lib/config/timeConstants';
+import { type MoveDirectionType } from '#lib/models/Piece.ts';
+import { TIMED_GAME_DEFAULT_DURATION } from '#lib/config/timeConstants.ts';
 
 export class TimedGameMode extends TrainingGameMode {
   constructor() {

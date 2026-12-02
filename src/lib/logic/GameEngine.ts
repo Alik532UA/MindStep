@@ -1,10 +1,10 @@
 import { Piece, type MoveDirectionType } from '../models/Piece';
 import { isCellBlocked } from '../logic/availableMovesLogic';
-import { calculateMoveScore } from '$lib/services/scoreService';
-import type { CombinedGameState, MoveResult } from '$lib/models/gameState';
-import type { GameSettingsState } from '$lib/stores/gameSettingsTypes';
-import type { MoveHistoryEntry } from '$lib/models/moveHistory';
-import { logService } from "$lib/services/logService.svelte";
+import { calculateMoveScore } from '#lib/services/scoreService.ts';
+import type { CombinedGameState, MoveResult } from '#lib/models/gameState.ts';
+import type { GameSettingsState } from '#lib/stores/gameSettingsTypes.ts';
+import type { MoveHistoryEntry } from '#lib/models/moveHistory.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
 
 /**
  * Headless ігровий рушій.

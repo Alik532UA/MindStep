@@ -1,16 +1,16 @@
 <script lang="ts">
-  import FloatingBackButton from "$lib/components/FloatingBackButton.svelte";
-  import RoomList from "$lib/components/online/RoomList.svelte";
-  import CreateRoomModal from "$lib/components/online/CreateRoomModal.svelte";
-  import StyledButton from "$lib/components/ui/StyledButton.svelte";
-  import EditableText from "$lib/components/ui/EditableText.svelte";
-  import { modalStateRune } from "$lib/stores/modalState.svelte";
-  import { t } from "$lib/i18n/typedI18n";
+  import FloatingBackButton from "#lib/components/FloatingBackButton.svelte";
+  import RoomList from "#lib/components/online/RoomList.svelte";
+  import CreateRoomModal from "#lib/components/online/CreateRoomModal.svelte";
+  import StyledButton from "#lib/components/ui/StyledButton.svelte";
+  import EditableText from "#lib/components/ui/EditableText.svelte";
+  import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
   import { onMount } from "svelte";
-  import { logService } from "$lib/services/logService.svelte";
-  import { generateRandomPlayerName } from "$lib/utils/nameGenerator";
-  import { storageService } from "$lib/services/storage";
-  import { PlayerNameSchema } from "$lib/schemas/onlineSchema";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import { generateRandomPlayerName } from "#lib/utils/nameGenerator.ts";
+  import { storageService } from "#lib/services/storage.ts";
+  import { PlayerNameSchema } from "#lib/schemas/onlineSchema.ts";
 
   let playerName = $state("");
   let nameError = $state(false);

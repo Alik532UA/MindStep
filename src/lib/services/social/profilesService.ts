@@ -13,8 +13,8 @@ import {
 import { getFirestoreDb } from '../firebaseService';
 import { logService } from '../logService.svelte';
 import { hashEmail } from './emailHash';
-import { isAvatar } from '$lib/config/avatars';
-import { isCountry } from '$lib/config/countries';
+import { isAvatar } from '#lib/config/avatars.ts';
+import { isCountry } from '#lib/config/countries.ts';
 
 /**
  * ПУБЛІЧНИЙ ПРОФІЛЬ: те, що видно іншим, — і рівно це.

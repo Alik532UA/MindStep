@@ -1,21 +1,21 @@
 <script lang="ts">
-    import "$lib/css/components/game-board.css";
-    import "$lib/css/components/controls.css";
+    import "#lib/css/components/game-board.css";
+    import "#lib/css/components/controls.css";
     import DraggableColumns, {
         type DropDetail
-    } from "$lib/components/DraggableColumns.svelte";
-    import { layoutState, type WidgetId } from "$lib/stores/layoutState.svelte";
-    import { widgetRegistry } from "$lib/config/widgetRegistry"; // <-- Новий імпорт
-    import URLSyncManager from "$lib/components/utils/URLSyncManager.svelte"; // <-- Новий імпорт
+    } from "#lib/components/DraggableColumns.svelte";
+    import { layoutState, type WidgetId } from "#lib/stores/layoutState.svelte.ts";
+    import { widgetRegistry } from "#lib/config/widgetRegistry.ts"; // <-- Новий імпорт
+    import URLSyncManager from "#lib/components/utils/URLSyncManager.svelte"; // <-- Новий імпорт
 
     import { onMount } from "svelte";
-    import { animationService } from "$lib/services/animationService.js";
-    import { boardState } from '$lib/stores/boardState.svelte';
-    import { replayState } from "$lib/stores/replayState.svelte";
-    import { i18nReady } from "$lib/i18n/init.svelte";
-    import { t } from "$lib/i18n/typedI18n";
-    import { logService } from "$lib/services/logService.svelte";
-    import ErrorBoundary from "$lib/components/ErrorBoundary.svelte";
+    import { animationService } from "#lib/services/animationService.js";
+    import { boardState } from '#lib/stores/boardState.svelte.ts';
+    import { replayState } from "#lib/stores/replayState.svelte.ts";
+    import { i18nReady } from "#lib/i18n/init.svelte.ts";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import ErrorBoundary from "#lib/components/ErrorBoundary.svelte";
 
     interface Props {
         widgetFilter?: (widgetId: string) => boolean;
@@ -32,7 +32,7 @@
 
     $effect(() => {
         if (replayState.state.isReplayMode && !ReplayViewer) {
-            import("$lib/components/ReplayViewer.svelte").then(m => {
+            import("#lib/components/ReplayViewer.svelte").then(m => {
                 ReplayViewer = m.default;
             });
         }

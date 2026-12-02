@@ -1,7 +1,7 @@
 /**
  * Enum для напрямків руху фігури
  */
-import type { Position, MoveResult, AvailableMove } from '$lib/types/position';
+import type { Position, MoveResult, AvailableMove } from '#lib/types/position.ts';
 export const MoveDirection = {
   UP: 'up',
   DOWN: 'down',

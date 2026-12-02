@@ -1,7 +1,7 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import StyledButton from "$lib/components/ui/StyledButton.svelte";
-    import SvgIcons from "$lib/components/SvgIcons.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import StyledButton from "#lib/components/ui/StyledButton.svelte";
+    import SvgIcons from "#lib/components/SvgIcons.svelte";
 
     interface Props {
         amIHost: boolean;

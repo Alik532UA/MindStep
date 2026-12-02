@@ -3,7 +3,7 @@
     import MenuToggleTrigger from "./parts/MenuToggleTrigger.svelte";
     import FlexibleMenuPanel from "./parts/FlexibleMenuPanel.svelte";
     import type { IMenuItem, MenuPosition } from "./FlexibleMenu.types";
-    import { storageService } from "$lib/services/storage";
+    import { storageService } from "#lib/services/storage.ts";
 
     /** Ключ стану меню — в одному місці, щоб читання й запис не розійшлися. */
     const menuStateKey = (key: string) => `flexibleMenu:${key}`;

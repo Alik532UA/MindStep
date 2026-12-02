@@ -4,7 +4,7 @@
  */
 import { storageService } from './storage';
 import { logService } from './logService.svelte';
-import { STORAGE_PREFIX as PREFIX } from '$lib/config/storage';
+import { STORAGE_PREFIX as PREFIX } from '#lib/config/storage.ts';
 const MIGRATION_KEY = 'migrated_to_v5';
 
 export function migrateStorage(): void {

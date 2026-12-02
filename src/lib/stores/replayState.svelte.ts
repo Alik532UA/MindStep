@@ -1,7 +1,7 @@
 // src/lib/stores/replayStoreState.svelte.ts
 // SSoT для replay. Svelte 5 Runes.
 
-import type { MoveHistoryEntry } from '$lib/models/moveHistory';
+import type { MoveHistoryEntry } from '#lib/models/moveHistory.ts';
 
 export type AutoPlayDirection = 'paused' | 'forward' | 'backward';
 

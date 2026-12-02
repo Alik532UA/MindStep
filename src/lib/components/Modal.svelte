@@ -1,26 +1,26 @@
 <script lang="ts">
-  import "$lib/css/components/modal.css";
-  import { modalStateRune } from "$lib/stores/modalState.svelte";
-  import { t } from "$lib/i18n/typedI18n";
+  import "#lib/css/components/modal.css";
+  import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
   import FAQModal from "./FAQModal.svelte";
   import GameOverContent from "./modals/GameOverContent.svelte";
   import { onMount, tick, onDestroy } from "svelte";
-  import { audioService } from "$lib/services/audioService.js";
-  import { focusManager } from "$lib/stores/focusManager.js";
-  import { logService } from "$lib/services/logService.svelte";
-  import hotkeyService from "$lib/services/hotkeyService";
-  import { uiState } from "$lib/stores/uiState.svelte";
-  import { gameEventBus } from "$lib/services/gameEventBus";
-  import FloatingBackButton from "$lib/components/FloatingBackButton.svelte";
-  import BaseModal from "$lib/components/ui/BaseModal.svelte";
-  import ErrorBoundary from "$lib/components/ErrorBoundary.svelte";
-  import { throttle } from "$lib/utils/throttle";
+  import { audioService } from "#lib/services/audioService.js";
+  import { focusManager } from "#lib/stores/focusManager.js";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import hotkeyService from "#lib/services/hotkeyService.ts";
+  import { uiState } from "#lib/stores/uiState.svelte.ts";
+  import { gameEventBus } from "#lib/services/gameEventBus.ts";
+  import FloatingBackButton from "#lib/components/FloatingBackButton.svelte";
+  import BaseModal from "#lib/components/ui/BaseModal.svelte";
+  import ErrorBoundary from "#lib/components/ErrorBoundary.svelte";
+  import { throttle } from "#lib/utils/throttle.ts";
 
   import ExpertModeVolumeControl from "./modals/parts/ExpertModeVolumeControl.svelte";
   import ModalHeader from "./modals/parts/ModalHeader.svelte";
   import ModalActionButtons from "./modals/parts/ModalActionButtons.svelte";
   import type { Snippet } from "svelte";
-  import type { ModalButton } from "$lib/stores/modalState.svelte";
+  import type { ModalButton } from "#lib/stores/modalState.svelte.ts";
 
   interface Props {
     children?: Snippet;
@@ -69,7 +69,7 @@
    */
   const fallbackLabel = $derived(
     mState.titleKey
-      ? $t(mState.titleKey as import("$lib/types/i18n").TranslationKey)
+      ? $t(mState.titleKey as import("#lib/types/i18n.ts").TranslationKey)
       : (mState.title || $t("modal.dialogLabel"))
   );
 
@@ -211,7 +211,7 @@
             </p>
           {:else if mState.contentKey}
             <p class="reason">
-              {$t(mState.contentKey as import("$lib/types/i18n").TranslationKey, mState.content as any)}
+              {$t(mState.contentKey as import("#lib/types/i18n.ts").TranslationKey, mState.content as any)}
             </p>
           {:else if typeof mState.content === "string" && mState.content}
             <p class="reason">{mState.content}</p>

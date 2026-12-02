@@ -1,9 +1,9 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
     import SimpleModalContent from "../../modals/SimpleModalContent.svelte";
-    import { customTooltip } from "$lib/actions/customTooltip.js";
-    import type { ScoreState } from "$lib/stores/scoreState.svelte";
+    import { customTooltip } from "#lib/actions/customTooltip.js";
+    import type { ScoreState } from "#lib/stores/scoreState.svelte.ts";
 
     interface Props {
         score?: number;

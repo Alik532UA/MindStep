@@ -1,8 +1,8 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import SvgIcons from "$lib/components/SvgIcons.svelte";
-    import type { Room } from "$lib/types/online";
-    import type { GameSettingsState } from "$lib/stores/gameSettingsTypes";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import SvgIcons from "#lib/components/SvgIcons.svelte";
+    import type { Room } from "#lib/types/online.ts";
+    import type { GameSettingsState } from "#lib/stores/gameSettingsTypes.ts";
 
     // FIX: Import decomposed components
     import LobbyParamControls from "./LobbyParamControls.svelte";

@@ -1,4 +1,4 @@
-import { modalStateRune } from '$lib/stores/modalState.svelte';
+import { modalStateRune } from '#lib/stores/modalState.svelte.ts';
 import hotkeyService from './hotkeyService';
 import SimpleModalContent from '../components/modals/SimpleModalContent.svelte';
 

@@ -1,5 +1,5 @@
 import type { SyncableGameState, VoteType } from './gameStateSync.interface';
-import type { GameOverPayload } from '$lib/stores/gameOverState.svelte';
+import type { GameOverPayload } from '#lib/stores/gameOverState.svelte.ts';
 
 export interface RawSideDoc {
 	vote?: VoteType;

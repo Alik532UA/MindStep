@@ -1,5 +1,5 @@
 // src/lib/stores/replayAutoPlayState.svelte.ts
-import { logService } from "$lib/services/logService.svelte";
+import { logService } from "#lib/services/logService.svelte.ts";
 
 export type AutoPlayDirection = 'paused' | 'forward' | 'backward';
 

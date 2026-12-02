@@ -1,6 +1,6 @@
 // src/lib/services/notificationService.ts
-import { notificationState } from '$lib/stores/notificationState.svelte';
-import type { Notification } from '$lib/types/notification';
+import { notificationState } from '#lib/stores/notificationState.svelte.ts';
+import type { Notification } from '#lib/types/notification.ts';
 
 class NotificationService {
     show(notificationData: Omit<Notification, 'id'>) {

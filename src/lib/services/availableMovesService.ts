@@ -1,9 +1,9 @@
 // src/lib/services/availableMovesService.ts
-import { boardState } from '$lib/stores/boardState.svelte';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import { availableMovesState } from '$lib/stores/availableMovesState.svelte';
-import { logService } from "$lib/services/logService.svelte";
-import { playerState } from '$lib/stores/playerState.svelte';
+import { boardState } from '#lib/stores/boardState.svelte.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import { availableMovesState } from '#lib/stores/availableMovesState.svelte.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
+import { playerState } from '#lib/stores/playerState.svelte.ts';
 import { calculateAvailableMoves as calculateMovesLogic } from '../logic/availableMovesLogic';
 
 /**

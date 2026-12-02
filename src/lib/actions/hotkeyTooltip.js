@@ -1,6 +1,6 @@
-import { tooltipState } from '$lib/stores/tooltipState.svelte';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import { logService } from "$lib/services/logService.svelte";
+import { tooltipState } from '#lib/stores/tooltipState.svelte.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
 
 /**
  * @typedef {Object} HotkeyData
@@ -43,7 +43,7 @@ function formatHotkeys(keys, title) {
 }
 
 /**
- * @typedef {string | {key: string, title?: string} | {action: import('$lib/stores/gameSettingsTypes').KeybindingAction, title?: string}} HotkeyTooltipParam
+ * @typedef {string | {key: string, title?: string} | {action: import('#lib/stores/gameSettingsTypes.ts').KeybindingAction, title?: string}} HotkeyTooltipParam
  */
 
 /**
@@ -66,7 +66,7 @@ export function hotkeyTooltip(node, param) {
     let keys, title;
 
     if (typeof newParam === 'string') {
-      keys = settings.keybindings[/** @type {import('$lib/stores/gameSettingsTypes').KeybindingAction} */ (newParam)];
+      keys = settings.keybindings[/** @type {import('#lib/stores/gameSettingsTypes.ts').KeybindingAction} */ (newParam)];
       title = undefined;
     } else if (newParam && typeof newParam === 'object') {
       if ('key' in newParam && newParam.key) {
@@ -86,7 +86,7 @@ export function hotkeyTooltip(node, param) {
   const unsubscribe = gameSettingsState.subscribe(settings => {
     let keys, title;
     if (typeof param === 'string') {
-      keys = settings.keybindings[/** @type {import('$lib/stores/gameSettingsTypes').KeybindingAction} */ (param)];
+      keys = settings.keybindings[/** @type {import('#lib/stores/gameSettingsTypes.ts').KeybindingAction} */ (param)];
       title = undefined;
     } else if (param && typeof param === 'object') {
       if ('key' in param && param.key) {
@@ -123,7 +123,7 @@ export function hotkeyTooltip(node, param) {
 
   return {
     /**
-     * @param {import('$lib/stores/gameSettingsTypes').KeybindingAction | {key: string, title?: string} | string} newParam
+     * @param {import('#lib/stores/gameSettingsTypes.ts').KeybindingAction | {key: string, title?: string} | string} newParam
      */
     update(newParam) {
       param = newParam;

@@ -1,9 +1,9 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import type { Room } from "$lib/types/online";
-    import Stepper from "$lib/components/ui/Stepper.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import type { Room } from "#lib/types/online.ts";
+    import Stepper from "#lib/components/ui/Stepper.svelte";
 
-    import type { GameSettingsState } from "$lib/stores/gameSettingsTypes";
+    import type { GameSettingsState } from "#lib/stores/gameSettingsTypes.ts";
 
     interface Props {
         room: Room;

@@ -47,7 +47,7 @@
 
 - **Фреймворк:** SvelteKit **2** + Svelte **5** (виключно руни). Не «SvelteKit 5» —
   це різні речі, і плутанина в назві веде до пошуку неіснуючих API.
-- **Профіль:** `static`, GitHub Pages, base `/MindStep`. `svelte.config.js`
+- **Профіль:** `static`, GitHub Pages, base `/MindStep`. `vite.config.ts`
   читає `BASE_PATH`, а в dev-режимі підставляє порожній рядок.
 - **Стан:** headless-контролери — класи в `src/lib/controllers/`. Складна логіка
   UI (лобі, онлайн, налаштування) живе там, а не в компонентах.

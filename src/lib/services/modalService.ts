@@ -1,19 +1,19 @@
-import { modalStateRune } from '$lib/stores/modalState.svelte';
+import { modalStateRune } from '#lib/stores/modalState.svelte.ts';
 import { navigationService } from './navigationService';
 import { gameEventBus } from './gameEventBus';
 import { roomService } from './roomService';
 import { roomPlayerService } from './room/roomPlayerService';
 import { get } from 'svelte/store';
-import { t as tStore } from '$lib/i18n/typedI18n';
-import type { TranslationKey } from '$lib/types/i18n';
+import { t as tStore } from '#lib/i18n/typedI18n.ts';
+import type { TranslationKey } from '#lib/types/i18n.ts';
 import { locale } from 'svelte-i18n';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 import { speakText } from './speechService';
-import type { Player } from '$lib/models/player';
-import type { GameOverPayload, PlayerScoreResult, FinalScoreDetails } from '$lib/stores/gameOverState.svelte';
-import { uiState } from '$lib/stores/uiState.svelte';
-import GameOverContent from '$lib/components/modals/GameOverContent.svelte';
-import SimpleModalContent from '$lib/components/modals/SimpleModalContent.svelte';
+import type { Player } from '#lib/models/player.ts';
+import type { GameOverPayload, PlayerScoreResult, FinalScoreDetails } from '#lib/stores/gameOverState.svelte.ts';
+import { uiState } from '#lib/stores/uiState.svelte.ts';
+import GameOverContent from '#lib/components/modals/GameOverContent.svelte';
+import SimpleModalContent from '#lib/components/modals/SimpleModalContent.svelte';
 
 interface GameOverModalContent {
   reasonKey: string;

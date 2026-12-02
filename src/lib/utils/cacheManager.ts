@@ -1,5 +1,5 @@
-import { storageService } from '$lib/services/storage';
-import { STORAGE_PREFIX } from '$lib/config/storage';
+import { storageService } from '#lib/services/storage.ts';
+import { STORAGE_PREFIX } from '#lib/config/storage.ts';
 
 export interface ClearCacheOptions {
   /** Зберегти тему, стиль та мову. */

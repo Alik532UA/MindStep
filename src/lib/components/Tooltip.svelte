@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { TooltipData } from "$lib/stores/tooltipState.svelte";
-  import { clampTooltipToViewport } from "$lib/utils/tooltipPosition";
+  import type { TooltipData } from "#lib/stores/tooltipState.svelte.ts";
+  import { clampTooltipToViewport } from "#lib/utils/tooltipPosition.ts";
 
   interface Props {
     x?: number;

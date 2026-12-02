@@ -3,9 +3,9 @@
   // `onMount` і `createEventDispatcher` імпортувалися сюди й не вживалися
   // жодного разу — жодної події цей компонент не надсилає.
   import { onDestroy } from "svelte";
-  import { logService } from "$lib/services/logService.svelte";
-  import { t } from "$lib/i18n/typedI18n";
-  import StyledButton from "$lib/components/ui/StyledButton.svelte";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import StyledButton from "#lib/components/ui/StyledButton.svelte";
 
   // Інтервал перевірки оновлень (наприклад, кожні 15 хвилин)
   const CHECK_INTERVAL = 15 * 60 * 1000;

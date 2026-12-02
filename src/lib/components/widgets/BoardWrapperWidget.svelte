@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/typedI18n";
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-  import SimpleModalContent from "$lib/components/modals/SimpleModalContent.svelte";
-  import { modalStateRune } from "$lib/stores/modalState.svelte";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+  import SimpleModalContent from "#lib/components/modals/SimpleModalContent.svelte";
+  import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
   import { slide } from "svelte/transition";
   import { quintOut } from "svelte/easing";
-  import { animationState } from "$lib/stores/animationState.svelte";
-  import { derivedState } from "$lib/stores/derivedState.svelte";
-  import { logService } from "$lib/services/logService.svelte";
-  import { isCellBlocked } from "$lib/logic/availableMovesLogic";
-  import { boardState } from "$lib/stores/boardState.svelte";
-  import { uiState } from "$lib/stores/uiState.svelte";
+  import { animationState } from "#lib/stores/animationState.svelte.ts";
+  import { derivedState } from "#lib/stores/derivedState.svelte.ts";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import { isCellBlocked } from "#lib/logic/availableMovesLogic.ts";
+  import { boardState } from "#lib/stores/boardState.svelte.ts";
+  import { uiState } from "#lib/stores/uiState.svelte.ts";
   import BoardHiddenInfoWidget from "./BoardHiddenInfoWidget.svelte";
   import GameBoard from "../game-board/GameBoard.svelte";
 

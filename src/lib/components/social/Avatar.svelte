@@ -15,7 +15,7 @@
 		User,
 		Zap
 	} from 'lucide-svelte';
-	import { parseAvatar, type AvatarIcon } from '$lib/config/avatars';
+	import { parseAvatar, type AvatarIcon } from '#lib/config/avatars.ts';
 
 	/**
 	 * АВАТАР — плитка «значок на кольорі», а не картинка.

@@ -2,7 +2,7 @@
 // SSoT для нотифікацій. Svelte 5 Runes.
 // Пауза таймера (hover/focus, WCAG 2.2.1), збереження elapsed часу.
 
-import type { Notification } from '$lib/types/notification';
+import type { Notification } from '#lib/types/notification.ts';
 import { v4 as uuidv4 } from 'uuid';
 
 interface TimerInfo {

@@ -1,9 +1,9 @@
 <script lang="ts">
     import { fly, fade } from "svelte/transition";
-    import { t } from "$lib/i18n/typedI18n";
-    import type { TranslationKey } from "$lib/types/i18n";
-    import type { Notification } from "$lib/types/notification";
-    import { notificationState } from "$lib/stores/notificationState.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import type { TranslationKey } from "#lib/types/i18n.ts";
+    import type { Notification } from "#lib/types/notification.ts";
+    import { notificationState } from "#lib/stores/notificationState.svelte.ts";
     import { CheckCircle2, AlertCircle, AlertTriangle, Info, Trophy, X } from "lucide-svelte";
 
     interface Props {

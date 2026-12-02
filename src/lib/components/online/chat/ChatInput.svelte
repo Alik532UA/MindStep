@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import SvgIcons from "$lib/components/SvgIcons.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import SvgIcons from "#lib/components/SvgIcons.svelte";
 
     interface Props {
         onsend?: (message: string) => void;

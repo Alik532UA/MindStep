@@ -1,6 +1,6 @@
 <script lang="ts">
-  import GamePageLayout from "$lib/components/layouts/GamePageLayout.svelte";
-  import { virtualPlayerController } from "$lib/controllers/VirtualPlayerController.svelte";
+  import GamePageLayout from "#lib/components/layouts/GamePageLayout.svelte";
+  import { virtualPlayerController } from "#lib/controllers/VirtualPlayerController.svelte.ts";
 
   function initVirtualPlayerGame() {
     virtualPlayerController.init("VirtualPlayerPage");

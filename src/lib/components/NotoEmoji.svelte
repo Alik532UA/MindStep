@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { EMOJI_CONFIG } from "$lib/config/emojiConfig";
-    import { lucideMap } from "$lib/icons/lucideMapping";
+    import { EMOJI_CONFIG } from "#lib/config/emojiConfig.ts";
+    import { lucideMap } from "#lib/icons/lucideMapping.ts";
 
     interface Props {
         name: string;

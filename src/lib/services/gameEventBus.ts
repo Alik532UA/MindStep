@@ -5,9 +5,9 @@
  * @description Цей модуль також підтримує систему нагород через спеціалізовані події.
  */
 
-import type { GameOverPayload, PlayerScoreResult } from '$lib/stores/gameOverState.svelte';
-import type { ModalState } from '$lib/stores/modalState.svelte';
-import type { MoveDirectionType } from '$lib/models/Piece';
+import type { GameOverPayload, PlayerScoreResult } from '#lib/stores/gameOverState.svelte.ts';
+import type { ModalState } from '#lib/stores/modalState.svelte.ts';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
 
 /**
  * Тип payload для показу модального вікна.

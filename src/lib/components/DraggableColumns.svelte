@@ -2,11 +2,11 @@
   import { onMount, tick } from "svelte";
   import { scale } from "svelte/transition";
   import { flip } from "svelte/animate";
-  import { columnStyleState } from "$lib/stores/columnStyleState.svelte";
-  import { t } from "$lib/i18n/typedI18n";
-  import { layoutUpdateState } from "$lib/stores/layoutUpdateState.svelte";
+  import { columnStyleState } from "#lib/stores/columnStyleState.svelte.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import { layoutUpdateState } from "#lib/stores/layoutUpdateState.svelte.ts";
   import ErrorBoundary from "./ErrorBoundary.svelte";
-  import { throttle } from "$lib/utils/throttle";
+  import { throttle } from "#lib/utils/throttle.ts";
 
   interface Props {
     columns: {

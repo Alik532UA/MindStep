@@ -17,12 +17,12 @@ import {
     type QuerySnapshot
 } from 'firebase/firestore';
 import { getFirestoreDb } from '../firebaseService';
-import type { Room } from '$lib/types/online';
-import { withTimeout } from '$lib/utils/asyncUtils';
-import { networkStatsState } from '$lib/stores/networkStatsState.svelte';
-import { RoomSchema } from '$lib/schemas/onlineSchema';
-import { logService } from "$lib/services/logService.svelte";
-import { COLLECTIONS } from '$lib/types/firebaseSchema';
+import type { Room } from '#lib/types/online.ts';
+import { withTimeout } from '#lib/utils/asyncUtils.ts';
+import { networkStatsState } from '#lib/stores/networkStatsState.svelte.ts';
+import { RoomSchema } from '#lib/schemas/onlineSchema.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
+import { COLLECTIONS } from '#lib/types/firebaseSchema.ts';
 
 const OPERATION_TIMEOUT_MS = 30000;
 

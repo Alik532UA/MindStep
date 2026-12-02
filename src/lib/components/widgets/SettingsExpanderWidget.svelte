@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { gameModeState } from "$lib/stores/gameModeState.svelte";
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-  import { t } from "$lib/i18n/typedI18n";
-  import { uiState } from "$lib/stores/uiState.svelte";
+  import { gameModeState } from "#lib/stores/gameModeState.svelte.ts";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import { uiState } from "#lib/stores/uiState.svelte.ts";
   import { onMount, tick } from "svelte";
-  import { logService } from "$lib/services/logService.svelte";
-  import { boardState } from "$lib/stores/boardState.svelte";
-  import { layoutUpdateState } from "$lib/stores/layoutUpdateState.svelte";
-  import { dev } from "$app/environment";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import { boardState } from "#lib/stores/boardState.svelte.ts";
+  import { layoutUpdateState } from "#lib/stores/layoutUpdateState.svelte.ts";
+  import { dev } from '$app/env';
 
   import SettingsBoardSize from "./settings/SettingsBoardSize.svelte";
   import SettingsVisibility from "./settings/SettingsVisibility.svelte";
@@ -15,7 +15,7 @@
   import SettingsGameplay from "./settings/SettingsGameplay.svelte";
   import SettingsAudio from "./settings/SettingsAudio.svelte";
   import SettingsLayout from "./settings/SettingsLayout.svelte";
-  import "$lib/css/components/settings-expander.css";
+  import "#lib/css/components/settings-expander.css";
 
   // 1. Оголошуємо всі Runes спочатку
   const bState = $derived(boardState.state);
@@ -77,14 +77,7 @@
     }
   });
 
-  const isCompetitiveMode = $derived(
-    gameModeState.state.activeMode === "timed" ||
-    (gameModeState.state.activeMode === "local" &&
-      gameSettingsState.state.lockSettings) ||
-    (gameModeState.state.activeMode === "online" &&
-      gameSettingsState.state.settingsLocked) ||
-    uiState.state.settingsMode === "competitive"
-  );
+  const isCompetitiveMode = $derived(gameModeState.state.activeMode === "timed" || gameModeState.state.activeMode === "local" && gameSettingsState.state.lockSettings || gameModeState.state.activeMode === "online" && gameSettingsState.state.settingsLocked || uiState.state.settingsMode === "competitive");
 </script>
 
 {#if bState}
@@ -113,9 +106,9 @@
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
-          /></svg
-        ></span
-      >
+          ></polyline>
+        </svg>
+      </span>
     </div>
     <div
       class="settings-expander__content"
@@ -124,10 +117,10 @@
       data-testid="settings-expander-panel"
     >
       <SettingsBoardSize />
-      <SettingsVisibility {isCompetitiveMode} />
+      <SettingsVisibility isCompetitiveMode={isCompetitiveMode} />
       <SettingsGameInfo />
       <hr class="settings-expander__divider" />
-      <SettingsGameplay {isCompetitiveMode} />
+      <SettingsGameplay isCompetitiveMode={isCompetitiveMode} />
       <SettingsAudio />
       <hr class="settings-expander__divider" />
       {#if isHorizontalLayout}

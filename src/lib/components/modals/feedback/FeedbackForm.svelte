@@ -1,8 +1,8 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import StyledButton from "$lib/components/ui/StyledButton.svelte";
-    import SvgIcons from "$lib/components/SvgIcons.svelte";
-    import type { FeedbackType } from "$lib/services/feedbackService";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import StyledButton from "#lib/components/ui/StyledButton.svelte";
+    import SvgIcons from "#lib/components/SvgIcons.svelte";
+    import type { FeedbackType } from "#lib/services/feedbackService.ts";
 
     interface Props {
         selectedType: FeedbackType | null;

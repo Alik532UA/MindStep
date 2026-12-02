@@ -1,18 +1,18 @@
-import { gameOverState } from '$lib/stores/gameOverState.svelte';
+import { gameOverState } from '#lib/stores/gameOverState.svelte.ts';
 import { calculateFinalScore, determineWinner } from './scoreService';
 import { gameEventBus } from './gameEventBus';
 import { logService } from "./logService.svelte";
 import { timeService } from './timeService';
-import { boardState } from '$lib/stores/boardState.svelte';
-import { playerState } from '$lib/stores/playerState.svelte';
-import { scoreState, initialScoreState } from '$lib/stores/scoreState.svelte';
-import { uiState } from '$lib/stores/uiState.svelte';
-import type { Player } from '$lib/models/player';
+import { boardState } from '#lib/stores/boardState.svelte.ts';
+import { playerState } from '#lib/stores/playerState.svelte.ts';
+import { scoreState, initialScoreState } from '#lib/stores/scoreState.svelte.ts';
+import { uiState } from '#lib/stores/uiState.svelte.ts';
+import type { Player } from '#lib/models/player.ts';
 import { tick } from 'svelte';
 import { gameModeService } from './gameModeService';
 import { track } from './analyticsService';
 import { leaderboardService } from './leaderboardService';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 import { rewardsService } from './rewardsService';
 
 export const endGameService = {

@@ -6,15 +6,22 @@
     replayCellVisitCounts as calculateReplayCellVisitCounts,
     replaySegments as calculateReplaySegments,
     replayBlockModeEnabled as calculateReplayBlockModeEnabled,
-  } from "$lib/utils/replay.js";
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
+  } from "#lib/utils/replay.js";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
   import { onMount } from "svelte";
-  import { replayAutoPlayState } from "$lib/stores/replayAutoPlayState.svelte";
-  import { t } from "$lib/i18n/typedI18n";
-  import StyledButton from "$lib/components/ui/StyledButton.svelte";
+  import { replayAutoPlayState } from "#lib/stores/replayAutoPlayState.svelte.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import StyledButton from "#lib/components/ui/StyledButton.svelte";
   import GameBoard from "./game-board/GameBoard.svelte";
 
   const settings = $derived(gameSettingsState.state);
+
+  interface Props {
+    moveHistory: Parameters<typeof calculateReplayPosition>[0]['moveHistory'];
+    boardSize: number;
+    autoPlayForward?: boolean;
+    onClose?: () => void; // Новий проп
+  }
 
   // Props
   let {
@@ -22,12 +29,7 @@
     boardSize,
     autoPlayForward = false,
     onClose,
-  } = $props<{
-    moveHistory: any[];
-    boardSize: number;
-    autoPlayForward?: boolean;
-    onClose?: () => void; // Новий проп
-  }>();
+  }: Props = $props();
 
   onMount(() => {
     if (autoPlayForward) {

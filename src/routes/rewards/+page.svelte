@@ -1,15 +1,15 @@
 <script lang="ts">
-    import { rewardsState } from "$lib/stores/rewardsState.svelte";
-    import { ACHIEVEMENTS } from "$lib/services/rewardsService";
-    import RewardCard from "$lib/components/rewards/RewardCard.svelte";
-    import SuggestRewardCard from "$lib/components/rewards/SuggestRewardCard.svelte";
-    import FloatingBackButton from "$lib/components/FloatingBackButton.svelte";
-    import PersonalBestSection from "$lib/components/rewards/PersonalBestSection.svelte";
-    import LeaderboardSection from "$lib/components/rewards/LeaderboardSection.svelte";
-    import { t } from "$lib/i18n/typedI18n";
+    import { rewardsState } from "#lib/stores/rewardsState.svelte.ts";
+    import { ACHIEVEMENTS } from "#lib/services/rewardsService.ts";
+    import RewardCard from "#lib/components/rewards/RewardCard.svelte";
+    import SuggestRewardCard from "#lib/components/rewards/SuggestRewardCard.svelte";
+    import FloatingBackButton from "#lib/components/FloatingBackButton.svelte";
+    import PersonalBestSection from "#lib/components/rewards/PersonalBestSection.svelte";
+    import LeaderboardSection from "#lib/components/rewards/LeaderboardSection.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
     import { onMount, onDestroy } from "svelte";
-    import hotkeyService from "$lib/services/hotkeyService";
-    import type { UnlockedReward, Achievement } from "$lib/types/rewards";
+    import hotkeyService from "#lib/services/hotkeyService.ts";
+    import type { UnlockedReward, Achievement } from "#lib/types/rewards.ts";
 
     onMount(() => {
         rewardsState.markAllAsSeen();

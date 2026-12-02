@@ -1,4 +1,4 @@
-import type { GameSettingsState } from '$lib/stores/gameSettingsTypes';
+import type { GameSettingsState } from '#lib/stores/gameSettingsTypes.ts';
 
 export type FirestoreTimestamp = { seconds: number; nanoseconds: number };
 export type TimestampOrNumber = number | FirestoreTimestamp;

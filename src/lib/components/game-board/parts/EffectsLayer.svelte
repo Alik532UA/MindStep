@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { getDamageClass } from "$lib/utils/boardUtils";
-  import { isCellBlocked } from "$lib/logic/availableMovesLogic";
-  import type { GameSettingsState } from "$lib/stores/gameSettingsTypes";
+  import { getDamageClass } from "#lib/utils/boardUtils.ts";
+  import { isCellBlocked } from "#lib/logic/availableMovesLogic.ts";
+  import type { GameSettingsState } from "#lib/stores/gameSettingsTypes.ts";
 
   interface Props {
     boardSize: number;

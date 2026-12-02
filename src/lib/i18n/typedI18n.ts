@@ -20,7 +20,7 @@
 // eslint-disable-next-line no-restricted-imports -- interop із svelte-i18n (див. вище)
 import { derived, get } from 'svelte/store';
 import { _ } from 'svelte-i18n';
-import type { TranslationKey } from '$lib/types/i18n';
+import type { TranslationKey } from '#lib/types/i18n.ts';
 
 /**
  * Типізована обгортка над svelte-i18n.

@@ -1,15 +1,15 @@
 // speechService.ts: централізований сервіс для озвучення ходів, повідомлень тощо.
-import { logService } from "$lib/services/logService.svelte";
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import { playerState } from '$lib/stores/playerState.svelte';
-import type { MoveDirectionType } from '$lib/models/Piece';
+import { logService } from "#lib/services/logService.svelte.ts";
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import { playerState } from '#lib/stores/playerState.svelte.ts';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
 import { VoiceLoader } from './speech/voiceLoader';
 
 // Прямий імпорт усіх необхідних перекладів
-import ukTranslations from '$lib/i18n/uk/speech.js';
-import enTranslations from '$lib/i18n/en/speech.js';
-import crhTranslations from '$lib/i18n/crh/speech.js';
-import nlTranslations from '$lib/i18n/nl/speech.js';
+import ukTranslations from '#lib/i18n/uk/speech.js';
+import enTranslations from '#lib/i18n/en/speech.js';
+import crhTranslations from '#lib/i18n/crh/speech.js';
+import nlTranslations from '#lib/i18n/nl/speech.js';
 
 // Типи для перекладів озвучення
 interface SpeechTranslations {

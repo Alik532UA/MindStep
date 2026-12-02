@@ -1,20 +1,20 @@
-import { boardState } from '$lib/stores/boardState.svelte';
+import { boardState } from '#lib/stores/boardState.svelte.ts';
 import { isShowingResults } from './matchFinished';
-import { playerState } from '$lib/stores/playerState.svelte';
-import { scoreState } from '$lib/stores/scoreState.svelte';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import { uiState } from '$lib/stores/uiState.svelte';
-import { gameOverState } from '$lib/stores/gameOverState.svelte';
-import { availableMovesService } from '$lib/services/availableMovesService';
-import { gameEventBus } from '$lib/services/gameEventBus';
-import { modalService } from '$lib/services/modalService';
-import { modalStateRune } from '$lib/stores/modalState.svelte';
-import { speakMove } from '$lib/services/speechService';
-import { appSettingsState } from '$lib/stores/appSettingsState.svelte';
-import { logService } from "$lib/services/logService.svelte";
-import type { SyncableGameState } from '$lib/sync/gameStateSync.interface';
-import { t as tStore } from '$lib/i18n/typedI18n';
-import { timeService } from '$lib/services/timeService';
+import { playerState } from '#lib/stores/playerState.svelte.ts';
+import { scoreState } from '#lib/stores/scoreState.svelte.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import { uiState } from '#lib/stores/uiState.svelte.ts';
+import { gameOverState } from '#lib/stores/gameOverState.svelte.ts';
+import { availableMovesService } from '#lib/services/availableMovesService.ts';
+import { gameEventBus } from '#lib/services/gameEventBus.ts';
+import { modalService } from '#lib/services/modalService.ts';
+import { modalStateRune } from '#lib/stores/modalState.svelte.ts';
+import { speakMove } from '#lib/services/speechService.ts';
+import { appSettingsState } from '#lib/stores/appSettingsState.svelte.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
+import type { SyncableGameState } from '#lib/sync/gameStateSync.interface.ts';
+import { t as tStore } from '#lib/i18n/typedI18n.ts';
+import { timeService } from '#lib/services/timeService.ts';
 import { get } from 'svelte/store';
 
 export class GameStateReconciler {

@@ -2,7 +2,7 @@ import { gameEventBus, type ShowModalPayload, type SpeakMovePayload, type BoardR
 import { sideEffectService } from './sideEffectService';
 import { logService } from "./logService.svelte";
 import { userActionService } from './userActionService';
-import type { GameOverPayload } from '$lib/stores/gameOverState.svelte';
+import type { GameOverPayload } from '#lib/stores/gameOverState.svelte.ts';
 
 class CommandService {
   constructor() {
@@ -47,7 +47,7 @@ class CommandService {
     sideEffectService.execute({
       type: 'speak_move',
       payload: {
-        move: payload.move as { direction: import('$lib/models/Piece').MoveDirectionType; distance: number },
+        move: payload.move as { direction: import('#lib/models/Piece.ts').MoveDirectionType; distance: number },
         lang: payload.lang || 'uk',
         voiceURI: payload.voiceURI || null,
         onEndCallback: payload.onEndCallback

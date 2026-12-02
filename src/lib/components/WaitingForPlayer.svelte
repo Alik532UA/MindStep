@@ -3,12 +3,12 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import FloatingBackButton from "$lib/components/FloatingBackButton.svelte";
-  import StyledButton from "$lib/components/ui/StyledButton.svelte";
-  import { t } from "$lib/i18n/typedI18n";
-  import { roomService } from "$lib/services/roomService";
-  import { logService } from "$lib/services/logService.svelte";
-  import type { Room } from "$lib/types/online";
+  import FloatingBackButton from "#lib/components/FloatingBackButton.svelte";
+  import StyledButton from "#lib/components/ui/StyledButton.svelte";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import { roomService } from "#lib/services/roomService.ts";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import type { Room } from "#lib/types/online.ts";
 
   let roomId = $state("");
   let room = $state<Room | null>(null);
@@ -46,7 +46,7 @@
 
 <div class="waiting-page" data-testid="waiting-room-container">
   <div class="header-container">
-    <FloatingBackButton onclick={() => void goto(resolve("/online"))} />
+    <FloatingBackButton onclick={() => void goto(resolve('online'))} />
     <h1 data-testid="waiting-room-title">{$t("waitingForPlayer.title")}</h1>
   </div>
 
@@ -86,7 +86,7 @@
           type="button"
           variant="menu"
           size="large"
-          onclick={() => void goto(resolve("/online"))}
+          onclick={() => void goto(resolve('online'))}
           dataTestId="waiting-room-lobby-btn"
         >
           {$t("waitingForPlayer.goToLobby")}
@@ -99,7 +99,7 @@
           type="button"
           variant="primary"
           size="large"
-          onclick={() => void goto(resolve("/online"))}
+          onclick={() => void goto(resolve('online'))}
           dataTestId="waiting-empty-lobby-btn"
         >
           {$t("waitingForPlayer.goToLobby")}

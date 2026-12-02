@@ -4,10 +4,10 @@
      * Вибір типу фідбеку.
      * Використовує Svelte 5 Runes та Snippets.
      */
-    import { t } from "$lib/i18n/typedI18n";
-    import GameModeButton from "$lib/components/game-modes/GameModeButton.svelte";
-    import NotoEmoji from "$lib/components/NotoEmoji.svelte";
-    import type { FeedbackType } from "$lib/services/feedbackService";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import GameModeButton from "#lib/components/game-modes/GameModeButton.svelte";
+    import NotoEmoji from "#lib/components/NotoEmoji.svelte";
+    import type { FeedbackType } from "#lib/services/feedbackService.ts";
 
     interface Props {
         onselect?: (type: FeedbackType) => void;

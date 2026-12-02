@@ -2,10 +2,10 @@
 // SSoT для налаштувань додатку. Svelte 5 Runes.
 // localStorage-персистенція залишається в bridge-шарі (storageService).
 
-import { AppSettingsSchema, type AppSettings } from '$lib/schemas/appSettingsSchema';
-import { logService } from "$lib/services/logService.svelte";
-import { debounce } from '$lib/utils/debounce';
-import { storageService } from '$lib/services/storage';
+import { AppSettingsSchema, type AppSettings } from '#lib/schemas/appSettingsSchema.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
+import { debounce } from '#lib/utils/debounce.ts';
+import { storageService } from '#lib/services/storage.ts';
 
 export type AppSettingsState = AppSettings;
 

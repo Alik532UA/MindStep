@@ -6,7 +6,7 @@
 // Вони НЕ впливають на ігрову логіку та center-info.
 
 import { logService } from "../services/logService.svelte";
-import type { MoveDirectionType } from '$lib/models/Piece';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
 
 /**
  * Рух для візуалізації анімації

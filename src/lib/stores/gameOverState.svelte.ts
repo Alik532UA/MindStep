@@ -1,7 +1,7 @@
 // src/lib/stores/gameOverState.svelte.ts
 // SSoT для стану завершення гри. Використовує Svelte 5 Runes.
 
-import type { Player } from '$lib/models/player';
+import type { Player } from '#lib/models/player.ts';
 
 /**
  * Деталі фінального рахунку

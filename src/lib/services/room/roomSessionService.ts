@@ -1,4 +1,4 @@
-import { OnlineSessionSchema } from '$lib/schemas/onlineSessionSchema';
+import { OnlineSessionSchema } from '#lib/schemas/onlineSessionSchema.ts';
 import { storageService } from '../storage';
 
 const STORAGE_KEYS = {

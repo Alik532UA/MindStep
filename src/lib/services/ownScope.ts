@@ -1,5 +1,5 @@
-import { base } from '$app/paths';
-import { STORAGE_PREFIX } from '$lib/config/storage';
+import { resolve } from '$app/paths';
+import { STORAGE_PREFIX } from '#lib/config/storage.ts';
 
 /**
  * Межа «своє / чуже» на СПІЛЬНОМУ origin (STORAGE-NAMESPACE § 1, DEBUGGING § DBG-HARD-RESET).
@@ -36,7 +36,7 @@ import { STORAGE_PREFIX } from '$lib/config/storage';
  * збіглося б ніколи.
  */
 function ownScopePrefix(): string {
-	return new URL(`${base || ''}/`, window.location.origin).href;
+        return new URL(`${resolve('') || ''}/`, window.location.origin).href;
 }
 
 /** Реєстрації service worker, що належать саме цьому застосунку. */

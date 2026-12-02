@@ -1,6 +1,6 @@
-import type { MoveDirectionType } from '$lib/models/Piece';
-import type { Player } from '$lib/models/player';
-import type { GameSettingsState } from '$lib/stores/gameSettingsTypes';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
+import type { Player } from '#lib/models/player.ts';
+import type { GameSettingsState } from '#lib/stores/gameSettingsTypes.ts';
 
 /**
  * Конверт онлайн-партії: опис + ЖУРНАЛ ХОДІВ.

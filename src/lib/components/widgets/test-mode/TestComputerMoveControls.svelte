@@ -1,11 +1,11 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
+    import { t } from "#lib/i18n/typedI18n.ts";
     import { untrack } from "svelte";
     import {
         testModeState,
         type ComputerMoveMode,
-    } from "$lib/stores/testModeState.svelte";
-    import { logService } from "$lib/services/logService.svelte";
+    } from "#lib/stores/testModeState.svelte.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
     import { Check } from "lucide-svelte";
 
     const tState = $derived(testModeState.state);

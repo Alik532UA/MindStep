@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import { customTooltip } from "$lib/actions/customTooltip.js";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import { customTooltip } from "#lib/actions/customTooltip.js";
 
     interface Props {
         keyName: string;

@@ -1,8 +1,8 @@
 import { TrainingGameMode } from './TrainingGameMode';
-import type { Player } from '$lib/models/player';
-import { createVirtualPlayerPlayers } from '$lib/utils/playerFactory';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import { timeService } from '$lib/services/timeService';
+import type { Player } from '#lib/models/player.ts';
+import { createVirtualPlayerPlayers } from '#lib/utils/playerFactory.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import { timeService } from '#lib/services/timeService.ts';
 
 export class VirtualPlayerGameMode extends TrainingGameMode {
   initialize(options: { newSize?: number } = {}): void {

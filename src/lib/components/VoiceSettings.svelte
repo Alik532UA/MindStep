@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-  import { uiState } from "$lib/stores/uiState.svelte";
-  import { t } from "$lib/i18n/typedI18n";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+  import { uiState } from "#lib/stores/uiState.svelte.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
   import ToggleButton from "./ToggleButton.svelte";
-  import ButtonGroup from "$lib/components/ui/ButtonGroup.svelte";
-  import StyledButton from "$lib/components/ui/StyledButton.svelte";
-  import { speakTestPhrase } from "$lib/services/speechService";
-  import { logService } from "$lib/services/logService.svelte";
+  import ButtonGroup from "#lib/components/ui/ButtonGroup.svelte";
+  import StyledButton from "#lib/components/ui/StyledButton.svelte";
+  import { speakTestPhrase } from "#lib/services/speechService.ts";
+  import { logService } from "#lib/services/logService.svelte.ts";
 
   // Визначаємо, чи ми в онлайн режимі
   let isOnlineMode = $derived(uiState.state.intendedGameType === "online");

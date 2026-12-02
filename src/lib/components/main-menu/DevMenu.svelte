@@ -1,11 +1,11 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
+    import { t } from "#lib/i18n/typedI18n.ts";
     import { goto } from "$app/navigation";
-    import { base } from "$app/paths";
-    import { uiState } from "$lib/stores/uiState.svelte";
-    import { logService } from "$lib/services/logService.svelte";
-    import StyledButton from "$lib/components/ui/StyledButton.svelte";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
+    import { resolve } from "$app/paths";
+    import { uiState } from "#lib/stores/uiState.svelte.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import StyledButton from "#lib/components/ui/StyledButton.svelte";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
 
     interface Props {
         onClose?: () => void;
@@ -22,7 +22,7 @@
     }: Props = $props();
 
     function navigateTo(route: string) {
-        goto(`${base}${route}`);
+        goto(resolve(route as '/'));
     }
 
     function handleDevMenuBtn() {

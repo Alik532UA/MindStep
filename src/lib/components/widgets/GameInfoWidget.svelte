@@ -1,21 +1,21 @@
 <script lang="ts">
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-  import { t } from "$lib/i18n/typedI18n";
-  import { derivedState } from "$lib/stores/derivedState.svelte";
-  import { i18nReady } from "$lib/i18n/init.svelte";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import { derivedState } from "#lib/stores/derivedState.svelte.ts";
+  import { i18nReady } from "#lib/i18n/init.svelte.ts";
   import { fade, slide } from "svelte/transition";
   import { quintOut } from "svelte/easing";
-  import { playerState } from '$lib/stores/playerState.svelte';
-  import { uiState } from "$lib/stores/uiState.svelte";
-  import { logService } from "$lib/services/logService.svelte";
-  import CompactComputerMove from "$lib/components/widgets/game-info/CompactComputerMove.svelte";
-  import StructuredMessage from "$lib/components/widgets/game-info/StructuredMessage.svelte";
+  import { playerState } from '#lib/stores/playerState.svelte.ts';
+  import { uiState } from "#lib/stores/uiState.svelte.ts";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import CompactComputerMove from "#lib/components/widgets/game-info/CompactComputerMove.svelte";
+  import StructuredMessage from "#lib/components/widgets/game-info/StructuredMessage.svelte";
 
   // FIX: Import the new factory
   import {
     createGameInfoMessage,
     type GameInfoContext,
-  } from "$lib/services/game-info/gameInfoMessageFactory";
+  } from "#lib/services/game-info/gameInfoMessageFactory.ts";
 
   const settings = $derived(gameSettingsState.state);
   let isCompact = $derived(settings.showGameInfoWidget === "compact");

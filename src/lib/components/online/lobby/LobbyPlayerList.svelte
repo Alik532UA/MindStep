@@ -1,9 +1,9 @@
 <script lang="ts">
-    import { t } from "$lib/i18n/typedI18n";
-    import type { OnlinePlayer } from "$lib/types/online";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import type { OnlinePlayer } from "#lib/types/online.ts";
     import { flip } from "svelte/animate";
     import { fly, fade } from "svelte/transition";
-    import SvgIcons from "$lib/components/SvgIcons.svelte";
+    import SvgIcons from "#lib/components/SvgIcons.svelte";
 
     import LobbyPlayerCard from "./LobbyPlayerCard.svelte";
     import LobbyActionFooter from "./LobbyActionFooter.svelte";

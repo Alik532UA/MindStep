@@ -1,8 +1,8 @@
 <script lang="ts">
-    import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-    import { t } from "$lib/i18n/typedI18n";
-    import { logService } from "$lib/services/logService.svelte";
-    import ToggleButton from "$lib/components/ToggleButton.svelte";
+    import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import ToggleButton from "#lib/components/ToggleButton.svelte";
 
     const settings = $derived(gameSettingsState.state);
 </script>

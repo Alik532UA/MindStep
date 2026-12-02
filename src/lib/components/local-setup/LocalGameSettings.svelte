@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-  import { t } from "$lib/i18n/typedI18n";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
 
   // FIX: Import decomposed components
   import LocalBoardControls from "./LocalBoardControls.svelte";

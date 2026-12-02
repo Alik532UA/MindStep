@@ -1,8 +1,8 @@
 <script lang="ts">
   import { fade, scale } from 'svelte/transition';
   import { quintOut } from 'svelte/easing';
-  import { trapFocus } from '$lib/actions/trapFocus';
-  import { acceptsShortcut } from '$lib/services/keyboard';
+  import { trapFocus } from '#lib/actions/trapFocus.ts';
+  import { acceptsShortcut } from '#lib/services/keyboard.ts';
   import type { Snippet } from 'svelte';
 
   interface Props {

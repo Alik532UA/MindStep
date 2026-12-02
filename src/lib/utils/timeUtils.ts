@@ -1,4 +1,4 @@
-import type { TimestampOrNumber } from "$lib/types/online";
+import type { TimestampOrNumber } from "#lib/types/online.ts";
 
 /**
  * Гарантує, що значення є числом (мілісекундами).

@@ -15,9 +15,9 @@
    * тож на око дефекту не було видно ЗОВСІМ.
    */
   import { page } from '$app/state';
-  import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
+  import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
   import { onMount } from 'svelte';
-  import { urlSyncService } from '$lib/services/urlSyncService';
+  import { urlSyncService } from '#lib/services/urlSyncService.ts';
 
   onMount(() => {
     // Глибоке посилання: параметри з адреси стають налаштуваннями один раз, на

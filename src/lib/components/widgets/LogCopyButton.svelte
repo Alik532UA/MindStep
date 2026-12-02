@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { page } from '$app/state';
   import { onDestroy } from 'svelte';
-  import { debugMode } from '$lib/services/debugMode.svelte';
-  import { logService } from '$lib/services/logService.svelte';
+  import { debugMode } from '#lib/services/debugMode.svelte.ts';
+  import { logService } from '#lib/services/logService.svelte.ts';
   import { Check, Copy, Bug, Trash2, EyeOff } from 'lucide-svelte';
-  import { isPlainKey } from '$lib/services/keyboard';
+  import { isPlainKey } from '#lib/services/keyboard.ts';
   import ErrorLogModal from './ErrorLogModal.svelte';
 
   let copied = $state(false);
@@ -64,7 +64,10 @@
   }
 </script>
 
-<svelte:window onclick={handleWindowClick} onkeydown={handleWindowKeydown} />
+<svelte:window
+  onclick={handleWindowClick}
+  onkeydown={handleWindowKeydown}
+></svelte:window>
 
 {#if fallbackReport}
   <textarea
@@ -128,7 +131,7 @@
       class="log-fab"
       class:has-errors={logService.errorCount > 0}
       class:copied
-      onclick={() => (menuOpen = !menuOpen)}
+      onclick={() => menuOpen = !menuOpen}
       oncontextmenu={(e) => {
         e.preventDefault();
         menuOpen = true;
@@ -150,7 +153,10 @@
   </div>
 {/if}
 
-<ErrorLogModal isOpen={modalOpen} onclose={() => (modalOpen = false)} />
+<ErrorLogModal
+  isOpen={modalOpen}
+  onclose={() => modalOpen = false}
+/>
 
 <style>
   .service-badge-wrapper {

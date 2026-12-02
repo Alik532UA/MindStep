@@ -7,7 +7,7 @@ import { roomService } from '../services/roomService';
 import { classifyNetProblem } from '../utils/netProblem';
 import type { TranslationKey } from '../types/i18n';
 import { goto } from '$app/navigation';
-import { base } from '$app/paths';
+import { resolve } from '$app/paths';
 
 /**
  * Стан і поведінка лобі.
@@ -35,10 +35,7 @@ export class LobbyController {
     get myPlayer() { return this.room?.players[this.myPlayerId || '']; }
     get playersList(): OnlinePlayer[] { return Object.values(this.room?.players || {}); }
     get canEditSettings() {
-        return (
-            (this.amIHost || Boolean(this.room?.allowGuestSettings)) &&
-            this.room?.status === 'waiting'
-        );
+        return (this.amIHost || Boolean(this.room?.allowGuestSettings)) && this.room?.status === 'waiting';
     }
 
     private setProblemError(err: unknown, fallbackKey: TranslationKey) {
@@ -101,7 +98,7 @@ export class LobbyController {
                         // АВТОМАТИЧНИЙ ПЕРЕХІД: Якщо статус змінився на 'playing', йдемо в гру
                         if (room.status === 'playing' && oldStatus !== 'playing') {
                             logService.init(`[LobbyController] Game started! Redirecting...`);
-                            goto(`${base}/game/online?roomId=${roomId}&from=lobby`);
+                            goto(resolve(`game/online?roomId=${roomId}&from=lobby`));
                         }
                     } else {
                         this.errorKey = 'onlineMenu.errors.roomNotFound';
@@ -137,7 +134,7 @@ export class LobbyController {
         try {
             await roomLobbyService.setStatus(this.room.id, 'playing');
             // Навігація до гри відбудеться через onSnapshot або вручну
-            goto(`${base}/game/online?roomId=${this.room.id}&from=lobby`);
+            goto(resolve(`game/online?roomId=${this.room.id}&from=lobby`));
         } finally {
             this.isStarting = false;
         }
@@ -167,7 +164,7 @@ export class LobbyController {
 
     leave() {
         this.cleanup();
-        goto(`${base}/online`);
+        goto(resolve(`online`));
     }
 
     cleanup() {

@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { userActionService } from "$lib/services/userActionService";
-  import { replayState } from "$lib/stores/replayState.svelte";
-  import { t } from "$lib/i18n/typedI18n";
-  import { customTooltip } from "$lib/actions/customTooltip.js";
-  import { playerState } from "$lib/stores/playerState.svelte";
-  import { scoreState } from '$lib/stores/scoreState.svelte';
+  import { userActionService } from "#lib/services/userActionService.ts";
+  import { replayState } from "#lib/stores/replayState.svelte.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import { customTooltip } from "#lib/actions/customTooltip.js";
+  import { playerState } from "#lib/stores/playerState.svelte.ts";
+  import { scoreState } from '#lib/stores/scoreState.svelte.ts';
 
   import SinglePlayerScoreDisplay from "../game-board/parts/SinglePlayerScoreDisplay.svelte";
   import MultiPlayerScoreDisplay from "../game-board/parts/MultiPlayerScoreDisplay.svelte";

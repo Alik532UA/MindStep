@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
   import {
     voiceState,
-  } from "$lib/stores/voiceState.svelte";
-  import { t } from "$lib/i18n/typedI18n";
-  import { speakTestPhrase } from "$lib/services/speechService";
+  } from "#lib/stores/voiceState.svelte.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import { speakTestPhrase } from "#lib/services/speechService.ts";
 
   const settings = $derived(gameSettingsState.state);
   let selectedVoiceURI = $derived(settings.selectedVoiceURI ?? "");

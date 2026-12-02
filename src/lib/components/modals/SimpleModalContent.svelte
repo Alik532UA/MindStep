@@ -1,8 +1,8 @@
 <script lang="ts">
     import { onMount, tick } from "svelte";
-    import { t } from "$lib/i18n/typedI18n";
-    import type { TranslationKey } from "$lib/types/i18n";
-    import StyledButton from "$lib/components/ui/StyledButton.svelte";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import type { TranslationKey } from "#lib/types/i18n.ts";
+    import StyledButton from "#lib/components/ui/StyledButton.svelte";
     import DontShowAgainCheckbox from "../DontShowAgainCheckbox.svelte";
 
     interface Action {

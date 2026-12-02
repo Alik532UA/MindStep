@@ -1,11 +1,11 @@
-import { GameEngine } from '$lib/logic/GameEngine';
-import { createEmptyBoard } from '$lib/utils/boardUtils';
-import type { BoardState } from '$lib/stores/boardState.svelte';
-import type { PlayerState } from '$lib/stores/playerState.svelte';
-import type { ScoreState } from '$lib/stores/scoreState.svelte';
-import { initialScoreState } from '$lib/stores/scoreState.svelte';
-import type { GameSettingsState } from '$lib/stores/gameSettingsTypes';
-import type { CombinedGameState } from '$lib/models/gameState';
+import { GameEngine } from '#lib/logic/GameEngine.ts';
+import { createEmptyBoard } from '#lib/utils/boardUtils.ts';
+import type { BoardState } from '#lib/stores/boardState.svelte.ts';
+import type { PlayerState } from '#lib/stores/playerState.svelte.ts';
+import type { ScoreState } from '#lib/stores/scoreState.svelte.ts';
+import { initialScoreState } from '#lib/stores/scoreState.svelte.ts';
+import type { GameSettingsState } from '#lib/stores/gameSettingsTypes.ts';
+import type { CombinedGameState } from '#lib/models/gameState.ts';
 import type { MatchMove, MatchSetup } from './matchLog';
 
 /**

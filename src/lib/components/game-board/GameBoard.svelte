@@ -9,7 +9,7 @@
   import InteractionLayer from "./parts/InteractionLayer.svelte";
   import PiecesLayer from "./parts/PiecesLayer.svelte";
   import InputLayer from "./parts/InputLayer.svelte";
-  import type { GameSettingsState } from "$lib/stores/gameSettingsTypes";
+  import type { GameSettingsState } from "#lib/stores/gameSettingsTypes.ts";
 
   interface Props {
     boardSize: number;

@@ -2,7 +2,7 @@
  * @file Сервіс для керування аудіо (музика та звукові ефекти).
  */
 
-import { base } from '$app/paths';
+import { asset } from '$app/paths';
 import { logService } from "./logService.svelte";
 import { storageService } from './storage';
 
@@ -19,7 +19,7 @@ const sfxPools: Record<string, HTMLAudioElement[]> = {};
 const getMusic = (): HTMLAudioElement | null => {
     if (typeof window === 'undefined') return null;
     if (!musicInstance) {
-        musicInstance = new Audio(`${base}/audio/dont-push-the-horses.weba`);
+        musicInstance = new Audio(asset('audio/dont-push-the-horses.weba'));
         musicInstance.loop = true;
     }
     return musicInstance;
@@ -38,7 +38,7 @@ const getFromPool = (path: string): HTMLAudioElement | null => {
     const pool = sfxPools[path];
 
     // Шукаємо вільний (той, що не грає зараз)
-    let audio = pool.find(a => a.paused || a.ended);
+    let audio = pool.find((a) => a.paused || a.ended);
 
     if (!audio) {
         if (pool.length < POOL_MAX_SIZE) {
@@ -80,7 +80,7 @@ export const audioService = {
         const music = getMusic();
         if (music && music.paused) {
             music.currentTime = 0;
-            music.play().catch(e => logService.ui("[Audio] Music play failed:", e));
+            music.play().catch((e) => logService.ui("[Audio] Music play failed:", e));
         }
     },
 
@@ -105,13 +105,13 @@ export const audioService = {
      * @param volume Гучність (0.0 - 1.0)
      */
     playEffect(name: string, volume: number = 0.5): void {
-        const path = name.startsWith('http') ? name : `${base}/${name}`;
+        const path = name.startsWith('http') ? name : asset(name.replace(/^\//, '') as Parameters<typeof asset>[0]);
         const audio = getFromPool(path);
         
         if (audio) {
             audio.volume = Math.max(0, Math.min(1, volume));
             audio.currentTime = 0;
-            audio.play().catch(e => logService.ui(`[AudioPool] Effect play failed (${name}):`, e));
+            audio.play().catch((e) => logService.ui(`[AudioPool] Effect play failed (${name}):`, e));
         }
     },
 
@@ -120,8 +120,8 @@ export const audioService = {
      */
     preloadEffects(names: string[]): void {
         if (typeof window === 'undefined') return;
-        names.forEach(name => {
-            const path = name.startsWith('http') ? name : `${base}/${name}`;
+        names.forEach((name) => {
+            const path = name.startsWith('http') ? name : asset(name.replace(/^\//, '') as Parameters<typeof asset>[0]);
             getFromPool(path); // Це створить перший інстанс та почне завантаження
         });
     },

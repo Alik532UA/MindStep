@@ -1,9 +1,9 @@
 // src/lib/i18n/init.svelte.ts
 import { register, init, getLocaleFromNavigator, locale } from 'svelte-i18n';
-import { appSettingsState } from '$lib/stores/appSettingsState.svelte';
-import { AppSettingsSchema } from '$lib/schemas/appSettingsSchema';
+import { appSettingsState } from '#lib/stores/appSettingsState.svelte.ts';
+import { AppSettingsSchema } from '#lib/schemas/appSettingsSchema.ts';
 import { get } from 'svelte/store';
-import { logService } from '$lib/services/logService.svelte';
+import { logService } from '#lib/services/logService.svelte.ts';
 
 /**
  * Чи готова система перекладів (SVELTE-CORE-v8 § 1.4, анти-патерни).

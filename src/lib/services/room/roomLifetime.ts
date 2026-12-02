@@ -1,9 +1,9 @@
 import { Timestamp, type DocumentReference, type QuerySnapshot } from 'firebase/firestore';
-import { authService } from '$lib/services/authService';
-import { logService } from '$lib/services/logService.svelte';
+import { authService } from '#lib/services/authService.ts';
+import { logService } from '#lib/services/logService.svelte.ts';
 import { roomFirestoreService } from './roomFirestoreService';
-import { ensureNumber } from '$lib/utils/timeUtils';
-import type { Room } from '$lib/types/online';
+import { ensureNumber } from '#lib/utils/timeUtils.ts';
+import type { Room } from '#lib/types/online.ts';
 
 /**
  * СКІЛЬКИ ЖИВЕ КІМНАТА, і хто її зрештою прибирає.

@@ -4,21 +4,21 @@
  * Це дозволяє GamePageLayout бути агностичним до конкретних віджетів.
  */
 
-import { WIDGETS } from '$lib/stores/layoutState.svelte';
+import { WIDGETS } from '#lib/stores/layoutState.svelte.ts';
 
 // Імпорт компонентів віджетів
-import TopRowWidget from '$lib/components/widgets/TopRowWidget.svelte';
-import ScorePanelWidget from '$lib/components/widgets/ScorePanelWidget.svelte';
-import BoardWrapperWidget from '$lib/components/widgets/BoardWrapperWidget.svelte';
-import ControlsPanelWidget from '$lib/components/widgets/ControlsPanelWidget.svelte';
-import SettingsExpanderWidget from '$lib/components/widgets/SettingsExpanderWidget.svelte';
-import GameInfoWidget from '$lib/components/widgets/GameInfoWidget.svelte';
-import PlayerTurnIndicator from '$lib/components/widgets/PlayerTurnIndicator.svelte';
-import TimerWidget from '$lib/components/widgets/TimerWidget.svelte';
-import GameModeWidget from '$lib/components/widgets/GameModeWidget.svelte';
+import TopRowWidget from '#lib/components/widgets/TopRowWidget.svelte';
+import ScorePanelWidget from '#lib/components/widgets/ScorePanelWidget.svelte';
+import BoardWrapperWidget from '#lib/components/widgets/BoardWrapperWidget.svelte';
+import ControlsPanelWidget from '#lib/components/widgets/ControlsPanelWidget.svelte';
+import SettingsExpanderWidget from '#lib/components/widgets/SettingsExpanderWidget.svelte';
+import GameInfoWidget from '#lib/components/widgets/GameInfoWidget.svelte';
+import PlayerTurnIndicator from '#lib/components/widgets/PlayerTurnIndicator.svelte';
+import TimerWidget from '#lib/components/widgets/TimerWidget.svelte';
+import GameModeWidget from '#lib/components/widgets/GameModeWidget.svelte';
 
 // Тут можна буде додати нові віджети для Online режиму (наприклад, ChatWidget)
-// import OnlineChatWidget from '$lib/components/widgets/OnlineChatWidget.svelte';
+// import OnlineChatWidget from '#lib/components/widgets/OnlineChatWidget.svelte';
 
 export const widgetRegistry: Record<string, any> = {
     [WIDGETS.TOP_ROW]: TopRowWidget,

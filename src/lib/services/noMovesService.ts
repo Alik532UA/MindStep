@@ -5,11 +5,11 @@ import { gameEventBus } from './gameEventBus';
 import { calculateFinalScore } from './scoreService';
 import { endGameService } from './endGameService';
 import { availableMovesService } from './availableMovesService';
-import { gameState } from '$lib/stores/gameState.svelte';
-import { boardState } from '$lib/stores/boardState.svelte';
-import { playerState } from '$lib/stores/playerState.svelte';
-import { scoreState } from '$lib/stores/scoreState.svelte';
-import { uiState } from '$lib/stores/uiState.svelte';
+import { gameState } from '#lib/stores/gameState.svelte.ts';
+import { boardState } from '#lib/stores/boardState.svelte.ts';
+import { playerState } from '#lib/stores/playerState.svelte.ts';
+import { scoreState } from '#lib/stores/scoreState.svelte.ts';
+import { uiState } from '#lib/stores/uiState.svelte.ts';
 import { gameModeService } from './gameModeService';
 
 export const noMovesService = {

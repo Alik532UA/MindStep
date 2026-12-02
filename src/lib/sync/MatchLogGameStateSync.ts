@@ -8,9 +8,9 @@ import {
 	serverTimestamp,
 	type Unsubscribe
 } from 'firebase/firestore';
-import { getFirestoreDb } from '$lib/services/firebaseService';
-import { logService } from '$lib/services/logService.svelte';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
+import { getFirestoreDb } from '#lib/services/firebaseService.ts';
+import { logService } from '#lib/services/logService.svelte.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 import { FirestoreMatchLog } from './FirestoreMatchLog';
 import { replayMatch, initialState, rulesOf } from './matchReplay';
 import { segmentOf, type MatchLog, type MatchMove, type MatchSetup, type MatchSnapshot } from './matchLog';
@@ -23,9 +23,9 @@ import type {
 	GameStateSyncEvent,
 	VoteType
 } from './gameStateSync.interface';
-import type { MoveDirectionType } from '$lib/models/Piece';
-import type { GameOverPayload } from '$lib/stores/gameOverState.svelte';
-import type { Player } from '$lib/models/player';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
+import type { GameOverPayload } from '#lib/stores/gameOverState.svelte.ts';
+import type { Player } from '#lib/models/player.ts';
 
 /**
  * Синхронізація онлайн-партії через ЖУРНАЛ ХОДІВ.

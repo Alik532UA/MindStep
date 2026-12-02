@@ -4,7 +4,7 @@
    * Оновлює глобальну CSS змінну --current-player-shadow-color на основі кольору поточного гравця.
    * Використовує Svelte 5 Runes.
    */
-  import { derivedState } from '$lib/stores/derivedState.svelte';
+  import { derivedState } from '#lib/stores/derivedState.svelte.ts';
 
   /**
    * Конвертує hex у rgba

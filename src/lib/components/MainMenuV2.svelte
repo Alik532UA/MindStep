@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { modalStateRune } from "$lib/stores/modalState.svelte";
-  import { logService } from "$lib/services/logService.svelte";
+  import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
+  import { logService } from "#lib/services/logService.svelte.ts";
 
   // Sub-components
-  import TopIconsBar from "$lib/components/main-menu/v2/TopIconsBar.svelte";
-  import CenterPlayButton from "$lib/components/main-menu/v2/CenterPlayButton.svelte";
-  import HamburgerMenu from "$lib/components/main-menu/v2/HamburgerMenu.svelte";
+  import TopIconsBar from "#lib/components/main-menu/v2/TopIconsBar.svelte";
+  import CenterPlayButton from "#lib/components/main-menu/v2/CenterPlayButton.svelte";
+  import HamburgerMenu from "#lib/components/main-menu/v2/HamburgerMenu.svelte";
 
   function handlePlay() {
     logService.action('Click: "Play" (MainMenuV2)');

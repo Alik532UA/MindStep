@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { syncGameModeLogic } from './settingsLogic';
-import type { GameSettingsState } from '$lib/stores/gameSettingsTypes';
-import type { UiState } from '$lib/types/uiState';
-import { defaultGameSettings } from '$lib/stores/gameSettingsDefaults';
-import { initialUIState } from '$lib/types/uiState';
+import type { GameSettingsState } from '#lib/stores/gameSettingsTypes.ts';
+import type { UiState } from '#lib/types/uiState.ts';
+import { defaultGameSettings } from '#lib/stores/gameSettingsDefaults.ts';
+import { initialUIState } from '#lib/types/uiState.ts';
 
 describe('settingsLogic', () => {
     const baseSettings: GameSettingsState = { ...defaultGameSettings };

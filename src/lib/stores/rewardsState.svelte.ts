@@ -1,8 +1,8 @@
 // src/lib/stores/rewardsState.svelte.ts
-import { storageService } from '$lib/services/storage';
-import { logService } from '$lib/services/logService.svelte';
-import { RewardsStateSchema, type RewardsState as RewardsData } from '$lib/schemas/rewardsSchema';
-import { rewardsCloudService } from '$lib/services/rewardsCloudService';
+import { storageService } from '#lib/services/storage.ts';
+import { logService } from '#lib/services/logService.svelte.ts';
+import { RewardsStateSchema, type RewardsState as RewardsData } from '#lib/schemas/rewardsSchema.ts';
+import { rewardsCloudService } from '#lib/services/rewardsCloudService.ts';
 
 const STORAGE_KEY = 'rewards';
 const defaultState: RewardsData = {

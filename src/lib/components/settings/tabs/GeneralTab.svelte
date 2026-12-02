@@ -1,15 +1,15 @@
 <script lang="ts">
-  import { appSettingsState } from "$lib/stores/appSettingsState.svelte";
-  import { gameSettingsState } from "$lib/stores/gameSettingsState.svelte";
-  import { logService } from "$lib/services/logService.svelte";
-  import { clearCache } from "$lib/utils/cacheManager";
-  import { t } from "$lib/i18n/typedI18n";
-  import type { TranslationKey } from "$lib/types/i18n";
+  import { appSettingsState } from "#lib/stores/appSettingsState.svelte.ts";
+  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+  import { logService } from "#lib/services/logService.svelte.ts";
+  import { clearCache } from "#lib/utils/cacheManager.ts";
+  import { t } from "#lib/i18n/typedI18n.ts";
+  import type { TranslationKey } from "#lib/types/i18n.ts";
   import { locale } from "svelte-i18n";
-  import { languages } from "$lib/config/constants";
-  import StyledButton from "$lib/components/ui/StyledButton.svelte";
-  import ToggleButton from "$lib/components/ToggleButton.svelte";
-  import ThemePicker from "$lib/components/ui/ThemePicker.svelte";
+  import { languages } from "#lib/config/constants.ts";
+  import StyledButton from "#lib/components/ui/StyledButton.svelte";
+  import ToggleButton from "#lib/components/ToggleButton.svelte";
+  import ThemePicker from "#lib/components/ui/ThemePicker.svelte";
 
   const settings = $derived(appSettingsState.state);
   const gameSettings = $derived(gameSettingsState.state);

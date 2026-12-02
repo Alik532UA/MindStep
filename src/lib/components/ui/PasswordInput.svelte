@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
     import { Lock, Eye, EyeOff, AlertCircle } from "lucide-svelte";
-    import { t } from "$lib/i18n/typedI18n";
+    import { t } from "#lib/i18n/typedI18n.ts";
 
     interface Props {
         value: string;

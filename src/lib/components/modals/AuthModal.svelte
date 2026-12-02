@@ -1,13 +1,13 @@
 <script lang="ts">
-    import { authService } from "$lib/services/authService";
-    import { userStore } from "$lib/stores/authState.svelte";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
-    import { t } from "$lib/i18n/typedI18n";
-    import UserProfile from "$lib/components/auth/UserProfile.svelte";
-    import AuthForms from "$lib/components/auth/AuthForms.svelte";
-    import FriendsPanel from "$lib/components/social/FriendsPanel.svelte";
-    import StyledButton from "$lib/components/ui/StyledButton.svelte";
-    import { socialState } from "$lib/stores/socialState.svelte";
+    import { authService } from "#lib/services/authService.ts";
+    import { userStore } from "#lib/stores/authState.svelte.ts";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import UserProfile from "#lib/components/auth/UserProfile.svelte";
+    import AuthForms from "#lib/components/auth/AuthForms.svelte";
+    import FriendsPanel from "#lib/components/social/FriendsPanel.svelte";
+    import StyledButton from "#lib/components/ui/StyledButton.svelte";
+    import { socialState } from "#lib/stores/socialState.svelte.ts";
 
     /*
      * Руни, а не legacy-режим (SVELTE-CORE-v8, анти-патерни).

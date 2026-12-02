@@ -1,14 +1,14 @@
 import { BaseGameMode } from './BaseGameMode';
-import type { Player } from '$lib/models/player';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import { gameEventBus } from '$lib/services/gameEventBus';
-import { logService } from "$lib/services/logService.svelte";
-import { noMovesService } from '$lib/services/noMovesService';
-import { gameService } from '$lib/services/gameService';
-import { playerState } from '$lib/stores/playerState.svelte';
-import { resetPlayerScore, createDefaultLocalPlayers } from '$lib/utils/playerFactory';
-import type { ScoreChangesData } from '$lib/types/gameMove';
-import { BASE_TURN_DURATION, DEV_TIME_MULTIPLIER, COMPUTER_TURN_DELAY } from '$lib/config/timeConstants';
+import type { Player } from '#lib/models/player.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import { gameEventBus } from '#lib/services/gameEventBus.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
+import { noMovesService } from '#lib/services/noMovesService.ts';
+import { gameService } from '#lib/services/gameService.ts';
+import { playerState } from '#lib/stores/playerState.svelte.ts';
+import { resetPlayerScore, createDefaultLocalPlayers } from '#lib/utils/playerFactory.ts';
+import type { ScoreChangesData } from '#lib/types/gameMove.ts';
+import { BASE_TURN_DURATION, DEV_TIME_MULTIPLIER, COMPUTER_TURN_DELAY } from '#lib/config/timeConstants.ts';
 
 export class LocalGameMode extends BaseGameMode {
   constructor() {

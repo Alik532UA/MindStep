@@ -5,12 +5,12 @@
      * Використовує Svelte 5 Runes та Snippets.
      */
     import { goto } from "$app/navigation";
-    import { base } from "$app/paths";
-    import { t } from "$lib/i18n/typedI18n";
-    import { logService } from "$lib/services/logService.svelte";
-    import { modalStateRune } from "$lib/stores/modalState.svelte";
-    import GameModeButton from "$lib/components/game-modes/GameModeButton.svelte";
-    import NotoEmoji from "$lib/components/NotoEmoji.svelte";
+    import { resolve } from "$app/paths";
+    import { t } from "#lib/i18n/typedI18n.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
+    import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
+    import GameModeButton from "#lib/components/game-modes/GameModeButton.svelte";
+    import NotoEmoji from "#lib/components/NotoEmoji.svelte";
 
     interface Props {
         onPlay?: () => void;
@@ -26,7 +26,7 @@
     function navigateTo(route: string) {
         logService.action(`Click: "Навігація: ${route}" (HamburgerMenuModal)`);
         closeMenu();
-        goto(`${base}${route}`);
+        goto(resolve(route as '/'));
     }
 
     function openAuthModal() {
@@ -45,14 +45,37 @@
     }
 </script>
 
-{#snippet crownIcon()} <NotoEmoji name="crown" size="100%" /> {/snippet}
-{#snippet trophyIcon()} <NotoEmoji name="trophy" size="100%" /> {/snippet}
-{#snippet memoIcon()} <NotoEmoji name="memo" size="100%" /> {/snippet}
-{#snippet gearIcon()} <NotoEmoji name="gear" size="100%" /> {/snippet}
-{#snippet keyboardIcon()} <NotoEmoji name="keyboard" size="100%" /> {/snippet}
-{#snippet coinIcon()} <NotoEmoji name="coin" size="100%" /> {/snippet}
-{#snippet chatIcon()} <NotoEmoji name="speech_balloon" size="100%" /> {/snippet}
-{#snippet userIcon()} <NotoEmoji name="bust_in_silhouette" size="100%" /> {/snippet}
+{#snippet crownIcon()}
+    <NotoEmoji name="crown" size="100%" />
+{/snippet}
+
+{#snippet trophyIcon()}
+    <NotoEmoji name="trophy" size="100%" />
+{/snippet}
+
+{#snippet memoIcon()}
+    <NotoEmoji name="memo" size="100%" />
+{/snippet}
+
+{#snippet gearIcon()}
+    <NotoEmoji name="gear" size="100%" />
+{/snippet}
+
+{#snippet keyboardIcon()}
+    <NotoEmoji name="keyboard" size="100%" />
+{/snippet}
+
+{#snippet coinIcon()}
+    <NotoEmoji name="coin" size="100%" />
+{/snippet}
+
+{#snippet chatIcon()}
+    <NotoEmoji name="speech_balloon" size="100%" />
+{/snippet}
+
+{#snippet userIcon()}
+    <NotoEmoji name="bust_in_silhouette" size="100%" />
+{/snippet}
 
 <div class="menu-list-centered" data-testid="menu-list">
     <GameModeButton

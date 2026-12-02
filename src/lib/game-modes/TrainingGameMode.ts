@@ -1,17 +1,17 @@
 import { BaseGameMode } from './BaseGameMode';
-import type { Player } from '$lib/models/player';
-import { createTrainingPlayers } from '$lib/utils/playerFactory';
-import { gameOverState } from '$lib/stores/gameOverState.svelte';
-import { gameEventBus } from '$lib/services/gameEventBus';
-import { logService } from "$lib/services/logService.svelte";
-import { noMovesService } from '$lib/services/noMovesService';
-import { timeService } from '$lib/services/timeService';
-import { gameService } from '$lib/services/gameService';
-import { endGameService } from '$lib/services/endGameService';
-import { scoreState } from '$lib/stores/scoreState.svelte';
-import { boardState } from '$lib/stores/boardState.svelte';
-import { gameSettingsState } from '$lib/stores/gameSettingsState.svelte';
-import type { ScoreChangesData } from '$lib/types/gameMove';
+import type { Player } from '#lib/models/player.ts';
+import { createTrainingPlayers } from '#lib/utils/playerFactory.ts';
+import { gameOverState } from '#lib/stores/gameOverState.svelte.ts';
+import { gameEventBus } from '#lib/services/gameEventBus.ts';
+import { logService } from "#lib/services/logService.svelte.ts";
+import { noMovesService } from '#lib/services/noMovesService.ts';
+import { timeService } from '#lib/services/timeService.ts';
+import { gameService } from '#lib/services/gameService.ts';
+import { endGameService } from '#lib/services/endGameService.ts';
+import { scoreState } from '#lib/stores/scoreState.svelte.ts';
+import { boardState } from '#lib/stores/boardState.svelte.ts';
+import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import type { ScoreChangesData } from '#lib/types/gameMove.ts';
 
 export class TrainingGameMode extends BaseGameMode {
   initialize(options: { newSize?: number } = {}): void {

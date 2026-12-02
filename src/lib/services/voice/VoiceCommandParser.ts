@@ -1,5 +1,5 @@
 
-import type { MoveDirectionType } from '$lib/models/Piece';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
 
 export interface VoiceCommandResult {
     type: 'move' | 'no-moves' | 'unknown';

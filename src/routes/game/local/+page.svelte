@@ -1,6 +1,6 @@
 <script lang="ts">
-  import GamePageLayout from "$lib/components/layouts/GamePageLayout.svelte";
-  import { localGameController } from "$lib/controllers/LocalGameController.svelte";
+  import GamePageLayout from "#lib/components/layouts/GamePageLayout.svelte";
+  import { localGameController } from "#lib/controllers/LocalGameController.svelte.ts";
 
   function initLocalGame() {
     localGameController.init("LocalGamePage");

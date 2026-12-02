@@ -1,20 +1,19 @@
 <script lang="ts">
-    import GamePageLayout from "$lib/components/layouts/GamePageLayout.svelte";
-    import { gameModeService } from "$lib/services/gameModeService";
-    import { roomService } from "$lib/services/roomService";
-    import { logService } from "$lib/services/logService.svelte";
+    import GamePageLayout from "#lib/components/layouts/GamePageLayout.svelte";
+    import { gameModeService } from "#lib/services/gameModeService.ts";
+    import { roomService } from "#lib/services/roomService.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
     import { goto, beforeNavigate } from "$app/navigation";
-    import { base } from "$app/paths";
+    import { resolve } from "$app/paths";
 
     import { page } from "$app/state";
 
     function initOnlineGame() {
         const session = roomService.getSession();
         if (!session.roomId || !session.playerId) {
-            logService.error(
-                "[OnlineGamePage] No active session found. Redirecting to lobby.",
-            );
-            goto(`${base}/online`);
+            logService.error("[OnlineGamePage] No active session found. Redirecting to lobby.");
+            goto(resolve(`online`));
+
             return;
         }
 
@@ -34,7 +33,9 @@
     // FIX: При виході з гри НЕ викликаємо leaveRoom напряму.
     // Це дозволяє механізму heartbeat виявити disconnect і дати гравцю час повернутися.
     // leaveRoom викликається тільки при явному виході (кнопка "Вийти з гри" в модальних вікнах).
-    beforeNavigate(async ({ to }) => {
+    beforeNavigate(async ({ to, shallow, type }) => {
+        if (shallow && type === 'goto') return;
+
         const session = roomService.getSession();
         if (session.roomId && session.playerId) {
             // Якщо ми йдемо в лобі цієї ж кімнати - це ок (рестарт)
