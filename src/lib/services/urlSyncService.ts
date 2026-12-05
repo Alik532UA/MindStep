@@ -1,4 +1,6 @@
 import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
+import { stripBasePrefix } from '#lib/utils/routePath.ts';
 import { logService } from "./logService.svelte";
 import type { GameSettingsState } from '#lib/stores/gameSettingsTypes.ts';
 import { GameModePresetSchema } from '#lib/schemas/gameSettingsSchema.ts';
@@ -124,9 +126,10 @@ export const urlSyncService = {
             }
 
             logService.state('[UrlSyncService] Syncing URL (actual change detected):', targetUrl);
-            
-            goto(targetUrl, { 
-                replace: true, 
+
+            const routePath = stripBasePrefix(window.location.pathname, resolve('/'));
+            goto(resolve(`${routePath}${url.search}` as '/'), {
+                replace: true,
                 reset: false
             }).catch(err => {
                 // Ігноруємо помилки переривання навігації (якщо нова почалася швидше)

@@ -2,7 +2,7 @@
     import { t } from "#lib/i18n/typedI18n.ts";
     import PasswordInput from "#lib/components/ui/PasswordInput.svelte";
     import StyledButton from "#lib/components/ui/StyledButton.svelte";
-    import { Mail } from "lucide-svelte";
+    import { Mail } from "@lucide/svelte";
 
     interface Props {
         mode?: "auth" | "forgot";

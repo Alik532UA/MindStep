@@ -4,7 +4,7 @@
   import { onDestroy } from 'svelte';
   import { debugMode } from '#lib/services/debugMode.svelte.ts';
   import { logService } from '#lib/services/logService.svelte.ts';
-  import { Check, Copy, Bug, Trash2, EyeOff } from 'lucide-svelte';
+  import { Check, Copy, Bug, Trash2, EyeOff } from '@lucide/svelte';
   import { isPlainKey } from '#lib/services/keyboard.ts';
   import ErrorLogModal from './ErrorLogModal.svelte';
 

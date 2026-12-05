@@ -1,6 +1,8 @@
 import { logService } from "#lib/services/logService.svelte.ts";
 import { browser } from '$app/env';
 import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
+import { stripBasePrefix } from '#lib/utils/routePath.ts';
 
 /**
  * Тип варіанту відображення модального вікна.
@@ -124,11 +126,13 @@ class ModalStateRune {
         if (modalId && currentModal !== modalId) {
             url.searchParams.set('modal', modalId);
             logService.modal(`[ModalState] Navigating to ?modal=${modalId}`);
-            goto(url.toString(), { replace: false, reset: false });
+            const routePath = stripBasePrefix(url.pathname, resolve('/'));
+            goto(resolve(`${routePath}${url.search}` as '/'), { replace: false, reset: false });
         } else if (!modalId && currentModal) {
             url.searchParams.delete('modal');
             logService.modal(`[ModalState] Removing modal from URL`);
-            goto(url.toString(), { replace: true, reset: false });
+            const routePath = stripBasePrefix(url.pathname, resolve('/'));
+            goto(resolve(`${routePath}${url.search}` as '/'), { replace: true, reset: false });
         }
     }
 

@@ -4,7 +4,7 @@
     import type { TranslationKey } from "#lib/types/i18n.ts";
     import type { Notification } from "#lib/types/notification.ts";
     import { notificationState } from "#lib/stores/notificationState.svelte.ts";
-    import { CheckCircle2, AlertCircle, AlertTriangle, Info, Trophy, X } from "lucide-svelte";
+    import { CheckCircle2, AlertCircle, AlertTriangle, Info, Trophy, X } from "@lucide/svelte";
 
     interface Props {
         notification: Notification;

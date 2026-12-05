@@ -17,7 +17,7 @@
   function selectLang(lang: "uk" | "en" | "crh" | "nl") {
     logService.ui(`Зміна мови: ${lang}`);
     // Той самий мертвий запис без префікса, що й у LanguageSwitcher —
-    // прибраний з тієї ж причини (STORAGE-NAMESPACE-v8 § 1).
+    // прибраний з тієї ж причини (STORAGE-NAMESPACE-v10 § 1).
     appSettingsState.updateSettings({ language: lang });
     locale.set(lang);
   }

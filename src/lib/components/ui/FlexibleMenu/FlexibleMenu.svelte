@@ -41,7 +41,7 @@
             // Через storageService, а не localStorage напряму: ключ мусить
             // нести префікс mindstep_ (спільний origin), а сам виклик — не
             // кидати в приватному режимі, де доступ до сховища падає
-            // (STORAGE-NAMESPACE-v8 § 1).
+            // (STORAGE-NAMESPACE-v10 § 1).
             const savedState = storageService.get(menuStateKey(persistenceKey));
             if (savedState !== null) {
                 isOpen = savedState === "true";

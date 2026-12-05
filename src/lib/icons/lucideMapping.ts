@@ -35,7 +35,7 @@ import {
     Languages,
     Palette,
     Menu
-} from 'lucide-svelte';
+} from '@lucide/svelte';
 
 export const lucideMap: Record<string, any> = {
     'trophy': Trophy,

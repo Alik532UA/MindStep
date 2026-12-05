@@ -6,7 +6,7 @@
         type ComputerMoveMode,
     } from "#lib/stores/testModeState.svelte.ts";
     import { logService } from "#lib/services/logService.svelte.ts";
-    import { Check } from "lucide-svelte";
+    import { Check } from "@lucide/svelte";
 
     const tState = $derived(testModeState.state);
     let manualDirection = $state<string | null>(null);

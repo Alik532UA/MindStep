@@ -123,7 +123,7 @@ describe('базовий набір ESLint (CODE-QUALITY-v8 § 6.4.1)', () => {
  */
 const DEBT: Readonly<Record<string, number>> = {
 	'@typescript-eslint/no-explicit-any': 147,
-	'@typescript-eslint/no-unused-vars': 75,
+	'@typescript-eslint/no-unused-vars': 74,
 	'svelte/no-navigation-without-resolve': 0
 };
 

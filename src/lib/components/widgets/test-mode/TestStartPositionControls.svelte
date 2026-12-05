@@ -5,7 +5,7 @@
         testModeState,
         type PositionMode,
     } from "#lib/stores/testModeState.svelte.ts";
-    import { Check } from "lucide-svelte";
+    import { Check } from "@lucide/svelte";
 
     const tState = $derived(testModeState.state);
     let manualX = $state(0);

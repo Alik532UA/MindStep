@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { AlertCircle, AlertTriangle, Info } from 'lucide-svelte';
+	import { AlertCircle, AlertTriangle, Info } from '@lucide/svelte';
 
 	interface ParsedLog {
 		timestamp: string;
