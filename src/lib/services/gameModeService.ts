@@ -11,6 +11,7 @@ import { logService } from "./logService.svelte";
 import { track } from "./analyticsService";
 import { timerState } from '#lib/stores/timerState.svelte.ts';
 import { GameModePresetSchema } from '#lib/schemas/gameSettingsSchema.ts';
+import type { GameModePreset } from '#lib/stores/gameSettingsTypes.ts';
 
 class GameModeService {
   private modes: Map<string, BaseGameMode> = new Map();
@@ -33,7 +34,7 @@ class GameModeService {
    * @param applyPresetSettings Чи застосовувати налаштування з пресету.
    * @param options Додаткові параметри ініціалізації (наприклад, roomId для онлайн гри).
    */
-  public initializeGameMode(modeName: string | null = null, applyPresetSettings: boolean = true, options: any = {}) {
+  public initializeGameMode(modeName: string | null = null, applyPresetSettings: boolean = true, options: { newSize?: number; roomId?: string; isNewGame?: boolean } = {}) {
     const currentSettings = gameSettingsState.state;
     let name = modeName || currentSettings.gameMode;
 
@@ -81,7 +82,7 @@ class GameModeService {
       ];
 
       if (applyPresetSettings && name && allowedPresets.includes(name)) {
-        gameSettingsState.applyPreset(name as any);
+        gameSettingsState.applyPreset(name as GameModePreset);
       }
 
       // Передаємо options у метод initialize режиму

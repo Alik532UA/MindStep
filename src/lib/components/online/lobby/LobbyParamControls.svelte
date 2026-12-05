@@ -8,7 +8,7 @@
     interface Props {
         room: Room;
         canEditSettings: boolean;
-        onUpdateSetting: (key: keyof GameSettingsState, value: any) => void;
+        onUpdateSetting: <K extends keyof GameSettingsState>(key: K, value: GameSettingsState[K]) => void;
     }
 
     let { room, canEditSettings, onUpdateSetting }: Props = $props();

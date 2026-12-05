@@ -24,8 +24,8 @@ interface PresenceConfig {
 }
 
 export class OnlinePresenceManager {
-    private heartbeatInterval: any = null;
-    private monitorInterval: any = null;
+    private heartbeatInterval: ReturnType<typeof setInterval> | null = null;
+    private monitorInterval: ReturnType<typeof setInterval> | null = null;
     private unsubscribeFromRtdb: (() => void) | null = null;
     /**
      * Відписка від `.info/connected`.
@@ -100,7 +100,7 @@ export class OnlinePresenceManager {
                 logService.presence(`[Presence] Players disconnected (${state.players.length}). Opening modal.`);
                 timeService.pauseTurnTimer();
                 modalStateRune.showModal({
-                    component: ReconnectionModal as any,
+                    component: ReconnectionModal,
                     variant: 'menu',
                     dataTestId: 'reconnection-modal',
                     props: {},

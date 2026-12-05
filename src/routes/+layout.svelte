@@ -90,11 +90,11 @@
 			}
 		});
 
-		const isTest = import.meta.env.MODE === 'test' || typeof window !== 'undefined' && (window as any).__playwright_test__;
+		const isTest = import.meta.env.MODE === 'test' || typeof window !== 'undefined' && Boolean(window.__playwright_test__);
 
 		if (import.meta.env.DEV || isTest) {
-			(window as any).toggleTestMode = () => testModeState.toggle();
-			(window as any).resetAllStores = resetAllStores;
+			window.toggleTestMode = () => testModeState.toggle();
+			window.resetAllStores = resetAllStores;
 		}
 
 		/*
@@ -377,7 +377,7 @@
 			Видимої різниці немає: `items` уже були `i18nReady.ready ? […] : []`, тож
 			доти тут малювалася порожня оболонка меню.
 		-->
-		{#if i18nReady.ready && (import.meta.env.DEV || typeof window !== 'undefined' && (window as any).__playwright_test__)}
+		{#if i18nReady.ready && (import.meta.env.DEV || typeof window !== 'undefined' && Boolean(window.__playwright_test__))}
 			<FlexibleMenu
 				items={devMenuItems}
 				position="left"
@@ -394,7 +394,7 @@
 			{/if}
 		</main>
 
-		{#if i18nReady.ready && (import.meta.env.DEV || typeof window !== 'undefined' && (window as any).__playwright_test__)}
+		{#if i18nReady.ready && (import.meta.env.DEV || typeof window !== 'undefined' && Boolean(window.__playwright_test__))}
 			<FlexibleMenu
 				items={menuItems}
 				position="right"

@@ -2,6 +2,7 @@
     import { hotkeyTooltip } from "#lib/actions/hotkeyTooltip.js";
     import type { MoveDirectionType } from "#lib/models/Piece.ts";
     import { t } from "#lib/i18n/typedI18n.ts";
+    import type { TranslationKey } from "#lib/types/i18n.ts";
     import type { Snippet } from "svelte";
 
     interface Props {
@@ -58,7 +59,7 @@
             onclick={() => handleDirection(dir)}
             data-testid={`dir-btn-${dir}`}
             {disabled}
-            aria-label={$t(`gameControls.${dir}` as any)}
+            aria-label={$t(`gameControls.${dir}` as TranslationKey)}
             style="grid-area: {dir}"
         >
             {getArrow(dir)}

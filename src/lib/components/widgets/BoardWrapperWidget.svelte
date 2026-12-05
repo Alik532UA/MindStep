@@ -3,7 +3,7 @@
   import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
   import SimpleModalContent from "#lib/components/modals/SimpleModalContent.svelte";
   import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
-  import { slide } from "svelte/transition";
+  import { slide, type SlideParams } from "svelte/transition";
   import { quintOut } from "svelte/easing";
   import { animationState } from "#lib/stores/animationState.svelte.ts";
   import { derivedState } from "#lib/stores/derivedState.svelte.ts";
@@ -18,7 +18,7 @@
   const bState = $derived(boardState.state);
   const currentBoardSize = $derived(bState?.boardSize ?? 0);
 
-  function slideAndScale(node: HTMLElement, params: any) {
+  function slideAndScale(node: HTMLElement, params: SlideParams) {
     const slideTransition = slide(node, params);
     return {
       duration: params.duration,

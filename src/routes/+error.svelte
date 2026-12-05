@@ -28,7 +28,7 @@
     function getErrorText(): string {
         const status = page.status;
         const message = page.error?.message ?? "Невідома помилка";
-        const stack = (page.error as any)?.stack ?? "";
+        const stack = page.error?.stack ?? "";
         const url = browser ? window.location.href : "";
         const timestamp = new Date().toISOString();
 
@@ -109,11 +109,10 @@ ${stack ? `\nStack:\n${stack}` : ""}
                 </div>
 
                 <!-- Стек викликів -->
-                {#if (page.error as any)?.stack}
+                {#if page.error?.stack}
                     <div class="error-details">
                         <h3>Стек викликів:</h3>
-                        <pre class="error-stack">{(page.error as any)
-                                .stack}</pre>
+                        <pre class="error-stack">{page.error.stack}</pre>
                     </div>
                 {/if}
             </div>

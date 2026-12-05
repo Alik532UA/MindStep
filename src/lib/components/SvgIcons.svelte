@@ -15,7 +15,7 @@
   let { name, ...restProps }: Props = $props();
 
   // Обчислюємо компонент іконки через $derived
-  const IconComponent = $derived(icons[name as IconName] as unknown as Component<any>);
+  const IconComponent = $derived(icons[name as IconName] as unknown as Component<SVGAttributes<SVGElement>>);
 </script>
 
 {#if IconComponent}

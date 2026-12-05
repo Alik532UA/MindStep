@@ -1,6 +1,7 @@
 // src/lib/services/leaderboardService.ts
 import { logService } from './logService.svelte';
 import { storageService } from './storage';
+import type { Timestamp, FieldValue } from 'firebase/firestore';
 import { collection, query, where, orderBy, limit, getDocs, doc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { getFirestoreDb } from './firebaseService';
 import { authService } from './authService';
@@ -12,7 +13,7 @@ export interface LeaderboardEntry {
     displayName: string;
     score: number;
     boardSize: number;
-    timestamp: any;
+    timestamp: Timestamp | FieldValue | number | null;
 }
 
 export const leaderboardService = {
@@ -70,7 +71,7 @@ export const leaderboardService = {
     /**
      * Надсилає результат у хмарну таблицю лідерів (Firebase).
      */
-    async submitScore(score: number, options: { mode: string; size: number; lastPlayed: any }) {
+    async submitScore(score: number, options: { mode: string; size: number; lastPlayed?: unknown }) {
         // Зберігаємо локально завжди
         this.saveLocalBest(options.mode, score);
 

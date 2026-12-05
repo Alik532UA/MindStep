@@ -17,7 +17,7 @@ import { rewardsService } from './rewardsService';
 
 export const endGameService = {
   // FIX: Додано параметр specificPlayerIndex для явного вказання гравця, що програв/ініціював завершення
-  async endGame(reasonKey: string, reasonValues: Record<string, any> | null = null, specificPlayerIndex?: number): Promise<void> {
+  async endGame(reasonKey: string, reasonValues: Record<string, string | number> | null = null, specificPlayerIndex?: number): Promise<void> {
     // FIX: Запобігаємо повторному виклику, якщо гра вже завершена.
     const uState = uiState.state;
     if (uState.isGameOver) {

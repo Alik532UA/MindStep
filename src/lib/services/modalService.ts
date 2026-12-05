@@ -1,4 +1,4 @@
-import { modalStateRune } from '#lib/stores/modalState.svelte.ts';
+import { modalStateRune, type ModalState } from '#lib/stores/modalState.svelte.ts';
 import { navigationService } from './navigationService';
 import { gameEventBus } from './gameEventBus';
 import { roomService } from './roomService';
@@ -163,7 +163,7 @@ function showBoardResizeModal(newSize: number) {
 
 export const modalService = {
 
-  showModal: (params: any) => modalStateRune.showModal(params),
+  showModal: (params: Partial<ModalState> & { dataTestId: string }) => modalStateRune.showModal(params),
 
   closeModal: () => modalStateRune.closeModal(),
 
@@ -173,6 +173,6 @@ export const modalService = {
 
   showBoardResizeModal,
 
-  subscribe: (fn: any) => modalStateRune.subscribe(fn)
+  subscribe: (fn: (s: ModalState) => void) => modalStateRune.subscribe(fn)
 
 };

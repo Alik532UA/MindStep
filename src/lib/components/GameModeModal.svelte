@@ -6,6 +6,7 @@
   import { onMount } from "svelte";
   import { logService } from "#lib/services/logService.svelte.ts";
   import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+  import type { GameModePreset } from "#lib/stores/gameSettingsTypes.ts";
   import GameModeButton from "./game-modes/GameModeButton.svelte";
   import NotoEmoji from "./NotoEmoji.svelte";
 
@@ -28,9 +29,9 @@
     await goto(resolve(`online`));
   }
 
-  function selectMode(mode: string) {
+  function selectMode(mode: GameModePreset) {
     logService.ui(`Mode selected: ${mode}`);
-    gameSettingsState.applyPreset(mode as any);
+    gameSettingsState.applyPreset(mode);
     
     // Встановлюємо тип гри для правильної маршрутизації в uiService
     const gameType = mode === 'timed' || mode === 'virtual-player-timed' ? 'timed' : 'virtual-player';

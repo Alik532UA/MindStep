@@ -5,6 +5,7 @@
   import { logService } from "#lib/services/logService.svelte.ts";
   import { customTooltip } from "#lib/actions/customTooltip.js";
   import { playerState } from "#lib/stores/playerState.svelte.ts";
+  import type { Player } from "#lib/models/player.ts";
   import NotoEmoji from "#lib/components/NotoEmoji.svelte";
   import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
 
@@ -27,7 +28,7 @@
     playerState.removePlayer(playerId);
   }
 
-  function handleUpdatePlayer(playerId: number, data: any) {
+  function handleUpdatePlayer(playerId: number, data: Partial<Player>) {
     playerState.updatePlayer(playerId, data);
   }
 </script>

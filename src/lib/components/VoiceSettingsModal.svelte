@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, onDestroy } from "svelte";
+  import { onMount, onDestroy, type Component } from "svelte";
   import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
   import { t } from "#lib/i18n/typedI18n.ts";
   import StyledButton from "#lib/components/ui/StyledButton.svelte";
@@ -8,8 +8,8 @@
   let voiceListContainer = $state<HTMLDivElement | null>(null);
 
   // Lazy Loading
-  let VoiceSettings: any = $state(null);
-  let VoiceList: any = $state(null);
+  let VoiceSettings = $state<Component | null>(null);
+  let VoiceList = $state<Component | null>(null);
 
   function updateFadeState() {
     if (!voiceListContainer) return;

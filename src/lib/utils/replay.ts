@@ -28,8 +28,8 @@
 
 export interface ReplayHistoryEntry {
 	pos: { row: number; col: number };
-	visits: Record<string, number>;
-	blockModeEnabled: boolean;
+	visits?: Record<string, number>;
+	blockModeEnabled?: boolean;
 }
 
 export interface ReplayState {

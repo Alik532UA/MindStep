@@ -20,7 +20,7 @@ class VoiceControlService {
   constructor() {
     if (typeof window === 'undefined') return;
     
-    const SpeechRecognitionAPI = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognitionAPI) {
       this.isSupported = true;
       const recognition = new SpeechRecognitionAPI();
@@ -165,7 +165,7 @@ class VoiceControlService {
   private updateVolume = () => {
     if (!this.analyser || !this.dataArray) return;
 
-    this.analyser.getByteFrequencyData(this.dataArray as any);
+    this.analyser.getByteFrequencyData(this.dataArray as Uint8Array<ArrayBuffer>);
     let sum = 0;
     for (const amplitude of this.dataArray) {
       sum += amplitude * amplitude;

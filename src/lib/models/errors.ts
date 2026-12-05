@@ -10,7 +10,7 @@ export class AppError extends Error {
     constructor(
         public message: string,
         public code: string = 'APP_ERROR',
-        public context?: Record<string, any>
+        public context?: Record<string, unknown>
     ) {
         super(message);
         this.name = this.constructor.name;
@@ -22,7 +22,7 @@ export class AppError extends Error {
  * Помилки, пов'язані з онлайн-кімнатами та Firebase.
  */
 export class RoomError extends AppError {
-    constructor(message: string, code: string = 'ROOM_ERROR', context?: Record<string, any>) {
+    constructor(message: string, code: string = 'ROOM_ERROR', context?: Record<string, unknown>) {
         super(message, code, context);
     }
 }
@@ -31,7 +31,7 @@ export class RoomError extends AppError {
  * Помилки аутентифікації та сесії гравця.
  */
 export class AuthError extends AppError {
-    constructor(message: string, code: string = 'AUTH_ERROR', context?: Record<string, any>) {
+    constructor(message: string, code: string = 'AUTH_ERROR', context?: Record<string, unknown>) {
         super(message, code, context);
     }
 }
@@ -40,7 +40,7 @@ export class AuthError extends AppError {
  * Помилки ігрової логіки та валідації ходів.
  */
 export class GameLogicError extends AppError {
-    constructor(message: string, code: string = 'GAME_LOGIC_ERROR', context?: Record<string, any>) {
+    constructor(message: string, code: string = 'GAME_LOGIC_ERROR', context?: Record<string, unknown>) {
         super(message, code, context);
     }
 }
@@ -49,7 +49,7 @@ export class GameLogicError extends AppError {
  * Помилки мережевого з'єднання та синхронізації.
  */
 export class NetworkError extends AppError {
-    constructor(message: string, code: string = 'NETWORK_ERROR', context?: Record<string, any>) {
+    constructor(message: string, code: string = 'NETWORK_ERROR', context?: Record<string, unknown>) {
         super(message, code, context);
     }
 }

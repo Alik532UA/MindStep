@@ -1,18 +1,16 @@
 <script lang="ts">
-  import { t } from "#lib/i18n/typedI18n.ts";
+  import { t, type TranslationValues } from "#lib/i18n/typedI18n.ts";
   import type { TranslationKey } from "#lib/types/i18n.ts";
   import ScoreBonusExpander from "../widgets/ScoreBonusExpander.svelte";
   import NotoEmoji from "#lib/components/NotoEmoji.svelte";
   import StyledButton from "#lib/components/ui/StyledButton.svelte";
-  import type {
-    FinalScoreDetails,
-    PlayerScoreResult,
-  } from "#lib/stores/gameOverState.svelte.ts";
+  import type { FinalScoreDetails, PlayerScoreResult } from "#lib/stores/gameOverState.svelte.ts";
+  import type { ModalContent } from "#lib/stores/modalState.svelte.ts";
 
   interface Props {
-    content: any;
+    content: ModalContent | string | undefined;
     titleKey?: TranslationKey;
-    titleValues?: any;
+    titleValues?: TranslationValues;
     mode?: "game-over" | "no-moves";
     onPlayAgain?: () => void;
     onWatchReplay?: () => void;
@@ -43,7 +41,8 @@
 
   let isCompactScoreMode = $state(true);
 
-  const scoreDetails = $derived(content?.scoreDetails as FinalScoreDetails);
+  const contentObj = $derived(typeof content === "object" && content !== null ? content : null);
+  const scoreDetails = $derived(contentObj?.scoreDetails as FinalScoreDetails);
   const totalBonus = $derived(scoreDetails
     ? (scoreDetails.sizeBonus ?? 0) +
       (scoreDetails.blockModeBonus ?? 0) +
@@ -53,7 +52,7 @@
       (scoreDetails.finishBonus ?? 0)
     : 0);
 
-  const playerScores = $derived(content?.playerScores as Array<
+  const playerScores = $derived(contentObj?.playerScores as Array<
     PlayerScoreResult & {
       playerName: string;
       playerColor: string;

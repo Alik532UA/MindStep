@@ -19,7 +19,7 @@ const APP_VERSION_KEY = "app_version";
 const VERSION_CHECK_INTERVAL = 15 * 60 * 1000; // 15 minutes
 
 class AppInitializationService {
-    private versionCheckIntervalId: any = null;
+    private versionCheckIntervalId: ReturnType<typeof setInterval> | null = null;
 
     public initialize() {
         logService.init("[AppInitializationService] Starting initialization...");
@@ -67,7 +67,7 @@ class AppInitializationService {
 
         // 6. Expose debug tools in DEV
         if (import.meta.env.DEV) {
-            (window as any).appSettingsState = appSettingsState;
+            window.appSettingsState = appSettingsState;
         }
 
         // Remove preload class
@@ -136,8 +136,8 @@ class AppInitializationService {
         // НАВІЩО: Вимикаємо перевірку оновлень у тестовому режимі, Playwright та CI.
         // Ми перевіряємо як внутрішній стан, так і глобальні змінні середовища тестування.
         if (typeof window !== 'undefined') {
-            const isPlaywright = (window as any).updateNoticeDisabled || (window as any).__playwright_test__;
-            const isTestMode = (window as any).testMode;
+            const isPlaywright = window.updateNoticeDisabled || window.__playwright_test__;
+            const isTestMode = window.testMode;
             if (isPlaywright || isTestMode || import.meta.env.MODE === 'test') {
                 logService.init("[AppInitializationService] Skipping update check (test environment detected)");
                 return;

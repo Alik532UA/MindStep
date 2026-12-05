@@ -59,4 +59,4 @@ export type RoomSummary = z.infer<typeof RoomSummarySchema>;
 export const OnlineRoomSchema = RoomSchema;
 export type OnlineRoom = Room;
 export type PlayerData = OnlinePlayer;
-export type GameStateData = any;
+export type GameStateData = Record<string, unknown>;

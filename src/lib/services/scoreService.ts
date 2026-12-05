@@ -90,7 +90,7 @@ function _calculateBaseScore(player: Player, settings: GameSettingsState): numbe
  */
 interface MoveScoreState {
   players: Player[];
-  moveQueue?: { player: number; direction: string; distance: number; to: any }[];
+  moveQueue?: { player: number; direction: string; distance: number; to: { row: number; col: number } }[];
   playerRow: number | null;
   playerCol: number | null;
   cellVisitCounts: Record<string, number>;

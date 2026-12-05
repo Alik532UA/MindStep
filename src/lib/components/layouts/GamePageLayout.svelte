@@ -9,6 +9,7 @@
     import URLSyncManager from "#lib/components/utils/URLSyncManager.svelte"; // <-- Новий імпорт
 
     import { onMount } from "svelte";
+    import type ReplayViewerComponent from "#lib/components/ReplayViewer.svelte";
     import { animationService } from "#lib/services/animationService.js";
     import { boardState } from '#lib/stores/boardState.svelte.ts';
     import { replayState } from "#lib/stores/replayState.svelte.ts";
@@ -28,7 +29,7 @@
     }: Props = $props();
 
     // Lazy Loading для важких компонентів
-    let ReplayViewer: any = $state(null);
+    let ReplayViewer = $state<typeof ReplayViewerComponent | null>(null);
 
     $effect(() => {
         if (replayState.state.isReplayMode && !ReplayViewer) {

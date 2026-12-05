@@ -2,6 +2,7 @@
     import { onMount, tick } from "svelte";
     import { t } from "#lib/i18n/typedI18n.ts";
     import type { TranslationKey } from "#lib/types/i18n.ts";
+    import type { TranslationValues } from "#lib/i18n/typedI18n.ts";
     import StyledButton from "#lib/components/ui/StyledButton.svelte";
     import DontShowAgainCheckbox from "../DontShowAgainCheckbox.svelte";
 
@@ -17,10 +18,10 @@
     interface Props {
         titleKey?: TranslationKey | "";
         title?: string;
-        titleValues?: Record<string, any>;
+        titleValues?: TranslationValues;
         contentKey?: TranslationKey | "";
         content?: string;
-        contentValues?: Record<string, any>;
+        contentValues?: TranslationValues;
         actions?: Action[];
         dataTestId?: string;
         scope?: string;

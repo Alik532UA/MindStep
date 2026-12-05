@@ -25,7 +25,7 @@ export const settingsPersistenceService = {
         return defaultGameSettings;
       }
 
-      const { version, ...gameSettings } = validationResult.data as any;
+      const { version, ...gameSettings } = validationResult.data as GameSettingsState & { version?: number };
 
       // Міграція версій (якщо потрібно)
       if (!version || version < SETTINGS_VERSION) {

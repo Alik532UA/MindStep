@@ -3,14 +3,14 @@ import type { BoardState } from '#lib/stores/boardState.svelte.ts';
 import type { PlayerState } from '#lib/stores/playerState.svelte.ts';
 import type { ScoreState } from '#lib/stores/scoreState.svelte.ts';
 import type { GameSettingsState } from '#lib/stores/gameSettingsTypes.ts';
-import type { GameOverPayload, PlayerScoreResult } from '#lib/stores/gameOverState.svelte.ts';
+import type { FinalScoreDetails, GameOverPayload, PlayerScoreResult } from '#lib/stores/gameOverState.svelte.ts';
 
 /**
  * Дані про заяву "Немає ходів"
  */
 export interface NoMovesClaimPayload {
     playerId: string;
-    scoreDetails: any;
+    scoreDetails: FinalScoreDetails;
     boardSize: number;
     timestamp: number;
     isCorrect: boolean;

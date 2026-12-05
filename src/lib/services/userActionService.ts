@@ -102,7 +102,7 @@ export const userActionService = {
     // СИСТЕМНИЙ ЗАХИСТ: Запобігаємо занадто швидким повторним ходам (деренчання)
     // ВИМИКАЄМО cooldown під час тестів, щоб не флакали E2E тести
     const now = Date.now();
-    const isTestMode = typeof window !== 'undefined' && ((window as any).__playwright_test__ || import.meta.env.MODE === 'test');
+    const isTestMode = typeof window !== 'undefined' && (Boolean(window.__playwright_test__) || import.meta.env.MODE === 'test');
 
     if (!isTestMode && (now - lastMoveTimestamp < MOVE_COOLDOWN_MS)) {
       logService.error('[userActionService] executeMove blocked: too soon after last move.');
@@ -256,7 +256,7 @@ export const userActionService = {
     }
   },
 
-  async handleModalAction(action: string, payload?: any): Promise<void> {
+  async handleModalAction(action: string, payload?: { newSize?: number; reasonKey?: string }): Promise<void> {
     const uState = uiState.state;
     if (uState?.isComputerMoveInProgress) {
       return;
@@ -273,7 +273,7 @@ export const userActionService = {
           break;
         case 'finishWithBonus':
           // Використовуємо новий метод голосування
-          await this.voteToFinish(payload.reasonKey);
+          await this.voteToFinish(payload?.reasonKey);
           break;
         case 'continueAfterNoMoves':
           // Використовуємо новий метод голосування
@@ -282,7 +282,7 @@ export const userActionService = {
         case 'resetGame': {
           const activeGameMode = gameModeService.getCurrentMode();
           if (activeGameMode) {
-            await activeGameMode.restartGame({ newSize: payload.newSize });
+            await activeGameMode.restartGame({ newSize: payload?.newSize });
           }
           gameEventBus.dispatch('CloseModal');
           break;

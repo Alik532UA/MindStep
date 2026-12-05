@@ -6,20 +6,20 @@ test.describe('Модальне вікно вибору режиму гри', { 
 
     // НАВІЩО: Вимикаємо блокуючі UI-елементи.
     await page.evaluate(() => {
-      (window as any).__playwright_test__ = true;
-      (window as any).updateNoticeDisabled = true;
+      window.__playwright_test__ = true;
+      window.updateNoticeDisabled = true;
     });
 
     // Wait for the reset function to be attached to the window object by Svelte
-    await page.waitForFunction(() => (window as any).resetAllStores, null, { timeout: 10000 });
+    await page.waitForFunction(() => window.resetAllStores, null, { timeout: 10000 });
 
     // 1. Reset the state before EVERY test to ensure isolation
-    await page.evaluate(() => (window as any).resetAllStores());
+    await page.evaluate(() => window.resetAllStores?.());
 
     // 2. Set up the specific state for THIS test
     // Вмикаємо тестовий режим програмно
     await page.evaluate(() => {
-      const appSettingsState = (window as any).appSettingsState;
+      const appSettingsState = window.appSettingsState;
       if (appSettingsState) {
         appSettingsState.updateSettings({ testMode: true });
       }

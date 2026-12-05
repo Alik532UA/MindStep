@@ -1,15 +1,15 @@
 // src/lib/services/availableMovesService.ts
-import { boardState } from '#lib/stores/boardState.svelte.ts';
+import { boardState, type BoardState } from '#lib/stores/boardState.svelte.ts';
 import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 import { availableMovesState } from '#lib/stores/availableMovesState.svelte.ts';
 import { logService } from "#lib/services/logService.svelte.ts";
-import { playerState } from '#lib/stores/playerState.svelte.ts';
-import { calculateAvailableMoves as calculateMovesLogic } from '../logic/availableMovesLogic';
+import { playerState, type PlayerState } from '#lib/stores/playerState.svelte.ts';
+import { calculateAvailableMoves as calculateMovesLogic, type MoveCalculationSettings } from '../logic/availableMovesLogic';
 
 /**
  * Обертка над чистою логікою для зручного використання в UI.
  */
-export function calculateAvailableMoves(bState: any, pState: any, settings: any) {
+export function calculateAvailableMoves(bState: BoardState | null, pState: PlayerState | null, settings: MoveCalculationSettings) {
   if (!bState || !pState) return [];
   
   return calculateMovesLogic({

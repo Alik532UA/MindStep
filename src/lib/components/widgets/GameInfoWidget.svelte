@@ -35,7 +35,7 @@
       translate: $t,
       isCompact: isCompact,
       gameSettings: settings,
-      uiState: uState as any,
+      uiState: uState,
     };
 
     // БЕЗПЕЧНИЙ ЛОГ: Використовуємо setTimeout, щоб не порушувати цикл реактивності
@@ -71,7 +71,7 @@
             out:fade={{ duration: 250 }}
           >
             {#if displayMessage.type === "COMPACT_COMPUTER_MOVE"}
-              <CompactComputerMove message={displayMessage as any} />
+              <CompactComputerMove message={displayMessage as { part1: string; move: string; part2: string }} />
             {:else if displayMessage.type === "STRUCTURED"}
               <StructuredMessage lines={displayMessage.lines || []} />
             {:else}

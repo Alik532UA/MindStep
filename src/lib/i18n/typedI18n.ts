@@ -22,18 +22,20 @@ import { derived, get } from 'svelte/store';
 import { _ } from 'svelte-i18n';
 import type { TranslationKey } from '#lib/types/i18n.ts';
 
+export type TranslationValues = Record<string, string | number | boolean | Date | null | undefined>;
+
 /**
  * Типізована обгортка над svelte-i18n.
  * Дозволяє використовувати переклади з перевіркою ключів на етапі компіляції.
  */
-export const t = derived(_, ($_): ((key: TranslationKey, vars?: Record<string, any>) => string) => {
-    return (key: TranslationKey, vars?: Record<string, any>) => $_(key, { values: vars }) as string;
+export const t = derived(_, ($_): ((key: TranslationKey, vars?: TranslationValues) => string) => {
+    return (key: TranslationKey, vars?: TranslationValues) => $_(key, { values: vars }) as string;
 });
 
 /**
  * Функція для отримання перекладу поза Svelte-компонентами (через get).
  */
-export function getTranslation(key: TranslationKey, vars?: Record<string, any>): string {
+export function getTranslation(key: TranslationKey, vars?: TranslationValues): string {
     const translate = get(_);
     return translate(key, { values: vars }) as string;
 }

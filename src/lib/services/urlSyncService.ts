@@ -25,13 +25,13 @@ export const urlSyncService = {
             return {};
         }
 
-        const params: Record<string, any> = {};
+        const params: Partial<GameSettingsState> = {};
         
         const mode = url.searchParams.get('mode');
         if (mode) {
             const validation = GameModePresetSchema.safeParse(mode);
             if (validation.success) {
-                params.gameMode = mode;
+                params.gameMode = validation.data;
             }
         }
         

@@ -5,4 +5,5 @@ export interface MoveHistoryEntry {
   blocked: { row: number, col: number }[];
   visits?: Record<string, number>;
   blockModeEnabled?: boolean;
+  lastMove?: { player: number; direction: string; distance: number } | null;
 }

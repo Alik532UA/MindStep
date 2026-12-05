@@ -5,7 +5,7 @@
  * @description Цей модуль також підтримує систему нагород через спеціалізовані події.
  */
 
-import type { GameOverPayload, PlayerScoreResult } from '#lib/stores/gameOverState.svelte.ts';
+import type { FinalScoreDetails, GameOverPayload, PlayerScoreResult } from '#lib/stores/gameOverState.svelte.ts';
 import type { ModalState } from '#lib/stores/modalState.svelte.ts';
 import type { MoveDirectionType } from '#lib/models/Piece.ts';
 
@@ -39,7 +39,7 @@ export interface BoardResizePayload {
  */
 export interface ShowNoMovesModalPayload {
   playerType: 'human' | 'computer';
-  scoreDetails: any; // Можна уточнити тип, якщо він експортується (FinalScoreDetails)
+  scoreDetails: FinalScoreDetails; // Можна уточнити тип, якщо він експортується (FinalScoreDetails)
   boardSize: number;
   playerScores?: Array<PlayerScoreResult & { playerName: string; playerColor: string; isWinner?: boolean; isLoser?: boolean }>;
   /**
@@ -161,7 +161,7 @@ export type GameEventType = keyof GameEventPayloads;
 type GameEventListener<T> = (payload: T) => void;
 
 export class GameEventBus {
-  private listeners: Map<GameEventType, GameEventListener<any>[]> = new Map();
+  private listeners: Map<GameEventType, GameEventListener<never>[]> = new Map();
 
   /**
    * Subscribes a listener to a specific event type.
@@ -200,7 +200,8 @@ export class GameEventBus {
   ): void {
     const payload = args[0];
     if (this.listeners.has(eventType)) {
-      this.listeners.get(eventType)!.forEach(listener => listener(payload));
+      const listeners = this.listeners.get(eventType) as Array<GameEventListener<GameEventPayloads[K]>>;
+      listeners.forEach(listener => listener(payload as GameEventPayloads[K]));
     }
   }
 

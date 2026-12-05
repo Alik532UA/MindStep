@@ -23,9 +23,9 @@ export async function setupTestEnvironment(page: Page) {
   });
 
   await page.addInitScript(() => {
-    (window as any).__playwright_test__ = true;
-    (window as any).updateNoticeDisabled = true;
-    (window as any).testMode = true;
+    window.__playwright_test__ = true;
+    window.updateNoticeDisabled = true;
+    window.testMode = true;
   });
 }
 
@@ -57,7 +57,7 @@ export async function expectScoreToBeZeroOrNegative(page: Page, testId: string) 
 // Встановлює розмір ігрового поля
 export async function setBoardSize(page: Page, size: number) {
   await page.evaluate((newSize) => {
-    const userActionService = (window as any).userActionService;
+    const userActionService = window.userActionService;
     if (userActionService) {
       userActionService.changeBoardSize(newSize);
     } else {
@@ -80,9 +80,9 @@ export enum BlockModeState {
 
 // Вмикає тестовий режим
 export async function enableTestMode(page: Page) {
-  await page.waitForFunction(() => (window as any).toggleTestMode, null, { timeout: 10000 });
+  await page.waitForFunction(() => window.toggleTestMode, null, { timeout: 10000 });
   await page.evaluate(() => {
-    (window as any).toggleTestMode();
+    window.toggleTestMode?.();
   });
   await expect(page.getByTestId('test-mode-widget-container')).toBeVisible();
 }

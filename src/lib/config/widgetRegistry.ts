@@ -4,6 +4,7 @@
  * Це дозволяє GamePageLayout бути агностичним до конкретних віджетів.
  */
 
+import type { Component } from 'svelte';
 import { WIDGETS } from '#lib/stores/layoutState.svelte.ts';
 
 // Імпорт компонентів віджетів
@@ -20,7 +21,7 @@ import GameModeWidget from '#lib/components/widgets/GameModeWidget.svelte';
 // Тут можна буде додати нові віджети для Online режиму (наприклад, ChatWidget)
 // import OnlineChatWidget from '#lib/components/widgets/OnlineChatWidget.svelte';
 
-export const widgetRegistry: Record<string, any> = {
+export const widgetRegistry: Record<string, Component> = {
     [WIDGETS.TOP_ROW]: TopRowWidget,
     [WIDGETS.SCORE_PANEL]: ScorePanelWidget,
     [WIDGETS.BOARD_WRAPPER]: BoardWrapperWidget,

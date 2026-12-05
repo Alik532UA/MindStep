@@ -144,7 +144,7 @@ const REDACTED = "«приховано»";
  * глибині, тож другий рекурсивний обхід був би копією того, що вбудовано, і
  * розходився б із ним на краях — `Map`, `Date`, власний `toJSON`.
  */
-function safeStringify(args: any[]): string {
+function safeStringify(args: unknown[]): string {
   return args
     .map((arg) => {
       if (arg instanceof HTMLElement) return `<${arg.tagName.toLowerCase()} />`;

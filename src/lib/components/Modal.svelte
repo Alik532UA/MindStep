@@ -19,7 +19,7 @@
   import ExpertModeVolumeControl from "./modals/parts/ExpertModeVolumeControl.svelte";
   import ModalHeader from "./modals/parts/ModalHeader.svelte";
   import ModalActionButtons from "./modals/parts/ModalActionButtons.svelte";
-  import type { Snippet } from "svelte";
+  import type { Component, Snippet } from "svelte";
   import type { ModalButton } from "#lib/stores/modalState.svelte.ts";
 
   interface Props {
@@ -30,6 +30,9 @@
 
   // Перейменовуємо state -> mState, щоб уникнути конфлікту з $state rune
   const mState = $derived(modalStateRune.state);
+  const contentObj = $derived(
+    typeof mState.content === "object" && mState.content !== null ? mState.content : null
+  );
 
   let buttonRefs = $state<(HTMLButtonElement | null)[]>([]);
   let windowHeight = $state(0);
@@ -176,49 +179,46 @@
       <ErrorBoundary compact={true}>
         <div
           class="modal-content"
-          class:is-faq={typeof mState.content === "object" &&
-            mState.content &&
-            "isFaq" in (mState.content as any) &&
-            (mState.content as any).isFaq}
+          class:is-faq={Boolean(contentObj?.isFaq)}
           bind:this={modalContent}
           data-testid={`${mState.dataTestId}-panel`}
         >
-          {#if typeof mState.content === "object" && mState.content && "reason" in (mState.content as any) && !mState.component}
+          {#if contentObj && "reason" in contentObj && !mState.component}
             <p
               class="reason"
               data-testid={`${mState.dataTestId}-reason-text`}
-              data-i18n-key={(mState.content as any).reasonKey}
+              data-i18n-key={contentObj.reasonKey}
             >
-              {(mState.content as any).reason}
+              {contentObj.reason}
             </p>
           {/if}
 
           {#if mState.component}
-            {@const Component = mState.component as any}
-            <Component
+            {@const ModalBodyComponent = mState.component as Component<Record<string, unknown>>}
+            <ModalBodyComponent
               {...mState.props}
               content={mState.content}
               dataTestId={mState.dataTestId}
               scope={currentModalContext}
             />
-          {:else if typeof mState.content === "object" && mState.content && "isFaq" in (mState.content as any) && (mState.content as any).isFaq}
+          {:else if contentObj?.isFaq}
             <FAQModal />
-          {:else if typeof mState.content === "object" && mState.content && "key" in (mState.content as any) && "actions" in (mState.content as any)}
+          {:else if contentObj && "key" in contentObj && "actions" in contentObj}
             <p class="reason">
               {$t("modal.keyConflictContent", {
-                key: (mState.content as any).key as string,
+                key: String(contentObj.key ?? ""),
               })}
             </p>
           {:else if mState.contentKey}
             <p class="reason">
-              {$t(mState.contentKey as import("#lib/types/i18n.ts").TranslationKey, mState.content as any)}
+              {$t(mState.contentKey as import("#lib/types/i18n.ts").TranslationKey, contentObj as import("#lib/i18n/typedI18n.ts").TranslationValues | undefined)}
             </p>
           {:else if typeof mState.content === "string" && mState.content}
             <p class="reason">{mState.content}</p>
           {/if}
 
-          {#if mState.content && typeof mState.content === "object" && "scoreDetails" in (mState.content as any) && !mState.component}
-            <GameOverContent content={mState.content} />
+          {#if contentObj && "scoreDetails" in contentObj && !mState.component}
+            <GameOverContent content={contentObj} />
           {/if}
         </div>
       </ErrorBoundary>

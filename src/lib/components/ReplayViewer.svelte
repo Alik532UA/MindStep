@@ -8,6 +8,7 @@
     replayBlockModeEnabled as calculateReplayBlockModeEnabled,
   } from "#lib/utils/replay.js";
   import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
+  import { defaultGameSettings } from "#lib/stores/gameSettingsDefaults.ts";
   import { onMount } from "svelte";
   import { replayAutoPlayState } from "#lib/stores/replayAutoPlayState.svelte.ts";
   import { t } from "#lib/i18n/typedI18n.ts";
@@ -120,9 +121,10 @@
       {boardSize}
       visualCellVisitCounts={replayCellVisitCounts}
       gameSettings={{
+        ...defaultGameSettings,
         blockModeEnabled: replayBlockModeEnabled,
         blockOnVisitCount: settings.blockOnVisitCount,
-      } as any}
+      }}
       availableMoves={[]}
       showMoves={false}
       visualPosition={replayPosition || { row: 0, col: 0 }}

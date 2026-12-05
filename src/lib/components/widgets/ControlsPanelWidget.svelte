@@ -6,6 +6,7 @@
   import DirectionControls from "./DirectionControls.svelte";
   import SimpleModalContent from "#lib/components/modals/SimpleModalContent.svelte";
   import { getCenterInfoState, type CenterInfoState } from "#lib/utils/centerInfoUtil.ts";
+  import type { MoveDirectionType } from "#lib/models/Piece.ts";
   import { logService } from "#lib/services/logService.svelte.ts";
   import { uiState } from "#lib/stores/uiState.svelte.ts";
   import { voiceControlState } from "#lib/stores/voiceControlState.svelte.ts";
@@ -30,10 +31,10 @@
     previousPlayerColor: derivedState.previousPlayerColor,
   }));
 
-  function handleDirection(dir: any) {
+  function handleDirection(dir: MoveDirectionType) {
     userActionService.selectDirection(dir);
   }
-  function handleDistance(dist: any) {
+  function handleDistance(dist: number) {
     userActionService.selectDistance(dist);
   }
   function handleCentral() {

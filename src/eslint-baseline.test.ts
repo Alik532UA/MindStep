@@ -121,9 +121,7 @@ describe('базовий набір ESLint (CODE-QUALITY-v8 § 6.4.1)', () => {
  * і не перевіряв нічого: рівно та тест-заглушка, яку пакет називає CRITICAL.
  * Перебір у тілі одного `it` дає той самий звіт і не має цього стану.
  */
-const DEBT: Readonly<Record<string, number>> = {
-	'@typescript-eslint/no-explicit-any': 146
-};
+const DEBT: Readonly<Record<string, number>> = {};
 
 /*
  * `no-restricted-imports` пішов із мапи 2026-08-23, і це головна зміна цього

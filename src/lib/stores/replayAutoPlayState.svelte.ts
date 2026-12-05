@@ -10,8 +10,8 @@ class ReplayAutoPlayState {
 
     toggleAutoPlay(
         direction: 'forward' | 'backward',
-        state: { replayCurrentStep: number, moveHistory: any[], autoPlayDirection: AutoPlayDirection },
-        updateFn: (updates: any) => void,
+        state: { replayCurrentStep: number, moveHistory: unknown[], autoPlayDirection: AutoPlayDirection },
+        updateFn: (updates: { autoPlayDirection: AutoPlayDirection; replayCurrentStep?: number }) => void,
         goToStep: (step: number) => void
     ) {
         if (this.intervalId) {

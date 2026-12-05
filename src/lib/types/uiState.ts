@@ -1,11 +1,12 @@
 import type { MoveDirectionType } from '#lib/models/Piece.ts';
+import type { TranslationValues } from '#lib/i18n/typedI18n.ts';
 
 export interface UiState {
   showBoardHiddenInfo: boolean;
   isComputerMoveInProgress: boolean;
   isGameOver: boolean;
   gameOverReasonKey: string | null;
-  gameOverReasonValues: Record<string, any> | null;
+  gameOverReasonValues: TranslationValues | null;
   selectedDirection: MoveDirectionType | null;
   selectedDistance: number | null;
   isFirstMove: boolean;

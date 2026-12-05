@@ -14,6 +14,7 @@ import { appSettingsState } from '#lib/stores/appSettingsState.svelte.ts';
 import { logService } from "#lib/services/logService.svelte.ts";
 import type { SyncableGameState } from '#lib/sync/gameStateSync.interface.ts';
 import { t as tStore } from '#lib/i18n/typedI18n.ts';
+import type { MoveDirectionType } from '#lib/models/Piece.ts';
 import { timeService } from '#lib/services/timeService.ts';
 import { get } from 'svelte/store';
 
@@ -71,8 +72,9 @@ export class GameStateReconciler {
                 logService.state('[Reconciler] Updating scoreState...');
                 scoreState.set(remoteState.scoreState);
             }
-        } catch (e: any) {
-            logService.error(`[Reconciler] Error during state updates: ${e?.message}`, e);
+        } catch (e: unknown) {
+            const msg = e instanceof Error ? e.message : String(e);
+            logService.error(`[Reconciler] Error during state updates: ${msg}`, e);
             throw e;
         }
 
@@ -86,7 +88,7 @@ export class GameStateReconciler {
         availableMovesService.updateAvailableMoves();
     }
 
-    private handleOpponentVoiceover(move: any) {
+    private handleOpponentVoiceover(move: { player: number; direction: MoveDirectionType; distance: number }) {
         const movePlayerIndex = move.player - 1;
         const myIndex = uiState.state.onlinePlayerIndex;
         const settings = gameSettingsState.state;

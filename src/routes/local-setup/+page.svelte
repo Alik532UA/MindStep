@@ -24,7 +24,7 @@
         isComputer: false,
         penaltyPoints: 0,
         bonusPoints: 0,
-        bonusHistory: [] as any[],
+        bonusHistory: [],
       };
     });
 

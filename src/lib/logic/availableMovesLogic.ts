@@ -50,8 +50,8 @@ export function calculateAvailableMoves(
     playerCol: number | null;
     boardSize: number;
     cellVisitCounts: Record<string, number>;
-    moveHistory: any[];
-    players: any[];
+    moveHistory: Array<{ lastMove?: { player: number; direction: string; distance: number } | null }>;
+    players: Array<{ type?: string }>;
     currentPlayerIndex: number;
     settings: MoveCalculationSettings;
   }
@@ -66,7 +66,7 @@ export function calculateAvailableMoves(
   const piece = new Piece(playerRow, playerCol, boardSize);
 
   const currentPlayer = players[currentPlayerIndex];
-  const lastMove = lastMoveEntry ? (lastMoveEntry as any).lastMove : null;
+  const lastMove = lastMoveEntry?.lastMove ?? null;
   const lastPlayer = lastMove ? players[lastMove.player] : null;
 
   const shouldCalculatePenalty = !settings.blockModeEnabled && currentPlayer?.type === 'human' && lastPlayer?.type === 'ai';

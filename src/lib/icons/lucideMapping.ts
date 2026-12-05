@@ -1,3 +1,4 @@
+import type { Component } from 'svelte';
 import {
     Trophy,
     Home,
@@ -37,7 +38,7 @@ import {
     Menu
 } from '@lucide/svelte';
 
-export const lucideMap: Record<string, any> = {
+export const lucideMap: Record<string, Component> = {
     'trophy': Trophy,
     'house': Home,
     'gear': Settings,

@@ -97,10 +97,10 @@
     });
 
     if (import.meta.env.DEV || testModeState.state.isEnabled) {
-      (window as any).userActionService = userActionService;
-      (window as any).gameModeService = gameModeService;
-      (window as any).appSettingsState = appSettingsState;
-      (window as any).gameSettingsState = gameSettingsState;
+      window.userActionService = userActionService;
+      window.gameModeService = gameModeService;
+      window.appSettingsState = appSettingsState;
+      window.gameSettingsState = gameSettingsState;
     }
     animationService.initialize();
 

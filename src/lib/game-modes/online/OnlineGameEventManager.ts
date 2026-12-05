@@ -7,11 +7,12 @@ import { logService } from "#lib/services/logService.svelte.ts";
 import { uiState } from '#lib/stores/uiState.svelte.ts';
 import type { GameOverPayload } from '#lib/stores/gameOverState.svelte.ts';
 import type { OnlineMatchController } from './OnlineMatchController';
+import type { SyncableGameState } from '#lib/sync/gameStateSync.interface.ts';
 
 export interface EventManagerCallbacks {
-    onSyncState: (overrides?: any) => void;
+    onSyncState: (overrides: Partial<SyncableGameState> & { continueRequests?: Record<string, boolean> }) => void;
     onSyncSettings: () => void;
-    onPatchState: (updates: any) => void;
+    onPatchState: (updates: Partial<SyncableGameState> & { continueRequests?: Record<string, boolean> }) => void;
     isApplyingRemoteState: () => boolean;
 }
 

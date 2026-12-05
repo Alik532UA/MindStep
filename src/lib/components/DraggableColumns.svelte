@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Component } from "svelte";
   import { onMount, tick } from "svelte";
   import { scale } from "svelte/transition";
   import { flip } from "svelte/animate";
@@ -8,13 +9,19 @@
   import ErrorBoundary from "./ErrorBoundary.svelte";
   import { throttle } from "#lib/utils/throttle.ts";
 
+  interface DraggableItem {
+    id: string;
+    label: string;
+    props?: Record<string, unknown>;
+  }
+
   interface Props {
     columns: {
       id: string;
       label: string;
-      items: { id: string; label: string; props?: any }[];
+      items: DraggableItem[];
     }[];
-    itemContent?: (item: any) => any;
+    itemContent?: (item: DraggableItem) => Component | string;
     class_name?: string;
     /** Віджет перетягнули в іншу колонку або на іншу позицію. */
     ondrop?: (detail: DropDetail) => void;
@@ -181,11 +188,12 @@
         >
           <div class="dnd-item-content">
             <ErrorBoundary compact={true}>
-              {#if typeof itemContent(item) === "function"}
-                {@const DynamicComponent = itemContent(item)}
+              {@const resolvedItem = itemContent?.(item)}
+              {#if typeof resolvedItem === "function"}
+                {@const DynamicComponent = resolvedItem as Component<Record<string, unknown>>}
                 <DynamicComponent {...item.props} />
               {:else}
-                {itemContent(item)}
+                {resolvedItem}
               {/if}
             </ErrorBoundary>
           </div>

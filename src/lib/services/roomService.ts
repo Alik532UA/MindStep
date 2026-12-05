@@ -9,7 +9,7 @@ import { generateRandomRoomName } from '#lib/utils/nameGenerator.ts';
 import { getRandomUnusedColor } from '#lib/utils/playerUtils.ts';
 import { roomFirestoreService } from './room/roomFirestoreService';
 import { authService } from './authService';
-import type { Unsubscribe } from 'firebase/firestore';
+import type { Unsubscribe, QuerySnapshot, DocumentData } from 'firebase/firestore';
 import { errorHandlerService } from './errorHandlerService';
 import { RoomError, AuthError } from '#lib/models/errors.ts';
 import { ensureNumber } from '#lib/utils/timeUtils.ts';
@@ -128,13 +128,13 @@ class RoomService {
      * TTL-політика Firestore за полем `expiresAt` (див. `roomLifetime.ts`).
      * Два шляхи, бо жоден поодинці не покриває обох випадків.
      */
-    private processRoomsSnapshot(querySnapshot: any): { rooms: RoomSummary[], latestCreatedAt?: number } {
+    private processRoomsSnapshot(querySnapshot: QuerySnapshot<DocumentData>): { rooms: RoomSummary[], latestCreatedAt?: number } {
         const rooms: RoomSummary[] = [];
         const now = Date.now();
         let activeRoomsLatestCreated = 0;
         sweepOwnExpiredRooms(querySnapshot);
 
-        querySnapshot.forEach((doc: any) => {
+        querySnapshot.forEach((doc) => {
             const data = doc.data() as Room;
             const createdAtNum = ensureNumber(data.createdAt);
             const lastActivityNum = ensureNumber(data.lastActivity);
@@ -376,7 +376,7 @@ class RoomService {
         const roomData = await roomFirestoreService.getRoomDocSimple(roomId);
         if (!roomData) return;
 
-        const updates: Record<string, any> = {
+        const updates: Record<string, unknown> = {
             [`players.${playerId}.isReady`]: true,
             [`players.${playerId}.isWatchingReplay`]: false,
             ...activityStamp()
@@ -398,7 +398,7 @@ class RoomService {
     }
 
     async updateRoomSettings(roomId: string, settings: Partial<GameSettingsState> & { allowGuestSettings?: boolean }): Promise<void> {
-        const updates: Record<string, any> = { ...activityStamp() };
+        const updates: Record<string, unknown> = { ...activityStamp() };
 
         for (const [key, value] of Object.entries(settings)) {
             if (key === 'allowGuestSettings') {

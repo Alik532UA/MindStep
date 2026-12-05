@@ -14,10 +14,10 @@ export class RoomPlayerService {
 
     async updatePlayer(roomId: string, playerId: string, data: Partial<OnlinePlayer>): Promise<void> {
         const roomRef = doc(this.db, 'rooms', roomId);
-        const updates: { [key: string]: any } = {};
+        const updates: Record<string, unknown> = {};
 
-        for (const key in data) {
-            updates[`players.${playerId}.${key}`] = (data as any)[key];
+        for (const [key, value] of Object.entries(data)) {
+            updates[`players.${playerId}.${key}`] = value;
         }
 
         await updateDoc(roomRef, updates);
@@ -104,7 +104,7 @@ export class RoomPlayerService {
                     logService.init(`[RoomPlayerService] Room empty, deleting room.`);
                     await deleteDoc(roomRef);
                 } else {
-                    const updates: Record<string, any> = {
+                    const updates: Record<string, unknown> = {
                         [`players.${playerId}`]: deleteField(),
                         ...activityStamp()
                     };

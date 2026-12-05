@@ -61,7 +61,7 @@ const firebaseConfig = {
 } as const;
 
 // Примусово вмикаємо емулятор у тестах
-const USE_EMULATOR = import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true' || (isBrowser && (window as any).__playwright_test__);
+const USE_EMULATOR = import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true' || (isBrowser && Boolean(window.__playwright_test__));
 
 let app: FirebaseApp | null = null;
 let db: Firestore | null = null;

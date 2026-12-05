@@ -37,7 +37,7 @@ interface QueuedUtterance {
 
 let speechQueue: QueuedUtterance[] = [];
 let isSpeaking = false;
-let speechTimeout: any = null;
+let speechTimeout: ReturnType<typeof setTimeout> | null = null;
 
 /**
  * Очищує чергу озвучення.

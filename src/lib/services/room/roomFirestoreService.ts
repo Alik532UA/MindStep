@@ -160,7 +160,7 @@ class RoomFirestoreService {
         }
     }
 
-    subscribeToRoom(roomId: string, callback: (room: Room | null) => void, errorCallback: (error: any) => void): Unsubscribe {
+    subscribeToRoom(roomId: string, callback: (room: Room | null) => void, errorCallback: (error: Error) => void): Unsubscribe {
         return onSnapshot(
             this.getRoomRef(roomId),
             (doc) => {

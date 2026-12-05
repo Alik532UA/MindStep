@@ -2,23 +2,38 @@ import { describe, it, expect } from 'vitest';
 import { calculateFinalScore, calculateMoveScore } from './scoreService';
 import type { Player } from '#lib/models/player.ts';
 
+import type { BoardState } from '#lib/stores/boardState.svelte.ts';
+import type { PlayerState } from '#lib/stores/playerState.svelte.ts';
+import type { ScoreState } from '#lib/stores/scoreState.svelte.ts';
+import { initialUIState, type UiState } from '#lib/types/uiState.ts';
+import { defaultGameSettings } from '#lib/stores/gameSettingsDefaults.ts';
+
 describe('scoreService', () => {
     describe('calculateFinalScore', () => {
-        const mockBoardState = { boardSize: 10 } as any;
-        const mockPlayerState = {
+        const mockBoardState: BoardState = {
+            boardSize: 10,
+            board: [],
+            playerRow: 0,
+            playerCol: 0,
+            cellVisitCounts: {},
+            moveHistory: [],
+            moveQueue: []
+        };
+        const mockPlayerState: PlayerState = {
+            currentPlayerIndex: 0,
             players: [
-                { id: 1, score: 10, type: 'human' },
-                { id: 2, score: 5, type: 'computer' }
+                { id: 1, name: 'P1', color: '#000', score: 10, type: 'human', isComputer: false, penaltyPoints: 0, bonusPoints: 0, bonusHistory: [] },
+                { id: 2, name: 'P2', color: '#111', score: 5, type: 'ai', isComputer: true, penaltyPoints: 0, bonusPoints: 0, bonusHistory: [] }
             ] as Player[]
-        } as any;
-        const mockScoreState = {
+        };
+        const mockScoreState: ScoreState = {
             penaltyPoints: 2,
             movesInBlockMode: 5,
             jumpedBlockedCells: 3,
             noMovesBonus: 10,
             distanceBonus: 4
-        } as any;
-        const mockUiState = { gameOverReasonKey: '' } as any;
+        };
+        const mockUiState: UiState = { ...initialUIState, gameOverReasonKey: '' };
 
         it('should calculate correct total score for virtual-player mode', () => {
             const result = calculateFinalScore(
@@ -51,18 +66,19 @@ describe('scoreService', () => {
 
     describe('calculateMoveScore', () => {
         const mockSettings = {
+            ...defaultGameSettings,
             showBoard: true,
             showPiece: true,
             blockModeEnabled: false
-        } as any;
+        };
 
         const mockCurrentState = {
-            players: [{ id: 1, type: 'human' }] as Player[],
+            players: [{ id: 1, name: 'P1', color: '#000', score: 0, type: 'human', isComputer: false, penaltyPoints: 0, bonusPoints: 0, bonusHistory: [] }] as Player[],
             playerRow: 0,
             playerCol: 0,
             cellVisitCounts: {},
             moveQueue: []
-        } as any;
+        };
 
         it('should calculate base score for human player', () => {
             const result = calculateMoveScore(

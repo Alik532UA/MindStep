@@ -99,7 +99,7 @@ export default ts.config(
 			// `warn`, а не `off`: гейт не червоніє (у lint немає --max-warnings),
 			// але детектор нарешті звітує. Було `off` — тобто найбільший борг
 			// проєкту не мав жодного індикатора.
-			'@typescript-eslint/no-explicit-any': 'warn',
+			'@typescript-eslint/no-explicit-any': 'error',
 
 			/**
 			 * Нуль знахідок — тому `error`, а не `warn`.

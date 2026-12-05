@@ -39,7 +39,7 @@
             {#if i18nReady.ready && modalState.titleKey}
                 {$t(
                     modalState.titleKey as TranslationKey,
-                    modalState.titleValues || (modalState.content as any),
+                    modalState.titleValues || (typeof modalState.content === "object" && modalState.content !== null ? (modalState.content as Record<string, string | number>) : undefined),
                 )}
             {:else}
                 {modalState.title}

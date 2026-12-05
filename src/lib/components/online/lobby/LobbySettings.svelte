@@ -12,8 +12,8 @@
         room: Room;
         canEditSettings: boolean;
         amIHost: boolean;
-        onUpdateSetting: (key: keyof GameSettingsState, value: any) => void;
-        onUpdateRoomSetting: (key: string, value: any) => void;
+        onUpdateSetting: <K extends keyof GameSettingsState>(key: K, value: GameSettingsState[K]) => void;
+        onUpdateRoomSetting: (key: string, value: unknown) => void;
     }
 
     let {

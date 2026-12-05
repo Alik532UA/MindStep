@@ -49,7 +49,7 @@ export function createGameInfoMessage(ctx: GameInfoContext) {
     }
 
     const humanPlayersCount = playerState.players.filter(
-        (p: any) => p?.type === "human",
+        (p) => p?.type === "human",
     ).length;
     const isLocalGame = humanPlayersCount > 1;
     const currentPlayer = playerState.players[playerState.currentPlayerIndex];

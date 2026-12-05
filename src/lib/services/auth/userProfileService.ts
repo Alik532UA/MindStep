@@ -63,7 +63,7 @@ class UserProfileService {
 
                 const finalBest = Math.max(localBest, cloudBest);
 
-                const updates: any = { lastActive: Date.now() };
+                const updates: { lastActive: number; bestTimeScore?: number; displayName?: string } = { lastActive: Date.now() };
                 if (localBest > cloudBest) updates.bestTimeScore = localBest;
 
                 if (!cloudName && localName) updates.displayName = localName;

@@ -1,4 +1,6 @@
+import type { Component } from 'svelte';
 import { logService } from "#lib/services/logService.svelte.ts";
+import type { TranslationValues } from '#lib/i18n/typedI18n.ts';
 import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
@@ -26,23 +28,26 @@ export interface ModalContent {
     score?: number;
     reasonKey?: string;
     scoreDetails?: unknown;
+    playerScores?: unknown;
     isFaq?: boolean;
+    key?: string;
+    actions?: unknown[];
 }
 
 export interface ModalState {
     isOpen: boolean;
     title?: string;
     titleKey?: string;
-    content?: string | ModalContent | unknown;
+    content?: string | ModalContent;
     contentKey?: string;
     buttons: ModalButton[];
-    component?: any;
-    props?: Record<string, any>;
+    component?: Component<never> | null;
+    props?: Record<string, unknown>;
     closable?: boolean;
     closeOnOverlayClick?: boolean;
     dataTestId?: string;
     customClass?: string;
-    titleValues?: Record<string, any>;
+    titleValues?: TranslationValues;
     variant: ModalVariant;
     onClose?: () => void;
 }

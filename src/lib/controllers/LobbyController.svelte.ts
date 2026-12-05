@@ -140,12 +140,12 @@ export class LobbyController {
         }
     }
 
-    async updateSetting(key: string, value: any) {
+    async updateSetting(key: string, value: unknown) {
         if (!this.room || !this.canEditSettings) return;
         await roomLobbyService.setSetting(this.room.id, key, value);
     }
 
-    async updateRoomSetting(key: string, value: any) {
+    async updateRoomSetting(key: string, value: unknown) {
         if (!this.room || !this.amIHost) return;
         await roomLobbyService.setRoomField(this.room.id, key, value);
     }

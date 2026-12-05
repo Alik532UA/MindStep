@@ -16,6 +16,6 @@ export interface Resettable {
 /**
  * Перевіряє, чи об'єкт реалізує інтерфейс Resettable.
  */
-export function isResettable(obj: any): obj is Resettable {
-    return obj && typeof obj.reset === 'function';
+export function isResettable(obj: unknown): obj is Resettable {
+    return Boolean(obj && typeof (obj as Resettable).reset === 'function');
 }
