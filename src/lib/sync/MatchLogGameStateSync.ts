@@ -2,7 +2,7 @@ import { logService } from '#lib/services/logService.svelte.ts';
 import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 import { FirestoreMatchLog } from './FirestoreMatchLog';
 import { replayMatch, initialState, rulesOf } from './matchReplay';
-import { segmentOf, type MatchLog, type MatchMove, type MatchSetup, type MatchSnapshot } from './matchLog';
+import { segmentOf, toTimestampMs, type MatchLog, type MatchMove, type MatchSetup, type MatchSnapshot } from './matchLog';
 import { MatchLogSideChannel } from './matchLogSideChannel';
 import type {
 	IGameStateSync,
@@ -272,6 +272,16 @@ export class MatchLogGameStateSync implements IGameStateSync {
 			);
 		}
 
+		const rejectedSet = new Set(replayed.rejected);
+		let lastAppliedAt = 0;
+		for (let i = this.#snapshot.moves.length - 1; i >= 0; i--) {
+			const move = this.#snapshot.moves[i];
+			if (!rejectedSet.has(move)) {
+				lastAppliedAt = toTimestampMs(move.at);
+				if (lastAppliedAt > 0) break;
+			}
+		}
+
 		return {
 			boardState: replayed.boardState,
 			playerState: replayed.playerState,
@@ -280,7 +290,7 @@ export class MatchLogGameStateSync implements IGameStateSync {
 			// Версія = скільки ходів застосовано. Монотонна за побудовою, тож
 			// «регресія версії» тут неможлива в принципі.
 			version: replayed.applied,
-			updatedAt: setup.startedAt ?? 0,
+			updatedAt: lastAppliedAt || toTimestampMs(setup.startedAt),
 			gameOver: this.#sideChannel.side.over,
 			noMovesVotes: this.#sideChannel.side.votes,
 			finishRequests: this.#sideChannel.side.finishRequests,

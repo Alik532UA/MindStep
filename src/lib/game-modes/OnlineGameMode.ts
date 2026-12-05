@@ -18,12 +18,14 @@ import type { OnlineGameEventManager } from './online/OnlineGameEventManager';
 import type { OnlinePresenceManager } from './online/OnlinePresenceManager';
 import {
   buildOnlineControllers,
+  computeRemainingTurnSeconds,
   applyValidatedRemoteState,
   resolveInitiatorPlayerIndex,
   flushOnlineRoundScores,
   applyOnlineScoreDelta,
   submitOnlinePlayerMove
 } from './online/onlineGameHelpers';
+import { timeService } from '#lib/services/timeService.ts';
 import {
   dispatchOnlineSyncEvent,
   initializeOnlineMatchSync,
@@ -57,6 +59,7 @@ export class OnlineGameMode extends BaseGameMode {
   private isEndingGame: boolean = false;
   private isSubmittingMove: boolean = false;
   private roomData: Room | null = null;
+  private lastTurnStartedAt: number = 0;
 
   constructor() {
     super();
@@ -241,6 +244,15 @@ export class OnlineGameMode extends BaseGameMode {
 
   async continueAfterNoMoves(): Promise<void> { await this.voteToContinue(); }
 
+  protected startTurn(turnStartedAt: number = this.lastTurnStartedAt): void {
+    const remaining = computeRemainingTurnSeconds(this.turnDuration, turnStartedAt);
+    if (remaining > 0) {
+      timeService.startTurnTimer(remaining, () => {
+        endGameService.endGame('modal.gameOverReasonTimeUp');
+      });
+    }
+  }
+
   protected async advanceToNextPlayer(): Promise<void> {
     const currentPlayerState = playerState.state;
     if (!currentPlayerState) return;
@@ -254,8 +266,8 @@ export class OnlineGameMode extends BaseGameMode {
     }
 
     playerState.update(s => s ? { ...s, currentPlayerIndex: nextPlayerIndex } : null);
-
-    this.startTurn();
+    this.lastTurnStartedAt = Date.now();
+    this.startTurn(this.lastTurnStartedAt);
   }
 
   protected async applyScoreChanges(scoreChanges: ScoreChangesData): Promise<void> {
@@ -263,6 +275,7 @@ export class OnlineGameMode extends BaseGameMode {
   }
 
   private applyRemoteState(remoteState: SyncableGameState): void {
+    if (remoteState.updatedAt > 0) this.lastTurnStartedAt = remoteState.updatedAt;
     applyValidatedRemoteState({
       remoteState,
       reconciler: this.reconciler,
@@ -273,7 +286,7 @@ export class OnlineGameMode extends BaseGameMode {
       setPlayerIndex: (idx) => { this.myPlayerIndex = idx; },
       setTurnDuration: (dur) => { this.turnDuration = dur; },
       setApplying: (v) => { this.isApplyingRemoteState = v; },
-      onStartTurn: () => this.startTurn()
+      onStartTurn: (ts) => this.startTurn(ts)
     });
   }
 

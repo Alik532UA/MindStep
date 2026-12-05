@@ -63,7 +63,7 @@ class RoomService {
         const onlineDefaultSettings: GameSettingsState = {
             ...defaultGameSettings,
             boardSize: 2,
-            turnDuration: 1000,
+            turnDuration: 30,
             autoHideBoard: false,
             blockModeEnabled: true,
             blockOnVisitCount: 0,

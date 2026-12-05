@@ -282,3 +282,17 @@ export class MemoryMatchLog implements MatchLog {
 		for (const listener of this.#listeners) listener(snapshot);
 	}
 }
+
+/** Нормалізує число або Firestore Timestamp у мілісекунди epoch (`0`, якщо значення відсутнє). */
+export function toTimestampMs(value: unknown): number {
+	if (typeof value === 'number' && Number.isFinite(value)) return value;
+	if (value && typeof value === 'object') {
+		if ('toMillis' in value && typeof (value as { toMillis: unknown }).toMillis === 'function') {
+			return (value as { toMillis: () => number }).toMillis();
+		}
+		if ('seconds' in value && typeof (value as { seconds: unknown }).seconds === 'number') {
+			return Math.floor((value as { seconds: number }).seconds * 1000);
+		}
+	}
+	return 0;
+}

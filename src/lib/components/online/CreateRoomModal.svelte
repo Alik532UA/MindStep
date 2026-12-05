@@ -3,6 +3,7 @@
     import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
     import StyledButton from "#lib/components/ui/StyledButton.svelte";
     import EditableText from "#lib/components/ui/EditableText.svelte";
+    import ToggleButton from "#lib/components/ToggleButton.svelte";
     import { t } from "#lib/i18n/typedI18n.ts";
     import { generateRandomPlayerName } from "#lib/utils/nameGenerator.ts";
     import { goto } from "$app/navigation";
@@ -12,6 +13,7 @@
     import { roomService } from "#lib/services/roomService.ts";
 
     let roomName = $state("");
+    let isPrivate = $state(false);
     let isCreating = $state(false);
 
     /**
@@ -33,7 +35,7 @@
         const playerName = storageService.get("online_playerName") || generateRandomPlayerName();
 
         try {
-            const roomId = await roomService.createRoom(playerName, false, roomName);
+            const roomId = await roomService.createRoom(playerName, isPrivate, roomName);
             modalStateRune.closeModal();
             goto(resolve(`online/lobby/${roomId}`));
         } catch(e) {
@@ -55,6 +57,15 @@
             onchange={(v) => roomName = v}
             placeholder={$t("onlineMenu.roomNamePlaceholder")}
             dataTestId="room-name-input"
+        />
+    </div>
+
+    <div class="field">
+        <ToggleButton
+            label={$t("onlineMenu.privateRoom")}
+            bind:checked={isPrivate}
+            ontoggle={() => (isPrivate = !isPrivate)}
+            dataTestId="private-room-toggle"
         />
     </div>
 

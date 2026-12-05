@@ -92,6 +92,17 @@ export function validateAndNormalizeRemoteState(remoteState: SyncableGameState):
   return true;
 }
 
+export function computeRemainingTurnSeconds(
+  turnDuration: number,
+  turnStartedAt?: number,
+  nowMs: number = Date.now()
+): number {
+  if (turnDuration <= 0) return 0;
+  if (!turnStartedAt || turnStartedAt <= 0) return turnDuration;
+  const elapsedSec = Math.max(0, Math.floor((nowMs - turnStartedAt) / 1000));
+  return Math.max(1, turnDuration - elapsedSec);
+}
+
 export function applyValidatedRemoteState(params: {
   remoteState: SyncableGameState;
   reconciler: GameStateReconciler | null;
@@ -102,7 +113,7 @@ export function applyValidatedRemoteState(params: {
   setPlayerIndex: (idx: number) => void;
   setTurnDuration: (dur: number) => void;
   setApplying: (applying: boolean) => void;
-  onStartTurn: () => void;
+  onStartTurn: (turnStartedAt?: number) => void;
 }): void {
   const { remoteState } = params;
   if (!validateAndNormalizeRemoteState(remoteState)) return;
@@ -124,7 +135,7 @@ export function applyValidatedRemoteState(params: {
   const newPlayerIndex = remoteState.playerState.currentPlayerIndex;
   if (previousPlayerIndex !== newPlayerIndex && !uiState.state.isGameOver && !modalStateRune.state.isOpen) {
     logService.GAME_MODE(`[OnlineGameMode] Turn changed (${previousPlayerIndex} -> ${newPlayerIndex}). Restarting timer.`);
-    params.onStartTurn();
+    params.onStartTurn(remoteState.updatedAt);
   }
   params.setApplying(false);
 }

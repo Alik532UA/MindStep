@@ -23,9 +23,11 @@
 </script>
 
 <button
+  type="button"
   class="settings-expander__toggle-btn"
   class:active={checked}
   class:active-disabled={checked && disabled}
+  aria-pressed={checked}
   onclick={handleClick}
   {disabled}
   data-testid={dataTestId}

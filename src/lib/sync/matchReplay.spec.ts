@@ -10,8 +10,9 @@ vi.mock('#lib/services/logService.svelte.ts', () => ({
 	logService: new Proxy({}, { get: () => () => {} })
 }));
 
-const { MemoryMatchLog, moveKey } = await import('./matchLog');
+const { MemoryMatchLog, moveKey, toTimestampMs } = await import('./matchLog');
 const { replayMatch, initialState, initialCellFromSeed, rulesOf } = await import('./matchReplay');
+const { computeRemainingTurnSeconds } = await import('#lib/game-modes/online/onlineGameHelpers.ts');
 const { GameEngine } = await import('#lib/logic/GameEngine.ts');
 
 import type { MatchMove, MatchSetup } from './matchLog';
@@ -543,5 +544,20 @@ describe('транспорт журналу', () => {
 		off();
 		await log.append({ segment: 0, seq: 1, by: ME, direction: 'up' as never, distance: 1 });
 		expect(calls, 'після відписки знімки не приходять').toBe(1);
+	});
+
+	it('toTimestampMs нормалізує числа й Firestore Timestamp', () => {
+		expect(toTimestampMs(1_700_000_000_000)).toBe(1_700_000_000_000);
+		expect(toTimestampMs({ toMillis: () => 1_700_000_001_500 })).toBe(1_700_000_001_500);
+		expect(toTimestampMs({ seconds: 1_700_000_002 })).toBe(1_700_000_002_000);
+		expect(toTimestampMs(undefined)).toBe(0);
+	});
+
+	it('computeRemainingTurnSeconds зменшує таймер за часом ходу і тримає >= 1с', () => {
+		const now = 1_700_000_050_000;
+		expect(computeRemainingTurnSeconds(30, now - 12_400, now)).toBe(18);
+		expect(computeRemainingTurnSeconds(30, now - 45_000, now)).toBe(1);
+		expect(computeRemainingTurnSeconds(30, 0, now)).toBe(30);
+		expect(computeRemainingTurnSeconds(0, now - 5_000, now)).toBe(0);
 	});
 });
