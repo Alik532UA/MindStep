@@ -1,4 +1,3 @@
-import { get } from 'svelte/store';
 import { gameState } from '#lib/stores/gameState.svelte.ts';
 import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 import { gameModeState } from '#lib/stores/gameModeState.svelte.ts';

@@ -1,12 +1,4 @@
 import { z } from 'zod';
-import { GameSettingsSchema } from './gameSettingsSchema';
-
-const FirestoreTimestampSchema = z.object({
-    seconds: z.number(),
-    nanoseconds: z.number()
-});
-
-const TimestampOrNumber = z.union([z.number(), FirestoreTimestampSchema]);
 
 export const PlayerNameSchema = z.string().min(2).max(20).trim();
 

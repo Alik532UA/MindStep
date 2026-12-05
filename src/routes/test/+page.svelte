@@ -17,10 +17,6 @@
 	let maxScale = 1.8;
 	let duration = 2.5;
 	let maxOpacity = 0.4;
-	let delayBetweenWaves = 0;
-
-	// Реактивний розрахунок затримки для рівномірного розподілу хвиль
-	$: delayBetweenWaves = duration / waveCount;
 </script>
 
 {#if dev}
@@ -149,7 +145,7 @@
 			>
 				<div class="play-icon"><SvgIcons name="piece" /></div>
 
-				{#each Array(waveCount) as _, i (i)}
+				{#each Array.from({ length: waveCount }, (_, idx) => idx) as i (i)}
 					<div
 						class="wave dynamic-wave"
 						style="

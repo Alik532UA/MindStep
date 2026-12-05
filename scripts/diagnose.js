@@ -7,7 +7,6 @@
 
 import { execSync, spawn } from 'child_process';
 import { readFileSync, existsSync } from 'fs';
-import { join } from 'path';
 
 console.log('🔍 Діагностика сайту MindStep...\n');
 

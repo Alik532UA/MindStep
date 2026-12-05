@@ -35,7 +35,7 @@ export class TrainingGameMode extends BaseGameMode {
   }
 
   protected async applyScoreChanges(scoreChanges: ScoreChangesData): Promise<void> {
-    // No specific score changes to apply in training mode
+    void scoreChanges;
   }
 
   async handleNoMoves(playerType: 'human' | 'computer'): Promise<void> {

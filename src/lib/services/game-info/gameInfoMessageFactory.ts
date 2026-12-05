@@ -175,7 +175,6 @@ export function createGameInfoMessage(ctx: GameInfoContext) {
         const previousPlayerIndex =
             (playerState.currentPlayerIndex + playerState.players.length - 1) %
             playerState.players.length;
-        const previousPlayer = playerState.players[previousPlayerIndex];
         const safePreviousPlayer = playerState.players[previousPlayerIndex];
 
         const directionKey = lastPlayerMove.direction.replace(

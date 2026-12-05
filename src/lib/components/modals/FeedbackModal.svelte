@@ -102,7 +102,7 @@
                 expectedResult,
             });
             modalStateRune.closeModal();
-        } catch (e) {
+        } catch {
             isSubmitting = false;
         }
     }

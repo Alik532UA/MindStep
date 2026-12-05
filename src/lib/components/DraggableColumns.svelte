@@ -128,7 +128,7 @@
     }
   }
 
-  function handlePointerUp(e: PointerEvent) {
+  function handlePointerUp() {
     if (isDragging && dragging && dropTargetCol !== null) {
       ondrop?.({ dragging, dragSourceCol, dropTargetCol, dropIndex });
     }
@@ -163,7 +163,7 @@
       {#if columnMode !== "flexible"}
         <b class="dnd-column-header" style="color: #fff;">{col.label}</b>
       {/if}
-      {#each col.items as item, j (item.id)}
+      {#each col.items as item (item.id)}
         <li
           animate:flip={{ duration: 300 }}
           data-testid="widget-card-{item.id}"

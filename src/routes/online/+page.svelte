@@ -13,7 +13,6 @@
   import { PlayerNameSchema } from "#lib/schemas/onlineSchema.ts";
 
   let playerName = $state("");
-  let nameError = $state(false);
 
   onMount(() => {
         const storedName = storageService.get("online_playerName");
@@ -30,11 +29,9 @@
 
         if (result.success) {
                 playerName = result.data;
-                nameError = false;
                 storageService.set("online_playerName", playerName);
                 logService.ui(`[OnlinePage] Player name updated to: ${playerName}`);
         } else {
-                nameError = true;
                 logService.error(`[OnlinePage] Invalid player name: ${newName}`);
         }
   }

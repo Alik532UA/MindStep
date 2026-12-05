@@ -64,8 +64,8 @@
   role="grid"
   tabindex="-1"
 >
-      {#each Array(boardSize) as _, rowIdx (rowIdx)}
-      {#each Array(boardSize) as _, colIdx (colIdx)}
+      {#each Array.from({ length: boardSize }, (_, i) => i) as rowIdx (rowIdx)}
+      {#each Array.from({ length: boardSize }, (_, i) => i) as colIdx (colIdx)}
         <button 
           class="input-cell" 
           data-row={rowIdx}

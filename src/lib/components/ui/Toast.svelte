@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { fly, fade } from "svelte/transition";
+    import { fly } from "svelte/transition";
     import { t } from "#lib/i18n/typedI18n.ts";
     import type { TranslationKey } from "#lib/types/i18n.ts";
     import type { Notification } from "#lib/types/notification.ts";

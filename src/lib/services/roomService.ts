@@ -2,7 +2,6 @@ import { logService } from "./logService.svelte";
 import type { Room, RoomSummary, OnlinePlayer } from '#lib/types/online.ts';
 import type { GameSettingsState } from '#lib/stores/gameSettingsTypes.ts';
 import { defaultGameSettings } from '#lib/stores/gameSettingsDefaults.ts';
-import { v4 as uuidv4 } from 'uuid';
 import { chatService, type ChatMessage } from './chatService';
 import { roomSessionService } from './room/roomSessionService';
 import { roomPlayerService } from './room/roomPlayerService';

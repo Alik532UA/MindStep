@@ -6,7 +6,6 @@
 
     interface Props {
         confirmDisabled?: boolean;
-        blockModeEnabled?: boolean;
         isVoiceSupported?: boolean;
         disabled?: boolean;
         isIos?: boolean;
@@ -17,7 +16,6 @@
 
     let {
         confirmDisabled = false,
-        blockModeEnabled = false,
         isVoiceSupported = false,
         disabled = false,
         isIos = false,

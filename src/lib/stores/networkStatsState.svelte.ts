@@ -94,7 +94,7 @@ class NetworkStatsStateRune {
     private estimateSize(obj: unknown): number {
         try {
             return new TextEncoder().encode(JSON.stringify(obj)).length;
-        } catch (e) {
+        } catch {
             return 0;
         }
     }

@@ -13,8 +13,8 @@
 </script>
 
 <div class="effects-layer" style="--board-size: {boardSize}">
-  {#each Array(boardSize) as _, rowIdx (rowIdx)}
-    {#each Array(boardSize) as _, colIdx (colIdx)}
+  {#each Array.from({ length: boardSize }, (_, i) => i) as rowIdx (rowIdx)}
+    {#each Array.from({ length: boardSize }, (_, i) => i) as colIdx (colIdx)}
       {@const blocked = isCellBlocked(rowIdx, colIdx, visualCellVisitCounts, gameSettings)}
       {@const damageClass = getDamageClass(rowIdx, colIdx, visualCellVisitCounts, gameSettings)}
       <div 

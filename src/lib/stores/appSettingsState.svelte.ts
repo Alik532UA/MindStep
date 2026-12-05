@@ -27,7 +27,7 @@ function loadAppSettings(): AppSettingsState {
         };
 
         const filteredSettings = Object.fromEntries(
-            Object.entries(rawSettings).filter(([_, v]) => v !== null)
+            Object.entries(rawSettings).filter((entry) => entry[1] !== null)
         );
 
         const result = AppSettingsSchema.safeParse(filteredSettings);
@@ -80,12 +80,12 @@ class AppSettingsStateRune {
     get state() { return this._state; }
     set state(value: AppSettingsState) { 
         this._state = value;
-        this.sync(value);
+        this.sync();
     }
 
     update(fn: (s: AppSettingsState) => AppSettingsState) {
         this._state = fn(this._state);
-        this.sync(this._state);
+        this.sync();
     }
 
     updateSettings(newSettings: Partial<AppSettingsState>) {
@@ -94,7 +94,7 @@ class AppSettingsStateRune {
             this.startThemeShift();
         }
         this._state = { ...this._state, ...newSettings };
-        this.sync(this._state);
+        this.sync();
     }
 
     /**
@@ -153,13 +153,10 @@ class AppSettingsStateRune {
 
     reset() {
         this._state = { ...defaultAppSettings };
-        this.sync(this._state);
+        this.sync();
     }
 
-    private sync(settings: AppSettingsState) {
-        if (isBrowser) {
-            // Тепер синхронізація відбувається автоматично через $effect у конструкторі
-        }
+    private sync() {
         this.notifySubscribers();
     }
 

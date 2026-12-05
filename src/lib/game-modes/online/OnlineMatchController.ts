@@ -97,7 +97,7 @@ export class OnlineMatchController {
         // FIX: Перевірка запитів на завершення (Cash Out)
         if (state.finishRequests) {
             // Знаходимо ID гравця, який ініціював завершення
-            const initiatorEntry = Object.entries(state.finishRequests).find(([_, requested]) => requested);
+            const initiatorEntry = Object.entries(state.finishRequests).find((entry) => entry[1]);
 
             if (initiatorEntry) {
                 const [initiatorId] = initiatorEntry;

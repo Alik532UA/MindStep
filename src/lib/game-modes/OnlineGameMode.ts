@@ -8,7 +8,7 @@ import { playerState } from '#lib/stores/playerState.svelte.ts';
 import { scoreState } from '#lib/stores/scoreState.svelte.ts';
 import { uiState } from '#lib/stores/uiState.svelte.ts';
 import { gameEventBus } from '#lib/services/gameEventBus.ts';
-import type { IGameStateSync, GameStateSyncEvent, SyncableGameState } from '#lib/sync/gameStateSync.interface.ts';
+import type { GameStateSyncEvent, SyncableGameState } from '#lib/sync/gameStateSync.interface.ts';
 import { createMatchLogGameStateSync, type MatchLogGameStateSync } from '#lib/sync/MatchLogGameStateSync.ts';
 import type { ScoreChangesData } from '#lib/types/gameMove.ts';
 import { roomService } from '#lib/services/roomService.ts';
@@ -433,7 +433,7 @@ export class OnlineGameMode extends BaseGameMode {
     }
   }
 
-  async voteToFinish(reasonKey?: string): Promise<void> {
+  async voteToFinish(): Promise<void> {
     if (this.stateSync && this.myPlayerId) {
       logService.GAME_MODE(`[OnlineGameMode] Requesting finish (Cash Out).`);
       await this.stateSync.updateFinishRequest(this.myPlayerId, true);

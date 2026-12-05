@@ -23,7 +23,7 @@
 
   <CenterPlayButton onPlay={handlePlay} />
 
-  <HamburgerMenu onPlay={handlePlay} onFeedback={handleFeedback} />
+  <HamburgerMenu />
 </div>
 
 <style>

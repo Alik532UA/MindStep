@@ -280,7 +280,6 @@ describe('розмір файлів — ратчет, а не число в пр
 		'src/lib/sync/MatchLogGameStateSync.ts': 293,
 		'src/lib/stores/gameSettingsPresets.ts': 273,
 		'src/lib/services/game-info/gameInfoMessageFactory.ts': 258,
-		'src/lib/services/userActionService.ts': 251,
 		// Компоненти понад орієнтир: розмітка + стилі в одному файлі.
 		'src/lib/components/ErrorBoundary.svelte': 419,
 		'src/lib/components/modals/GameOverContent.svelte': 371,

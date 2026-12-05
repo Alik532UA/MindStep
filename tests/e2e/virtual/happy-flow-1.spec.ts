@@ -3,7 +3,7 @@ import { setBoardSize, startNewGame, setBlockMode, BlockModeState, makeMove, get
 
 test.describe('хепі флоу', () => {
 
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async () => {
     // await startNewGame(page);
     // await setBoardSize(page, 2);
   });

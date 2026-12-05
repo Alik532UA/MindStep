@@ -154,7 +154,7 @@ export class OnlinePresenceManager {
                 Object.entries(statuses).forEach(([playerId, status]) => {
                     if (playerId !== this.config.myPlayerId) {
                         if (status.state === 'offline') {
-                            this.triggerDisconnect(playerId, status.last_changed);
+                            this.triggerDisconnect(playerId);
                         } else if (status.state === 'online') {
                             this.triggerReconnect(playerId);
                         }
@@ -164,7 +164,7 @@ export class OnlinePresenceManager {
         );
     }
 
-    private triggerDisconnect(playerId: string, timestamp: number): void {
+    private triggerDisconnect(playerId: string): void {
         const players = this.config.getPlayers();
         const player = players.find(p => p.id === playerId);
 
@@ -212,14 +212,14 @@ export class OnlinePresenceManager {
 
             if (p.isDisconnected) {
                 if (!isRtOnline) {
-                    this.triggerDisconnect(p.id, ensureNumber(p.disconnectStartedAt) || Date.now());
+                    this.triggerDisconnect(p.id);
                 } else {
                     this.triggerReconnect(p.id);
                 }
             } else if (isRtOffline) {
                 // Якщо впав сам хост, у Firestore його isDisconnected може лишатися false:
                 // не даємо черговому snapshot-у стерти офлайн-сигнал RTDB.
-                this.triggerDisconnect(p.id, ensureNumber(rtStatus.last_changed) || Date.now());
+                this.triggerDisconnect(p.id);
             } else {
                 this.triggerReconnect(p.id);
             }

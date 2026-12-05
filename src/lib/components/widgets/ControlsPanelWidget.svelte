@@ -1,7 +1,6 @@
 <script lang="ts">
   import { userActionService } from "#lib/services/userActionService.ts";
   import { t } from "#lib/i18n/typedI18n.ts";
-  import { gameSettingsState } from "#lib/stores/gameSettingsState.svelte.ts";
   import { derivedState } from "#lib/stores/derivedState.svelte.ts";
   import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
   import DirectionControls from "./DirectionControls.svelte";
@@ -140,7 +139,6 @@ ${generalLogs}`;
     <DirectionControls
       distanceRows={derivedState.distanceRows}
       isPlayerTurn={derivedState.isPlayerTurn}
-      blockModeEnabled={gameSettingsState.state.blockModeEnabled}
       isConfirmDisabled={derivedState.isConfirmButtonDisabled}
       {centerInfoProps}
       {isMoveInProgress}

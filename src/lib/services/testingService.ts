@@ -19,7 +19,6 @@ import { timerState } from '#lib/stores/timerState.svelte.ts';
 import { uiState } from '#lib/stores/uiState.svelte.ts';
 import { uiEffectsState } from '#lib/stores/uiEffectsState.svelte.ts';
 import { replayAutoPlayState } from '#lib/stores/replayAutoPlayState.svelte.ts';
-import { initialUIState } from '#lib/types/uiState.ts';
 import { defaultGameSettings } from '#lib/stores/gameSettingsDefaults.ts';
 
 /**

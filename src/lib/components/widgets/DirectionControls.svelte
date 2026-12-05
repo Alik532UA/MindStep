@@ -21,7 +21,6 @@
     selectedDistance?: number | null;
     distanceRows?: number[][];
     isPlayerTurn?: boolean;
-    blockModeEnabled?: boolean;
     centerInfoProps: CenterInfoState;
     isConfirmDisabled?: boolean;
     ondirection?: (dir: MoveDirectionType) => void;
@@ -37,7 +36,6 @@
     selectedDistance = null,
     distanceRows = [],
     isPlayerTurn = false,
-    blockModeEnabled = false,
     centerInfoProps,
     isConfirmDisabled = false,
     ondirection,
@@ -172,7 +170,6 @@
 
   <ActionButtons
     confirmDisabled={confirmButtonBlocked}
-    {blockModeEnabled}
     {isVoiceSupported}
     disabled={visuallyDisabled}
     {isIos}

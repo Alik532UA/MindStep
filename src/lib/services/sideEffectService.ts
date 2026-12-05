@@ -2,7 +2,6 @@
 import { navigationService } from './navigationService';
 import { speakText, speakMove } from './speechService';
 import { modalService } from './modalService';
-import { gameEventBus } from './gameEventBus';
 import { logService } from "./logService.svelte";
 import { storageService } from './storage';
 import type { MoveDirectionType } from '#lib/models/Piece.ts';

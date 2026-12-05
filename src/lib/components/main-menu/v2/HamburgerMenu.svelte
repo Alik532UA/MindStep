@@ -4,13 +4,6 @@
     import { logService } from "#lib/services/logService.svelte.ts";
     import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
 
-    interface Props {
-        onPlay: () => void;
-        onFeedback: () => void;
-    }
-
-    let { onPlay, onFeedback }: Props = $props();
-
     function openMenu() {
         logService.action('Click: "Open Hamburger Menu"');
         modalStateRune.open("hamburger-menu-modal");

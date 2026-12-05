@@ -1,7 +1,6 @@
 <script lang="ts">
   import { t } from "#lib/i18n/typedI18n.ts";
   import type { TranslationKey } from "#lib/types/i18n.ts";
-  import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
   import { onMount, onDestroy } from "svelte";
   import { logService } from "#lib/services/logService.svelte.ts";
   import StyledButton from "#lib/components/ui/StyledButton.svelte";

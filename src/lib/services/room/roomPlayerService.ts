@@ -4,7 +4,6 @@ import { logService } from "#lib/services/logService.svelte.ts";
 import type { OnlinePlayer, Room } from '#lib/types/online.ts';
 import { roomSessionService } from './roomSessionService';
 import { networkStatsState } from '#lib/stores/networkStatsState.svelte.ts';
-import { roomFirestoreService } from './roomFirestoreService';
 import { presenceService } from '#lib/services/presenceService.ts';
 import { activityStamp } from './roomLifetime';
 

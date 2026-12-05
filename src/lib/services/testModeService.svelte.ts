@@ -23,7 +23,8 @@ export function initializeTestModeSync() {
           if (uiState.state.testModeOverrides) {
             logService.testMode('[testModeService] Test mode disabled, clearing overrides.');
             uiState.update(s => {
-              const { testModeOverrides, ...rest } = s;
+              const rest = { ...s };
+              delete rest.testModeOverrides;
               return rest;
             });
           }

@@ -29,7 +29,7 @@
     }: Props = $props();
 
     // Обробник для scrubbable
-    function handleScrubInput(val: number) {
+    function handleScrubInput() {
         // Опціонально для live update
     }
 

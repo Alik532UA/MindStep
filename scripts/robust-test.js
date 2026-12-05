@@ -1,7 +1,6 @@
 
 import { spawnSync } from 'child_process';
 import fs from 'fs';
-import path from 'path';
 
 const TEMP_REPORT = 'test-results-robust.json';
 const POINTS_TO_WIN = 3; 

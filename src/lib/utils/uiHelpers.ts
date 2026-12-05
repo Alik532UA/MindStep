@@ -1,8 +1,6 @@
 import { modalStateRune } from '#lib/stores/modalState.svelte.ts';
 import { logService } from "#lib/services/logService.svelte.ts";
 import { clearCache } from '#lib/utils/cacheManager.ts';
-import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import GameModeModal from '#lib/components/GameModeModal.svelte';
 import FAQModal from '#lib/components/FAQModal.svelte';
 import SimpleModalContent from '#lib/components/modals/SimpleModalContent.svelte';

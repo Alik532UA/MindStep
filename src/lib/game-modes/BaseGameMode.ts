@@ -108,9 +108,7 @@ export abstract class BaseGameMode implements IGameMode {
   }
 
   // Змінено з abstract на virtual
-  protected async applyScoreChanges(scoreChanges: ScoreChangesData): Promise<void> {
-    // Default implementation: do nothing (override in specific modes if needed)
-  }
+  protected async applyScoreChanges(scoreChanges: ScoreChangesData): Promise<void> { void scoreChanges; }
 
   /**
    * Скидає стан дошки для продовження гри після "немає ходів".

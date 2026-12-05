@@ -20,7 +20,6 @@
     visualPosition: { row: number; col: number };
     showPiece: boolean;
     // Колбеки для дій
-    oncellClick?: (data: { event: MouseEvent; row: number; col: number }) => void;
     oncellRightClick?: (data: { event: MouseEvent; row: number; col: number }) => void;
     customLayers?: import("svelte").Snippet;
   }
@@ -33,7 +32,6 @@
     showMoves,
     visualPosition,
     showPiece,
-    oncellClick,
     oncellRightClick,
     customLayers
   }: Props = $props();

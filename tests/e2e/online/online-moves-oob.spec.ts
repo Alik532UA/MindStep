@@ -3,7 +3,7 @@ import { clearFirestore, createOnlineRoom, joinOnlineRoom, setupTestEnvironment 
 
 test.describe('Онлайн мультиплеєр: Вихід за межі (OOB)', { tag: '@OM' }, () => {
   
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async () => {
     await clearFirestore();
   });
 

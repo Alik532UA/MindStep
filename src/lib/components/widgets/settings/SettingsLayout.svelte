@@ -1,7 +1,6 @@
 <script lang="ts">
     import { columnStyleState } from "#lib/stores/columnStyleState.svelte.ts";
     import { layoutState } from "#lib/stores/layoutState.svelte.ts";
-    import { logService } from "#lib/services/logService.svelte.ts";
     import { t } from "#lib/i18n/typedI18n.ts";
     import { blurOnClick } from "#lib/utils/actions.ts";
     import { customTooltip } from "#lib/actions/customTooltip.js";

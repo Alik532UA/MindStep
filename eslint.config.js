@@ -93,7 +93,7 @@ export default ts.config(
 			// `warn` нічого не ламає (у lint немає --max-warnings), але число
 			// тепер видно в кожному прогоні. Більшість — параметри обробників
 			// подій, які прибираються поштучно.
-			'@typescript-eslint/no-unused-vars': 'warn',
+			'@typescript-eslint/no-unused-vars': 'error',
 
 			// 166 знахідок (було 199 → 167; заміряно `npx eslint . -f json` 2026-08-20).
 			// `warn`, а не `off`: гейт не червоніє (у lint немає --max-warnings),
@@ -132,7 +132,7 @@ export default ts.config(
 			// 28 знахідок. SEO-v8 § 1.5: resolve() типізований проти списку
 			// реальних маршрутів, тож помилка в адресі стає помилкою компіляції.
 			// `warn`, бо заміна міняє навігацію, а перевірити її можна лише руками.
-			'svelte/no-navigation-without-resolve': 'warn',
+			'svelte/no-navigation-without-resolve': 'error',
 
 			// 15 знахідок (було 31). `warn`: SVELTE-UI-v8 § 1.5 — each без ключа
 			// перебудовує DOM замість переставляння, і це видно на списках

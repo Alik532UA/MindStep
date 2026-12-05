@@ -1,5 +1,5 @@
 import { test, expect } from '../fixtures';
-import { startNewGame, makeFirstMove, GameMode } from '../../utils';
+import { startNewGame, makeFirstMove } from '../../utils';
 
 test.describe('Модальне вікно підтвердження зміни розміру дошки', { tag: '@BRM' }, () => {
   test.beforeEach(async ({ page }) => {

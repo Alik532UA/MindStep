@@ -3,10 +3,7 @@
     import { onDestroy, onMount } from "svelte";
     import { roomPlayerService } from "#lib/services/room/roomPlayerService.ts";
     import { navigationService } from "#lib/services/navigationService.ts";
-    import { 
-        reconnectionState, 
-        type DisconnectedPlayer 
-    } from "#lib/stores/reconnectionState.svelte.ts";
+    import { reconnectionState } from "#lib/stores/reconnectionState.svelte.ts";
 
     const rState = $derived(reconnectionState.state);
     let players = $derived(rState.players);

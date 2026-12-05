@@ -164,7 +164,7 @@ function safeStringify(args: any[]): string {
             },
             2,
           );
-        } catch (e) {
+        } catch {
           return "[Complex Object]";
         }
       }

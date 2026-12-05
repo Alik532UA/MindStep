@@ -31,7 +31,6 @@
     // визначенням, далі меню відкриває й закриває користувач. `untrack`
     // говорить це компілятору явно.
     let isOpen = $state(untrack(() => startOpen));
-    let isMounted = $state(false);
 
     // Determine orientation based on position
     const isVertical = $derived(position === "left" || position === "right");
@@ -47,7 +46,6 @@
                 isOpen = savedState === "true";
             }
         }
-        isMounted = true;
     });
 
     function toggle() {

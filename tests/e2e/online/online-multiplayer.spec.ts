@@ -31,7 +31,7 @@ test.describe('Онлайн мультиплеєр', { tag: '@OM' }, () => {
     await clearFirestore();
   });
 
-  test('Створення кімнати та приєднання другого гравця', { tag: ['@done', '@OM-1'] }, async ({ browser }, testInfo) => {
+  test('Створення кімнати та приєднання другого гравця', { tag: ['@done', '@OM-1'] }, async ({ browser }) => {
     const context1 = await browser.newContext();
     await blockAnalytics(context1);
     const context2 = await browser.newContext();

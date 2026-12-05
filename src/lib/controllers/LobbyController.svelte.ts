@@ -1,6 +1,6 @@
 import { roomLobbyService } from '../services/room/roomLobbyService';
 import { logService } from "../services/logService.svelte";
-import { type OnlineRoom, OnlineRoomSchema, type OnlinePlayer } from '../schemas/onlineSchema';
+import { type OnlineRoom, type OnlinePlayer } from '../schemas/onlineSchema';
 import { authService } from '../services/authService';
 import { storageService } from '../services/storage';
 import { roomService } from '../services/roomService';
@@ -156,10 +156,6 @@ export class LobbyController {
             ...this.myPlayer,
             ...data
         });
-    }
-
-    handleNavigation(to: any) {
-        // Логіка обробки навігації
     }
 
     leave() {

@@ -29,7 +29,7 @@ export class OnlineGameEventManager {
     public setupSubscriptions() {
         // 1. Settings Sync
         this.subscriptions.push(
-            gameSettingsState.subscribe(settings => {
+            gameSettingsState.subscribe(() => {
                 if (!this.callbacks.isApplyingRemoteState() && this.roomId) {
                     this.callbacks.onSyncSettings();
                 }

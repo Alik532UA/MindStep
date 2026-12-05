@@ -7,8 +7,8 @@
 </script>
 
 <div class="static-grid" style="--board-size: {boardSize}">
-  {#each Array(boardSize) as _, rowIdx (rowIdx)}
-    {#each Array(boardSize) as _, colIdx (colIdx)}
+  {#each Array.from({ length: boardSize }, (_, i) => i) as rowIdx (rowIdx)}
+    {#each Array.from({ length: boardSize }, (_, i) => i) as colIdx (colIdx)}
       <div
         class="board-cell"
         class:light={(rowIdx + colIdx) % 2 === 0}

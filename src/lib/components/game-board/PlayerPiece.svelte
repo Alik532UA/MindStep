@@ -1,6 +1,5 @@
 <script lang="ts">
   import { logService } from "#lib/services/logService.svelte.ts";
-  import SvgIcons from "../SvgIcons.svelte";
   import NotoEmoji from "../NotoEmoji.svelte";
 
   interface Props {

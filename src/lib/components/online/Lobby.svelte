@@ -8,7 +8,6 @@
     import LobbySettings from "./lobby/LobbySettings.svelte";
     import ChatWidget from "./ChatWidget.svelte";
     import StyledButton from "#lib/components/ui/StyledButton.svelte";
-    import { beforeNavigate } from "$app/navigation";
     import { fly, fade } from "svelte/transition";
     import type { Room, OnlinePlayer } from "#lib/types/online.ts";
     import type { TranslationKey } from "#lib/types/i18n.ts";
@@ -21,12 +20,6 @@
 
     onMount(() => {
         lobbyController.initialize(roomId);
-    });
-
-    beforeNavigate(({ to, shallow, type }) => {
-        if (shallow && type === 'goto') return;
-
-        lobbyController.handleNavigation(to);
     });
 
     onDestroy(() => {

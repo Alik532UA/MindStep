@@ -1,5 +1,5 @@
 
-import { test, expect, type Page, type Locator } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 /**
  * Встановлює глобальні прапорці тестування та налаштовує перехоплення логів.

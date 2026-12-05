@@ -3,7 +3,6 @@ import { modalStateRune } from '#lib/stores/modalState.svelte.ts';
 import { gameModeService } from './gameModeService';
 import { logService } from "./logService.svelte";
 import type { Direction } from '#lib/utils/gameUtils.ts';
-import { navigationService } from './navigationService';
 import type { GameModePreset } from '#lib/stores/gameSettingsTypes.ts';
 import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 import { endGameService } from './endGameService';

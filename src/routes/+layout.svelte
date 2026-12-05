@@ -5,8 +5,7 @@
 	import { initAnalytics, trackPageView } from "#lib/services/analyticsService.ts";
 	import { webVitals } from "#lib/controllers/webVitals.svelte.ts";
 	import { versionState } from "#lib/stores/versionState.svelte.ts";
-	import { onMount, onDestroy } from "svelte";
-	import { get } from "svelte/store";
+	import { onMount } from "svelte";
 	import { resolve } from "$app/paths";
 	import ReloadPrompt from "#lib/components/pwa/ReloadPrompt.svelte";
 	import { clearCache } from "#lib/utils/cacheManager.js";
@@ -57,9 +56,6 @@
 
 	const APP_VERSION_KEY = "app_version";
 
-	let testModeEnabled = false;
-	let unsubscribeTestMode: () => void;
-
 	onMount(() => {
 		const onRejection = (e: PromiseRejectionEvent) =>
 			logService.error(`[UnhandledRejection] ${String(e.reason)}`);
@@ -86,10 +82,6 @@
 		};
 		window.addEventListener("click", unlockAudio);
 		window.addEventListener("touchstart", unlockAudio);
-
-		unsubscribeTestMode = testModeState.subscribe((state) => {
-			testModeEnabled = state.isEnabled;
-		});
 
 		// Subscribe to version changes to update stored version
 		const unsubscribeVersion = versionState.subscribe((versionInfo) => {
@@ -181,10 +173,6 @@
 			appInitializationService.cleanup();
 			unsubscribeVersion();
 		};
-	});
-
-	onDestroy(() => {
-		if (unsubscribeTestMode) unsubscribeTestMode();
 	});
 
 	let isAbandonedModalOpen = false;

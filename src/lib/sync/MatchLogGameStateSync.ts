@@ -18,7 +18,6 @@ import { computeSideState, type ComputedSideState, type RawSideDoc } from './sid
 import type {
 	IGameStateSync,
 	SyncableGameState,
-	SyncMoveData,
 	GameStateSyncCallback,
 	GameStateSyncEvent,
 	VoteType
@@ -335,7 +334,7 @@ export class MatchLogGameStateSync implements IGameStateSync {
 	 * Історичний метод інтерфейсу. У моделі журналу хід дописує `appendMove`, і
 	 * окремої «копії ходу» більше не існує — вона й була дублюванням.
 	 */
-	async pushMove(_moveData: SyncMoveData): Promise<void> {
+	async pushMove(): Promise<void> {
 		/* нічого: журнал уже містить хід */
 	}
 

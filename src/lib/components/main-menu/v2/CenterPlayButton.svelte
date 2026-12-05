@@ -26,7 +26,7 @@
         </div>
 
         <!-- Хвилі анімації -->
-        {#each Array(waveCount) as _, i (i)}
+        {#each Array.from({ length: waveCount }, (_, idx) => idx) as i (i)}
             <div
                 class="wave"
                 style="

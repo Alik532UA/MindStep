@@ -1,6 +1,5 @@
 import { getFirestoreDb } from './firebaseService';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { get } from 'svelte/store';
 import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 import { playerState } from '#lib/stores/playerState.svelte.ts';
 import { versionState } from '#lib/stores/versionState.svelte.ts';

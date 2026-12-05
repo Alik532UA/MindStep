@@ -59,7 +59,7 @@ ${stack ? `\nStack:\n${stack}` : ""}
                 copyButtonText = "📋 Копіювати";
                 copySuccess = false;
             }, 2000);
-        } catch (err) {
+        } catch {
             copyButtonText = "❌ Помилка копіювання";
             setTimeout(() => {
                 copyButtonText = "📋 Копіювати";

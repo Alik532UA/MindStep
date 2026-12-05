@@ -1,5 +1,5 @@
-import { test, expect } from '../fixtures';
-import { startNewGame, makeFirstMove, GameMode } from '../../utils';
+import { test } from '../fixtures';
+import { startNewGame, makeFirstMove } from '../../utils';
 
 test.describe('Ігровий процес', () => {
   test('Користувач може почати гру проти комп\'ютера і зробити хід', { tag: ['@done', '@GF-1'] }, async ({ page }) => {
