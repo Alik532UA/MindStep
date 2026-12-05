@@ -15,21 +15,20 @@
 
 ### Вимоги
 
-*   [Node.js](https://nodejs.org/) (версія 18+)
+*   [Node.js](https://nodejs.org/) (версія 24+)
 *   `npm` або `pnpm`
 
 ### Установка та запуск
 
 1.  Клонуйте репозиторій.
 2.  Встановіть залежності: `npm install`
-3.  Запустіть у режимі розробки: `npm run dev`
-4.  Відкрийте `http://localhost:5173`.
+3.  Запустіть у режимі розробки: `npm run dev` (для Vite dev-сервера — типово `http://localhost:5173`, або порти **5399** / **5373** у конфігураціях агента та E2E)
 
 ## 🏗️ Архітектура
 
-Проєкт побудований на **SvelteKit** та використовує гібридну систему стану:
-- **Svelte 5 Runes ($state, $derived):** Основне джерело правди (SSoT) для ігрової логіки.
-- **Bridge Pattern:** Спеціальні стори (`.svelte.ts`), що надають сумісність зі Svelte 4 компонентами.
+Проєкт побудований на **SvelteKit 3** та **Svelte 5** із виключно рунною реактивністю:
+- **Svelte 5 Runes (`$state`, `$derived`):** Єдина система стану (SSoT) у модулях `*.svelte.ts` (імпорт `svelte/store` для нового коду заборонений ESLint).
+- **Сервіси та контролери:** Логіка режимів (`LocalGameController.svelte.ts`, `OnlineMatchController.ts`) відділена від UI.
 
 ### Ключові принципи
 - **Розділення логіки та візуалізації:** Ігровий рушій (`GameEngine.ts`) та `center-info` працюють миттєво, не чекаючи завершення анімацій на дошці.
@@ -42,7 +41,7 @@
 Керує відображенням модальних вікон. Підтримує кастомні компоненти та пресети (GameOver, BoardResize).
 
 ```typescript
-import { modalService } from '$lib/services/modalService';
+import { modalService } from '#lib/services/modalService.ts';
 
 // Відкрити стандартне модальне вікно через SimpleModalContent
 modalService.showModal({
@@ -60,11 +59,11 @@ modalService.showModal({
 modalService.closeModal();
 ```
 
-### logService
+### `logService.svelte.ts`
 Категоризоване логування з підтримкою сесійних звітів.
 
 ```typescript
-import { logService } from '$lib/services/logService';
+import { logService } from '#lib/services/logService.svelte.ts';
 
 logService.logicMove('Player moved to', { row: 1, col: 2 });
 logService.score('New score updated');
@@ -86,7 +85,7 @@ const report = logService.getLogReport();
 Про переїзд на власний домен — [CUSTOM-DOMAIN-v10.md](../../sveltekit-canon/selection_criteria/v10/ops/CUSTOM-DOMAIN-v10.md). Окремо: тут деплой іде через `peaceiris/actions-gh-pages`, який **перезаписує гілку публікації**, тож за власного домену знадобився б `static/CNAME` — інакше прив'язка злетить після першого ж деплою.
 
 ```typescript
-import { speakText, speakMove } from '$lib/services/speechService';
+import { speakText, speakMove } from '#lib/services/speechService.ts';
 
 // Озвучити довільний текст
 speakText('Ваш хід', 'uk', null);
@@ -95,15 +94,15 @@ speakText('Ваш хід', 'uk', null);
 speakMove({ direction: 'up', distance: 1 }, 'uk', null);
 ```
 
-## 📊 Стори (Stores)
+## 📊 Стан (Runes `.svelte.ts`)
 
-| Store | Тип | Опис |
+| Модуль | Тип | Опис |
 | :--- | :--- | :--- |
-| `boardStore` | Bridge / Rune | Стан дошки, позиція фішки, історія ходів. |
-| `playerStore` | Bridge / Rune | Список гравців та поточний хід. |
-| `gameSettingsState` | Rune | Налаштування гри та пресети складності. |
-| `uiStateStore` | Rune | Стан інтерфейсу та завантаження. |
-| `modalStore` | Rune | Стан та вміст поточного модального вікна. |
+| `boardState.svelte.ts` | Rune | Стан дошки, позиція фішки, історія ходів. |
+| `playerState.svelte.ts` | Rune | Список гравців та поточний хід. |
+| `gameSettingsState.svelte.ts` | Rune | Налаштування гри та пресети складності. |
+| `uiState.svelte.ts` | Rune | Стан інтерфейсу та завантаження. |
+| `modalState.svelte.ts` | Rune | Стан та вміст поточного модального вікна. |
 
 ## 🧪 Тестування
 
