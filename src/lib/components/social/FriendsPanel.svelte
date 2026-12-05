@@ -3,7 +3,8 @@
 	import { locale } from 'svelte-i18n';
 	import StyledButton from '#lib/components/ui/StyledButton.svelte';
 	import Avatar from './Avatar.svelte';
-	import Flag from './Flag.svelte';
+	import SocialFollowList from './SocialFollowList.svelte';
+	import SocialEmailSearch from './SocialEmailSearch.svelte';
 	import { socialState } from '#lib/stores/socialState.svelte.ts';
 	import { AVATAR_COLORS, AVATAR_ICONS, formatAvatar, parseAvatar } from '#lib/config/avatars.ts';
 	import { countriesByName } from '#lib/config/countries.ts';
@@ -44,7 +45,6 @@
 	let name = $state('');
 	let avatar = $state('user:teal');
 	let country = $state('');
-	let queryEmail = $state('');
 	let saved = $state(false);
 	let loaded = $state(false);
 
@@ -181,120 +181,32 @@
 		</button>
 	{/each}
 
-	<!-- ПОШУК: лише за точною поштою. -->
-	<h4 class="friends__title">{$t('social.searchTitle')}</h4>
-	<p class="friends__hint">{$t('social.searchHint')}</p>
-	<div class="friends__row">
-		<input
-			class="friends__input"
-			type="email"
-			bind:value={queryEmail}
-			placeholder={$t('social.searchPlaceholder')}
-			data-testid="friends-search-input"
-		/>
-		<StyledButton
-			variant="default"
-			onclick={() => void socialState.search(queryEmail)}
-			dataTestId="friends-search-btn"
-		>
-			{$t('social.searchBtn')}
-		</StyledButton>
-	</div>
+	<SocialEmailSearch {uid} />
 
-	{#if socialState.found.length === 0}
-		<p class="friends__hint" data-testid="friends-nobody-hint">{$t('social.nobody')}</p>
-	{:else}
-		<ul class="friends__list" data-testid="friends-found-list">
-			{#each socialState.found as person (person.uid)}
-				<li class="friends__item" data-testid="friends-found-{person.uid}-row">
-					<Avatar avatar={person.avatar} />
-					<Flag code={person.country} />
-					<span class="friends__who">{person.displayName}</span>
-					{#if person.uid !== uid}
-						<StyledButton
-							variant={socialState.follows(person.uid) ? 'default' : 'primary'}
-							size="small"
-							onclick={() =>
-								socialState.follows(person.uid)
-									? void socialState.remove(uid, person.uid)
-									: void socialState.add(uid, person.uid)}
-							dataTestId="friends-follow-{person.uid}-btn"
-						>
-							{socialState.follows(person.uid) ? $t('social.unfollow') : $t('social.follow')}
-						</StyledButton>
-					{/if}
-				</li>
-			{/each}
-		</ul>
-	{/if}
+	<SocialFollowList
+		title={$t('social.followingTitle')}
+		emptyHint={$t('social.followingNone')}
+		emptyTestId="friends-following-none-hint"
+		listTestId="friends-following-list"
+		rowTestIdPrefix="friends-following"
+		actionTestIdPrefix="friends-drop"
+		actionLabel={$t('social.unfollow')}
+		showMutualBadgeTestId={true}
+		entries={socialState.following}
+		onAction={(targetUid) => void socialState.remove(uid, targetUid)}
+	/>
 
-	{#if socialState.error}
-		<p class="friends__error" role="alert" data-testid="friends-error-text">
-			{socialState.error === 'permission-denied'
-				? $t('social.errorNotAllowed')
-				: $t('social.errorOther')}
-		</p>
-	{/if}
-
-	<!-- МОЇ ПІДПИСКИ. Взаємні позначені: саме вони й є друзі. -->
-	<h4 class="friends__title">{$t('social.followingTitle')}</h4>
-	{#if socialState.following.length === 0}
-		<p class="friends__hint" data-testid="friends-following-none-hint">
-			{$t('social.followingNone')}
-		</p>
-	{:else}
-		<ul class="friends__list" data-testid="friends-following-list">
-			{#each socialState.following as entry (entry.profile.uid)}
-				<li class="friends__item" data-testid="friends-following-{entry.profile.uid}-row">
-					<Avatar avatar={entry.profile.avatar} />
-					<Flag code={entry.profile.country} />
-					<span class="friends__who">{entry.profile.displayName}</span>
-					{#if entry.mutual}
-						<span class="friends__badge" data-testid="friends-mutual-{entry.profile.uid}-badge">
-							{$t('social.mutual')}
-						</span>
-					{/if}
-					<StyledButton
-						variant="default"
-						size="small"
-						onclick={() => void socialState.remove(uid, entry.profile.uid)}
-						dataTestId="friends-drop-{entry.profile.uid}-btn"
-					>
-						{$t('social.unfollow')}
-					</StyledButton>
-				</li>
-			{/each}
-		</ul>
-	{/if}
-
-	<!-- ХТО ПІДПИСАНИЙ НА МЕНЕ: звідси ж і «прибрати». -->
-	<h4 class="friends__title">{$t('social.followersTitle')}</h4>
-	{#if socialState.followers.length === 0}
-		<p class="friends__hint" data-testid="friends-followers-none-hint">
-			{$t('social.followersNone')}
-		</p>
-	{:else}
-		<ul class="friends__list" data-testid="friends-followers-list">
-			{#each socialState.followers as entry (entry.profile.uid)}
-				<li class="friends__item" data-testid="friends-follower-{entry.profile.uid}-row">
-					<Avatar avatar={entry.profile.avatar} />
-					<Flag code={entry.profile.country} />
-					<span class="friends__who">{entry.profile.displayName}</span>
-					{#if entry.mutual}
-						<span class="friends__badge">{$t('social.mutual')}</span>
-					{/if}
-					<StyledButton
-						variant="default"
-						size="small"
-						onclick={() => void socialState.drop(uid, entry.profile.uid)}
-						dataTestId="friends-remove-{entry.profile.uid}-btn"
-					>
-						{$t('social.removeFollower')}
-					</StyledButton>
-				</li>
-			{/each}
-		</ul>
-	{/if}
+	<SocialFollowList
+		title={$t('social.followersTitle')}
+		emptyHint={$t('social.followersNone')}
+		emptyTestId="friends-followers-none-hint"
+		listTestId="friends-followers-list"
+		rowTestIdPrefix="friends-follower"
+		actionTestIdPrefix="friends-remove"
+		actionLabel={$t('social.removeFollower')}
+		entries={socialState.followers}
+		onAction={(targetUid) => void socialState.drop(uid, targetUid)}
+	/>
 </section>
 
 <style>
@@ -403,49 +315,9 @@
 		color: var(--text-accent);
 	}
 
-	.friends__list {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.friends__item {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		min-height: 44px;
-		padding: 4px 8px;
-		border-radius: 10px;
-		background: rgba(255, 255, 255, 0.05);
-	}
-
-	.friends__who {
-		flex: 1;
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.friends__badge {
-		flex-shrink: 0;
-		font-size: 0.78em;
-		font-weight: bold;
-		color: var(--text-accent);
-	}
-
 	.friends__done {
 		margin: 0;
 		font-size: 0.85em;
 		color: var(--text-accent);
-	}
-
-	.friends__error {
-		margin: 0;
-		font-size: 0.85em;
-		color: var(--error-color);
 	}
 </style>

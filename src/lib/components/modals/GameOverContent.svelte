@@ -2,8 +2,8 @@
   import { t, type TranslationValues } from "#lib/i18n/typedI18n.ts";
   import type { TranslationKey } from "#lib/types/i18n.ts";
   import ScoreBonusExpander from "../widgets/ScoreBonusExpander.svelte";
-  import NotoEmoji from "#lib/components/NotoEmoji.svelte";
-  import StyledButton from "#lib/components/ui/StyledButton.svelte";
+  import GameOverActions from "./GameOverActions.svelte";
+  import GameOverPlayerScores from "./GameOverPlayerScores.svelte";
   import type { FinalScoreDetails, PlayerScoreResult } from "#lib/stores/gameOverState.svelte.ts";
   import type { ModalContent } from "#lib/stores/modalState.svelte.ts";
 
@@ -86,39 +86,7 @@
   <!-- Картка з результатами -->
   <div class="results-card">
     {#if playerScores && playerScores.length > 0}
-      <div class="player-scores-container">
-        <h3>{$t("modal.playerScores")}:</h3>
-        {#each playerScores as playerScore, i (i)}
-          <div
-            class="player-score-row"
-            class:winner={playerScore.isWinner}
-            class:loser={playerScore.isLoser}
-          >
-            <div class="score-content-wrapper">
-              {#if playerScore.isWinner}
-                <span class="winner-badge"
-                  ><NotoEmoji name="trophy" size="1.2em" /></span
-                >
-              {:else if playerScore.isLoser}
-                <span class="loser-badge"
-                  ><NotoEmoji name="spiral_shell" size="1.2em" /></span
-                >
-              {/if}
-
-              <span
-                class="player-name-plate"
-                style={playerScore.playerColor
-                  ? `background-color: ${playerScore.playerColor}`
-                  : ""}
-              >
-                {playerScore.playerName}
-              </span>
-
-              <span class="score-value">: {playerScore.score}</span>
-            </div>
-          </div>
-        {/each}
-      </div>
+      <GameOverPlayerScores {playerScores} />
     {:else if scoreDetails}
       <div
         class="score-details-container"
@@ -174,77 +142,17 @@
     {/if}
   </div>
 
-  <!-- КНОПКИ ДІЙ (Інтегровані в контент) -->
-  <div class="actions-column">
-    {#if mode === "no-moves"}
-      <!-- Кнопки для ситуації "Немає ходів" -->
-      {#if onContinue}
-        <StyledButton
-          variant="primary"
-          size="large"
-          onclick={onContinue}
-          dataTestId="continue-game-no-moves-btn"
-        >
-          {continueText || $t("modal.continueGame")}
-        </StyledButton>
-      {/if}
-
-      {#if onFinish}
-        <StyledButton
-          variant="default"
-          onclick={onFinish}
-          dataTestId="finish-game-with-bonus-btn"
-        >
-          {finishText || $t("modal.finishGameWithBonus")}
-        </StyledButton>
-      {/if}
-    {:else}
-      <!-- Кнопки для ситуації "Game Over" -->
-      {#if onPlayAgain}
-        <StyledButton
-          variant="primary"
-          size="large"
-          onclick={onPlayAgain}
-          dataTestId="play-again-btn"
-        >
-          {$t("modal.playAgain")}
-        </StyledButton>
-      {/if}
-    {/if}
-
-    <!-- Спільна кнопка перегляду запису -->
-    {#if onWatchReplay}
-      <StyledButton
-        variant="info"
-        onclick={onWatchReplay}
-        dataTestId="watch-replay-btn"
-      >
-        {$t("modal.watchReplay")}
-      </StyledButton>
-    {/if}
-
-    <!-- Кнопка виходу з лобі (тільки для Online) -->
-    {#if onLeaveLobby}
-      <StyledButton
-        variant="danger"
-        onclick={onLeaveLobby}
-        dataTestId="leave-lobby-btn"
-      >
-        {$t("modal.leaveLobby")}
-      </StyledButton>
-    {/if}
-
-    <!-- Кнопка головного меню (тільки для Game Over) -->
-    {#if mode === "game-over" && onMainMenu}
-      <StyledButton
-        variant="default"
-        onclick={onMainMenu}
-        dataTestId="game-over-main-menu-btn"
-      >
-        {$t("modal.mainMenu")}
-      </StyledButton>
-    {/if}
-  </div>
+  <GameOverActions
+    {mode}
+    {onPlayAgain}
+    {onWatchReplay}
+    {onLeaveLobby}
+    {onMainMenu}
+    {onContinue}
+    {onFinish}
+    {continueText}
+    {finishText}
+  />
 </div>
 
 <style>
@@ -284,67 +192,7 @@
     box-sizing: border-box;
   }
 
-  .actions-column {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 100%;
-    margin-top: 10px;
-  }
-
-  /* Стилі для таблиці результатів */
-  .player-scores-container {
-    margin-bottom: 0;
-    padding: 0;
-    background: transparent;
-    border: none;
-  }
-  .player-scores-container h3 {
-    margin: 0 0 10px 0;
-    font-size: 1.1em;
-    color: #fff;
-  }
-  .player-score-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
-  .player-score-row:last-child {
-    border-bottom: none;
-  }
-  .score-content-wrapper {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-    width: 100%;
-  }
-  .winner-badge,
-  .loser-badge {
-    margin-right: 10px;
-    display: inline-flex;
-    align-items: center;
-  }
-  .player-name-plate {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 12px;
-    color: #ffffff;
-    font-weight: bold;
-    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-  }
-  .score-value {
-    font-weight: bold;
-    white-space: nowrap;
-    margin-left: 4px;
-    color: #fff;
-  }
-
-  /* Стилі для деталей рахунку */
+  /* Стилі для деталей рахку */
   .score-details-container {
     background: rgba(0, 0, 0, 0.2);
     border-radius: 12px;

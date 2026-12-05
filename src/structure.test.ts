@@ -272,12 +272,7 @@ describe('розмір файлів — ратчет, а не число в пр
 		// ділити словники, а паритет ключів тримається саме проти цього файлу.
 		'src/lib/i18n/translationSchema.ts': 835,
 		// Генерований перелік країн, для яких є прапор (`countries.generated.ts`).
-		'src/lib/config/countries.generated.ts': 264,
-		// Компоненти понад орієнтир: розмітка + стилі в одному файлі.
-		'src/lib/components/ErrorBoundary.svelte': 419,
-		'src/lib/components/modals/GameOverContent.svelte': 371,
-		'src/lib/components/social/FriendsPanel.svelte': 370,
-		'src/lib/components/widgets/ErrorLogModal.svelte': 375
+		'src/lib/config/countries.generated.ts': 264
 	};
 
 	const measured = code.map((file) => ({
