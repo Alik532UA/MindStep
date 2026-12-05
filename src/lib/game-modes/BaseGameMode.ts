@@ -5,11 +5,11 @@ import type { Player } from '#lib/models/player.ts';
 import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 import { gameOverState } from '#lib/stores/gameOverState.svelte.ts';
 import { gameEventBus } from '#lib/services/gameEventBus.ts';
-import { sideEffectService } from '#lib/services/sideEffectService.ts';
-import { Piece, type MoveDirectionType } from '../models/Piece';
+import { type MoveDirectionType } from '../models/Piece';
 import type { ScoreChangesData, MoveQueueItem } from '#lib/types/gameMove.ts';
 import { logService } from "#lib/services/logService.svelte.ts";
 import { endGameService } from '#lib/services/endGameService.ts';
+import { speakPlayerMoveIfEnabled, recordInvalidMoveAndEndGame } from './baseGameModeHelpers';
 import { noMovesService } from '#lib/services/noMovesService.ts';
 import { availableMovesService } from '#lib/services/availableMovesService.ts';
 import { timeService } from '#lib/services/timeService.ts';
@@ -17,7 +17,6 @@ import { boardState } from '#lib/stores/boardState.svelte.ts';
 import { playerState } from '#lib/stores/playerState.svelte.ts';
 import { scoreState } from '#lib/stores/scoreState.svelte.ts';
 import { uiState } from '#lib/stores/uiState.svelte.ts';
-import { appSettingsState } from '#lib/stores/appSettingsState.svelte.ts';
 import { uiEffectsState } from '#lib/stores/uiEffectsState.svelte.ts';
 import { voiceControlService } from '#lib/services/voiceControlService.ts';
 import { GameEngine } from '#lib/logic/GameEngine.ts';
@@ -234,34 +233,7 @@ export abstract class BaseGameMode implements IGameMode {
         penaltyPoints: moveResult.penaltyPoints || 0
       });
 
-      // Обробка побічних ефектів (TTS)
-      const settings = gameSettingsState.state;
-      const currentPlayer = pState.players[pState.currentPlayerIndex];
-      let shouldSpeak = false;
-
-      if (settings.speechEnabled) {
-        if (uState.intendedGameType === 'online') {
-          shouldSpeak = pState.currentPlayerIndex === uState.onlinePlayerIndex
-            ? settings.speechFor.onlineMyMove
-            : settings.speechFor.onlineOpponentMove;
-        } else {
-          shouldSpeak = (currentPlayer.isComputer && settings.speechFor.computer) ||
-            (!currentPlayer.isComputer && settings.speechFor.player);
-        }
-      }
-
-      if (shouldSpeak || onEndCallback) {
-        sideEffectService.execute({
-          type: 'speak_move',
-          payload: {
-            move: { direction, distance },
-            lang: appSettingsState.state.language || 'uk',
-            voiceURI: settings.selectedVoiceURI,
-            onEndCallback,
-            force: true
-          }
-        });
-      }
+      speakPlayerMoveIfEnabled(direction, distance, onEndCallback);
 
       await this.onPlayerMoveSuccess();
     } else {
@@ -294,42 +266,7 @@ export abstract class BaseGameMode implements IGameMode {
   }
 
   protected async onPlayerMoveFailure(reason: string | undefined, direction: MoveDirectionType, distance: number): Promise<void> {
-    const bState = boardState.state;
-    const pState = playerState.state;
-    if (!bState || !pState || bState.playerRow === null || bState.playerCol === null) return;
-
-    const piece = new Piece(bState.playerRow, bState.playerCol, bState.boardSize);
-    const finalInvalidPosition = piece.calculateNewPosition(direction, distance);
-
-    const finalMoveForAnimation = {
-      player: pState.currentPlayerIndex + 1,
-      direction: direction,
-      distance: distance,
-      to: finalInvalidPosition
-    };
-
-    boardState.update(s => {
-      if (!s) return null;
-      const updatedMoveHistory = [...s.moveHistory, {
-        pos: { row: finalInvalidPosition.row, col: finalInvalidPosition.col },
-        blocked: [] as { row: number, col: number }[],
-        visits: { ...s.cellVisitCounts },
-        blockModeEnabled: gameSettingsState.state.blockModeEnabled
-      }];
-      return {
-        ...s,
-        moveQueue: [...s.moveQueue, finalMoveForAnimation],
-        moveHistory: updatedMoveHistory
-      };
-    });
-
-    gameEventBus.dispatch('new_move_added', finalMoveForAnimation);
-
-    if (reason === 'out_of_bounds') {
-      await endGameService.endGame('modal.gameOverReasonOut');
-    } else if (reason === 'blocked_cell') {
-      await endGameService.endGame('modal.gameOverReasonBlocked');
-    }
+    await recordInvalidMoveAndEndGame(reason, direction, distance);
   }
 
   async restartGame(options: { newSize?: number } = {}): Promise<void> {

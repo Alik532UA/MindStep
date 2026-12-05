@@ -1,20 +1,9 @@
-import {
-	doc,
-	onSnapshot,
-	setDoc,
-	updateDoc,
-	deleteField,
-	collection,
-	serverTimestamp,
-	type Unsubscribe
-} from 'firebase/firestore';
-import { getFirestoreDb } from '#lib/services/firebaseService.ts';
 import { logService } from '#lib/services/logService.svelte.ts';
 import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 import { FirestoreMatchLog } from './FirestoreMatchLog';
 import { replayMatch, initialState, rulesOf } from './matchReplay';
 import { segmentOf, type MatchLog, type MatchMove, type MatchSetup, type MatchSnapshot } from './matchLog';
-import { computeSideState, type ComputedSideState, type RawSideDoc } from './sideState';
+import { MatchLogSideChannel } from './matchLogSideChannel';
 import type {
 	IGameStateSync,
 	SyncableGameState,
@@ -23,7 +12,6 @@ import type {
 	VoteType
 } from './gameStateSync.interface';
 import type { MoveDirectionType } from '#lib/models/Piece.ts';
-import type { GameOverPayload } from '#lib/stores/gameOverState.svelte.ts';
 import type { Player } from '#lib/models/player.ts';
 
 /**
@@ -60,19 +48,16 @@ export class MatchLogGameStateSync implements IGameStateSync {
 	#myPlayerId: string;
 	#log: MatchLog | null = null;
 	#unwatch: (() => void) | null = null;
-	#unsubscribeSide: Unsubscribe | null = null;
+	#sideChannel: MatchLogSideChannel;
 	#subscribers = new Set<GameStateSyncCallback>();
 
 	#snapshot: MatchSnapshot = { setup: null, moves: [] };
-	#rawSideDocs = new Map<string, RawSideDoc>();
 	#lastScopeKey = '';
-	/** Голоси, заявки й кінець партії — усе, що не є ходом. */
-	#side: ComputedSideState = { votes: {}, finishRequests: {}, claim: null, over: null };
-
 	#connected = false;
 
 	constructor(myPlayerId: string) {
 		this.#myPlayerId = myPlayerId;
+		this.#sideChannel = new MatchLogSideChannel(myPlayerId);
 	}
 
 	get sessionId(): string | null {
@@ -108,14 +93,24 @@ export class MatchLogGameStateSync implements IGameStateSync {
 			this.#snapshot = snapshot;
 			const nextScope = `${segmentOf(snapshot.setup)}:${snapshot.setup?.seed ?? 0}`;
 			if (this.#lastScopeKey && this.#lastScopeKey !== nextScope) {
-				this.#recomputeSide();
-				const mine = this.#rawSideDocs.get(this.#myPlayerId);
-				if (mine && (mine.segment !== this.#segment || mine.seed !== (snapshot.setup?.seed ?? 0))) void this.#clearMine();
+				this.#sideChannel.recompute(this.#segment, this.#snapshot.setup?.seed);
+				const mine = this.#sideChannel.rawDocs.get(this.#myPlayerId);
+				if (mine && (mine.segment !== this.#segment || mine.seed !== (snapshot.setup?.seed ?? 0))) {
+					void this.#sideChannel.clearMine(this.#scope);
+				}
 			}
 			this.#lastScopeKey = nextScope;
 			this.#emitState();
 		});
-		this.#watchSide(sessionId);
+		this.#sideChannel.watch(
+			sessionId,
+			() => ({ segment: this.#segment, seed: this.#snapshot.setup?.seed }),
+			() => this.#emitState(),
+			() => {
+				this.#connected = false;
+				this.#notify({ type: 'connection_lost' });
+			}
+		);
 		this.#connected = true;
 		logService.init(`[MatchLogGameStateSync] під'єднано до кімнати ${sessionId}`);
 	}
@@ -126,6 +121,10 @@ export class MatchLogGameStateSync implements IGameStateSync {
 	 * Зерно тут — єдине джерело початкової розкладки. Одне число замість усього
 	 * стану дошки, і саме воно робить дошку однаковою в усіх без обміну станом.
 	 */
+	get #scope(): { segment: number; seed: number } {
+		return { segment: this.#segment, seed: this.#snapshot.setup?.seed ?? 0 };
+	}
+
 	async startMatch(
 		players: Player[],
 		boardSize: number,
@@ -173,7 +172,7 @@ export class MatchLogGameStateSync implements IGameStateSync {
 			...(options.startTurnIndex !== undefined ? { startTurnIndex: options.startTurnIndex } : {})
 		};
 		await this.#log.start(setup);
-		await this.#clearSide();
+		await this.#sideChannel.clearAll();
 	}
 
 	/**
@@ -282,10 +281,10 @@ export class MatchLogGameStateSync implements IGameStateSync {
 			// «регресія версії» тут неможлива в принципі.
 			version: replayed.applied,
 			updatedAt: setup.startedAt ?? 0,
-			gameOver: this.#side.over,
-			noMovesVotes: this.#side.votes,
-			finishRequests: this.#side.finishRequests,
-			noMovesClaim: this.#side.claim
+			gameOver: this.#sideChannel.side.over,
+			noMovesVotes: this.#sideChannel.side.votes,
+			finishRequests: this.#sideChannel.side.finishRequests,
+			noMovesClaim: this.#sideChannel.side.claim
 		};
 	}
 
@@ -306,28 +305,28 @@ export class MatchLogGameStateSync implements IGameStateSync {
 	async patchState(updates: Partial<SyncableGameState>): Promise<void> {
 		if (!this.#roomId) return;
 
-		if (updates.gameOver !== undefined) await this.#writeOver(updates.gameOver);
-		if (updates.noMovesClaim !== undefined) await this.#writeMine({ claim: updates.noMovesClaim });
-		if (updates.settings) await this.#writeSettings(updates.settings);
+		if (updates.gameOver !== undefined) await this.#sideChannel.writeOver(updates.gameOver, this.#scope);
+		if (updates.noMovesClaim !== undefined) await this.#sideChannel.writeMine({ claim: updates.noMovesClaim }, this.#scope);
+		if (updates.settings) await this.#sideChannel.writeSettings(updates.settings);
 
 		// Порожній обʼєкт голосів означає «скинути голосування» — це робить
 		// господар після того, як більшість вирішила продовжити.
 		if (updates.noMovesVotes && Object.keys(updates.noMovesVotes).length === 0) {
-			await this.#clearSide();
+			await this.#sideChannel.clearAll();
 		}
 	}
 
 	async resetState(): Promise<void> {
-		await this.#clearSide();
+		await this.#sideChannel.clearAll();
 	}
 
 	/** Голос гравця — його ВЛАСНИЙ документ, тож перетирати нема чого. */
 	async updateVote(playerId: string, vote: VoteType): Promise<void> {
-		await this.#writeMine({ vote }, playerId);
+		await this.#sideChannel.writeMine({ vote }, this.#scope, playerId);
 	}
 
 	async updateFinishRequest(playerId: string, requested: boolean): Promise<void> {
-		await this.#writeMine({ finishRequested: requested }, playerId);
+		await this.#sideChannel.writeMine({ finishRequested: requested }, this.#scope, playerId);
 	}
 
 	/**
@@ -345,111 +344,15 @@ export class MatchLogGameStateSync implements IGameStateSync {
 
 	async cleanup(): Promise<void> {
 		this.#unwatch?.();
-		this.#unsubscribeSide?.();
+		this.#sideChannel.cleanup();
 		this.#log?.cleanup();
 		this.#unwatch = null;
-		this.#unsubscribeSide = null;
 		this.#log = null;
 		this.#subscribers.clear();
 		this.#connected = false;
 		this.#roomId = null;
 		this.#snapshot = { setup: null, moves: [] };
 		logService.init('[MatchLogGameStateSync] прибрано');
-	}
-
-	// --- нижче: те, що не виводиться з журналу ---
-
-	/**
-	 * Голоси, заявки й запити на завершення.
-	 *
-	 * Кожен гравець пише РІВНО ОДИН документ — про себе. Тому правило доступу
-	 * тут однорядкове (`playerId == auth.uid`), а перетирання чужого голосу
-	 * неможливе за побудовою. Доти все це лежало полями в `gameState`, тож
-	 * проголосувати означало переписати весь стан партії.
-	 */
-	#watchSide(roomId: string): void {
-		const db = getFirestoreDb();
-		this.#unsubscribeSide = onSnapshot(
-			collection(doc(db, 'rooms', roomId), 'votes'),
-			(snapshot) => {
-				this.#rawSideDocs.clear();
-				snapshot.forEach((entry) => this.#rawSideDocs.set(entry.id, entry.data() as RawSideDoc));
-				this.#recomputeSide();
-				this.#emitState();
-			},
-			(error) => {
-				logService.error('[MatchLogGameStateSync] підписка на голоси впала', error);
-				this.#connected = false;
-				this.#notify({ type: 'connection_lost' });
-			}
-		);
-	}
-
-	#recomputeSide(): void {
-		this.#side = computeSideState(this.#rawSideDocs, this.#segment, this.#snapshot.setup?.seed);
-	}
-
-	async #writeMine(patch: Record<string, unknown>, playerId = this.#myPlayerId): Promise<void> {
-		if (!this.#roomId) return;
-		const scope = { segment: this.#segment, seed: this.#snapshot.setup?.seed ?? 0 };
-		await setDoc(doc(getFirestoreDb(), 'rooms', this.#roomId, 'votes', playerId), { ...patch, ...scope, at: serverTimestamp() }, { merge: true });
-	}
-
-	async #clearMine(): Promise<void> {
-		if (!this.#roomId) return;
-		const scope = { segment: this.#segment, seed: this.#snapshot.setup?.seed ?? 0 };
-		await setDoc(doc(getFirestoreDb(), 'rooms', this.#roomId, 'votes', this.#myPlayerId), { vote: deleteField(), finishRequested: deleteField(), claim: deleteField(), over: deleteField(), ...scope }, { merge: true }).catch(() => {});
-	}
-
-	/**
-	 * Кінець партії — у ВЛАСНОМУ документі того, хто його оголосив.
-	 *
-	 * Доти він писався в `votes/__match`, а правило цієї колекції звіряє
-	 * ідентифікатор документа з `auth.uid`: `'__match'` не дорівнює жодному uid,
-	 * тож запис відкидався ЗАВЖДИ. Кінець партії не доїжджав до суперника ніколи,
-	 * а виклик іде через `void patchState(...)`, тож відмова гинула без сліду — ні
-	 * в консолі, ні в журналі. Колекція мала випадок у гейті, правило написане
-	 * правильно; не збігався лише ІДЕНТИФІКАТОР документа, який код підставляв в
-	 * обхід власної ж моделі власності (CLOUD-DATABASE-v8 § 3.5).
-	 *
-	 * Тепер власник у ключі, як і в усього іншого тут, і правило лишається одним
-	 * рядком.
-	 */
-	async #writeOver(over: GameOverPayload | null | undefined): Promise<void> {
-		if (!this.#roomId) return;
-		const scope = { segment: this.#segment, seed: this.#snapshot.setup?.seed ?? 0 };
-		await setDoc(
-			doc(getFirestoreDb(), 'rooms', this.#roomId, 'votes', this.#myPlayerId),
-			over ? { over, ...scope, at: serverTimestamp() } : { over: deleteField() },
-			{ merge: true }
-		);
-	}
-
-	async #writeSettings(settings: Partial<SyncableGameState['settings']>): Promise<void> {
-		if (!this.#roomId) return;
-		const db = getFirestoreDb();
-		await updateDoc(doc(db, 'rooms', this.#roomId), {
-			settings: { ...settings },
-			lastActivity: Date.now()
-		});
-	}
-
-	/** Стерти голоси й заявки — нова партія або «продовжуємо». */
-	async #clearSide(): Promise<void> {
-		if (!this.#roomId) return;
-		const db = getFirestoreDb();
-		const ids = new Set([...Object.keys(this.#side.votes), this.#myPlayerId]);
-		await Promise.all(
-			[...ids].map((id) =>
-				setDoc(
-					doc(db, 'rooms', this.#roomId!, 'votes', id),
-					{ vote: deleteField(), finishRequested: deleteField(), claim: deleteField(), over: deleteField() },
-					{ merge: true }
-				).catch(() => {
-					/* чужий документ прибрати не дадуть — і правильно */
-				})
-			)
-		);
 	}
 
 	#emitState(): void {

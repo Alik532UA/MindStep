@@ -9,21 +9,28 @@ import { generateRandomRoomName } from '#lib/utils/nameGenerator.ts';
 import { getRandomUnusedColor } from '#lib/utils/playerUtils.ts';
 import { roomFirestoreService } from './room/roomFirestoreService';
 import { authService } from './authService';
-import type { Unsubscribe, QuerySnapshot, DocumentData } from 'firebase/firestore';
+import type { Unsubscribe } from 'firebase/firestore';
 import { errorHandlerService } from './errorHandlerService';
 import { RoomError, AuthError } from '#lib/models/errors.ts';
-import { ensureNumber } from '#lib/utils/timeUtils.ts';
-import { activityStamp, sweepOwnExpiredRooms } from '#lib/services/room/roomLifetime.ts';
+import { activityStamp } from '#lib/services/room/roomLifetime.ts';
 import { generateRoomId } from '#lib/utils/roomId.ts';
 import { classifyNetProblem, withRetry, type NetProblem } from '#lib/utils/netProblem.ts';
+import { roomListState, fetchPublicRoomsList, watchPublicRoomsList } from './room/roomListService';
 
-const ROOM_TIMEOUT_MS = 600000;
+import { returnPlayerToLobby, startRoomGame, updateRoomSettingsDoc } from './room/roomMutationsService';
+
 const MAX_PLAYERS = 8;
 
 export type { ChatMessage };
 
 class RoomService {
-    lastPublicRoomsProblem: NetProblem | null = null;
+    get lastPublicRoomsProblem(): NetProblem | null {
+        return roomListState.lastPublicRoomsProblem;
+    }
+
+    set lastPublicRoomsProblem(problem: NetProblem | null) {
+        roomListState.lastPublicRoomsProblem = problem;
+    }
 
     // --- Room CRUD ---
 
@@ -101,157 +108,14 @@ class RoomService {
     }
 
 
-    /**
-     * Перетворити знімок кімнат на список для лобі.
-     *
-     * **Прострочені видаляються тут знову — але ЛИШЕ СВОЇ.**
-     *
-     * Доти цей метод видаляв ЧУЖІ кімнати з клієнта, який просто відкрив лобі:
-     * `Promise.allSettled(...).catch()`, тобто ще й без сліду про невдачу.
-     * Найдорожчим наслідком було третє: щоб прибирати чуже, потрібне право
-     * видаляти чуже — тобто дірка в правилах, яка заразом є готовим примітивом
-     * «видалити всі кімнати» одним циклом. Саме ця вимога й тримала `rooms`
-     * відкритими на запис.
-     *
-     * Тому прибирання прибрали цілком, а борг записали: покинуті кімнати не
-     * стирав ніхто. `leaveRoom` видаляє кімнату, коли виходить останній, але
-     * це працює лише тоді, коли людина СПРАВДІ натиснула «вийти»: закрита
-     * вкладка чи обірваний зв'язок лишали документ назавжди.
-     *
-     * Тепер прибирає господар — свою власну кімнату, за правилом
-     * `allow delete: if hostOf(resource)`, яке існувало від початку. Нових
-     * прав це не потребує, тож повернення старої дірки тут немає: чужу кімнату
-     * той самий код спробувати не може, бо фільтр стоїть на `hostId`.
-     *
-     * Це покриває найчастіший випадок — людина створила кімнату, закрила
-     * вкладку, повернулася завтра. Тих, хто не повернеться НІКОЛИ, прибирає
-     * TTL-політика Firestore за полем `expiresAt` (див. `roomLifetime.ts`).
-     * Два шляхи, бо жоден поодинці не покриває обох випадків.
-     */
-    private processRoomsSnapshot(querySnapshot: QuerySnapshot<DocumentData>): { rooms: RoomSummary[], latestCreatedAt?: number } {
-        const rooms: RoomSummary[] = [];
-        const now = Date.now();
-        let activeRoomsLatestCreated = 0;
-        sweepOwnExpiredRooms(querySnapshot);
-
-        querySnapshot.forEach((doc) => {
-            const data = doc.data() as Room;
-            const createdAtNum = ensureNumber(data.createdAt);
-            const lastActivityNum = ensureNumber(data.lastActivity);
-
-            if (createdAtNum > activeRoomsLatestCreated) {
-                activeRoomsLatestCreated = createdAtNum;
-            }
-
-            // Межа показу (10 хв) і межа видалення (доба) — РІЗНІ; чому саме
-            // так, написано в `roomLifetime.ts`.
-            if (now - lastActivityNum > ROOM_TIMEOUT_MS) return;
-            
-            const allPlayers = Object.values(data.players || {});
-            
-            const activePlayers = allPlayers.filter(p => {
-                const lastSeen = ensureNumber(p.lastSeen || p.joinedAt);
-                const isNotStale = (now - lastSeen) < 120000; 
-                return !p.isDisconnected && isNotStale;
-            });
-            
-            if (data.status === 'playing' && activePlayers.length === 0) {
-                 return;
-            }
-
-            if (allPlayers.length > 0) {
-                rooms.push({
-                    id: doc.id,
-                    name: data.name,
-                    status: data.status,
-                    playerCount: allPlayers.length,
-                    maxPlayers: data.maxPlayers || MAX_PLAYERS,
-                    isPrivate: data.isPrivate
-                });
-            }
-        });
-
-        return {
-            rooms,
-            latestCreatedAt: activeRoomsLatestCreated > 0 ? activeRoomsLatestCreated : undefined
-        };
-    }
-
-
-    /**
-     * Перелік публічних кімнат.
-     *
-     * `unavailable` — це НЕ «кімнат немає». Доти будь-яка невдача поверталася
-     * порожнім списком, і відмова в правах виглядала на екрані точно як порожнє
-     * лобі: «Кімнат не знайдено» при живій кімнаті в сусідньому вікні. Тепер
-     * невдача називається невдачею, а порожнеча — порожнечею.
-     */
+    /** Перелік публічних кімнат (див. `roomListService.ts`). */
     async getPublicRooms(): Promise<{ rooms: RoomSummary[], latestCreatedAt?: number, unavailable?: boolean }> {
-        const user = await authService.ensureUser();
-        if (!user) {
-            logService.error('[RoomService] Немає користувача — перелік кімнат не читається');
-            this.lastPublicRoomsProblem = classifyNetProblem(new AuthError('Authentication required'), { fallbackKey: 'onlineMenu.errors.fetchFailed' });
-            return { rooms: [], unavailable: true };
-        }
-
-        try {
-            const [querySnapshot, statsData] = await withRetry(() => roomFirestoreService.getPublicRoomsQuerySnapshot(), { attempts: 2, baseDelayMs: 300 });
-            const result = this.processRoomsSnapshot(querySnapshot);
-            const finalLatestCreatedAt = Math.max(result.latestCreatedAt || 0, statsData?.lastRoomCreatedAt || 0);
-            this.lastPublicRoomsProblem = null;
-            return { rooms: result.rooms, latestCreatedAt: finalLatestCreatedAt > 0 ? finalLatestCreatedAt : undefined };
-        } catch (error) {
-            errorHandlerService.handle(error, { context: 'RoomService:GetPublicRooms', showToast: false });
-            this.lastPublicRoomsProblem = classifyNetProblem(error, { fallbackKey: 'onlineMenu.errors.fetchFailed' });
-            return { rooms: [], unavailable: true };
-        }
+        return fetchPublicRoomsList();
     }
 
-    /**
-     * ЖИВИЙ перелік публічних кімнат: кімната з'являється сама, без кнопки.
-     *
-     * ## Чому вхід тут очікується, а не просто «є»
-     *
-     * Правило `allow list` вимагає авторизованого, а анонімний вхід асинхронний.
-     * Підписка, відкрита раніше за вхід, отримує відмову ПЕРШИМ ЖЕ знімком — і на
-     * екрані це виглядає як «перелік не прочитався» при живій кімнаті в сусідньому
-     * вікні. Той самий дефект уже був у `getPublicRooms`, і причина була та сама.
-     *
-     * ## Чому прапорець скасування, а не просто `await`
-     *
-     * Функція мусить віддати «відписатися» ОДРАЗУ: людина може піти з екрана
-     * раніше, ніж повернеться вхід. Без прапорця слухач відкрився б уже після
-     * того, як екран зник, і читав би базу далі — за рахунок власника проєкту й із
-     * викликом у знищений компонент.
-     */
+    /** Живий перелік публічних кімнат (див. `roomListService.ts`). */
     subscribeToPublicRooms(callback: (data: { rooms: RoomSummary[], latestCreatedAt?: number, unavailable?: boolean }) => void): Unsubscribe {
-        let stop: Unsubscribe | null = null;
-        let cancelled = false;
-
-        void authService.ensureUser().then((user) => {
-            if (cancelled) return;
-            if (!user) {
-                logService.error('[RoomService] Немає користувача — живий перелік не відкривається');
-                this.lastPublicRoomsProblem = classifyNetProblem(new AuthError('Authentication required'), { fallbackKey: 'onlineMenu.errors.fetchFailed' });
-                callback({ rooms: [], unavailable: true });
-                return;
-            }
-
-            stop = roomFirestoreService.subscribeToPublicRooms(
-                (snapshot) => {
-                    this.lastPublicRoomsProblem = null;
-                    callback(this.processRoomsSnapshot(snapshot));
-                },
-                (error) => {
-                    errorHandlerService.handle(error, { context: 'RoomService:SubscribePublicRooms', showToast: false });
-                    this.lastPublicRoomsProblem = classifyNetProblem(error, { fallbackKey: 'onlineMenu.errors.fetchFailed' });
-                    // Та сама межа, що вище: «не прочиталося» ≠ «нікого немає».
-                    callback({ rooms: [], unavailable: true });
-                }
-            );
-        });
-
-        return () => { cancelled = true; stop?.(); stop = null; };
+        return watchPublicRoomsList(callback);
     }
 
     async joinRoom(roomId: string, playerName: string): Promise<string> {
@@ -355,64 +219,15 @@ class RoomService {
     // --- Game Flow ---
 
     async startGame(roomId: string): Promise<void> {
-        const roomData = await roomFirestoreService.getRoomDocSimple(roomId);
-        if (!roomData) return;
-
-        const players = { ...roomData.players };
-
-        Object.keys(players).forEach(id => {
-            players[id].isReady = false;
-            players[id].isWatchingReplay = false;
-        });
-
-        await roomFirestoreService.updateRoomDoc(roomId, {
-            status: 'playing',
-            players: players,
-            ...activityStamp()
-        });
+        return startRoomGame(roomId);
     }
 
     async returnToLobby(roomId: string, playerId: string): Promise<void> {
-        const roomData = await roomFirestoreService.getRoomDocSimple(roomId);
-        if (!roomData) return;
-
-        const updates: Record<string, unknown> = {
-            [`players.${playerId}.isReady`]: true,
-            [`players.${playerId}.isWatchingReplay`]: false,
-            ...activityStamp()
-        };
-
-        const updatedPlayers = { ...roomData.players };
-        if (updatedPlayers[playerId]) {
-            updatedPlayers[playerId] = { ...updatedPlayers[playerId], isReady: true };
-        }
-        const allReady = Object.values(updatedPlayers).every(p => p.isReady);
-
-        if (allReady) {
-            updates['status'] = 'waiting';
-        } else if (roomData.status === 'playing') {
-            updates['status'] = 'finished';
-        }
-
-        await roomFirestoreService.updateRoomDoc(roomId, updates);
+        return returnPlayerToLobby(roomId, playerId);
     }
 
     async updateRoomSettings(roomId: string, settings: Partial<GameSettingsState> & { allowGuestSettings?: boolean }): Promise<void> {
-        const updates: Record<string, unknown> = { ...activityStamp() };
-
-        for (const [key, value] of Object.entries(settings)) {
-            if (key === 'allowGuestSettings') {
-                updates['allowGuestSettings'] = value;
-            } else {
-                updates[`settings.${key}`] = value;
-            }
-        }
-
-        if (settings.settingsLocked !== undefined) {
-            updates['settingsLocked'] = settings.settingsLocked;
-        }
-
-        await roomFirestoreService.updateRoomDoc(roomId, updates);
+        return updateRoomSettingsDoc(roomId, settings);
     }
 
     async renameRoom(roomId: string, newName: string): Promise<void> {

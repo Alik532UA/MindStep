@@ -273,13 +273,6 @@ describe('розмір файлів — ратчет, а не число в пр
 		'src/lib/i18n/translationSchema.ts': 835,
 		// Генерований перелік країн, для яких є прапор (`countries.generated.ts`).
 		'src/lib/config/countries.generated.ts': 264,
-		// Справжній борг: онлайн-режим і кімнати — найбільші за відповідальністю.
-		'src/lib/game-modes/OnlineGameMode.ts': 450,
-		'src/lib/services/roomService.ts': 325,
-		'src/lib/game-modes/BaseGameMode.ts': 298,
-		'src/lib/sync/MatchLogGameStateSync.ts': 293,
-		'src/lib/stores/gameSettingsPresets.ts': 273,
-		'src/lib/services/game-info/gameInfoMessageFactory.ts': 258,
 		// Компоненти понад орієнтир: розмітка + стилі в одному файлі.
 		'src/lib/components/ErrorBoundary.svelte': 419,
 		'src/lib/components/modals/GameOverContent.svelte': 371,

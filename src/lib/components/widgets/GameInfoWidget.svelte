@@ -23,7 +23,7 @@
   let displayMessage = $derived.by(() => {
     const pState = playerState.state;
     const uState = uiState.state;
-    if (!pState || !uState) return { type: "SIMPLE", content: "" };
+    if (!pState || !uState) return { type: "SIMPLE" as const, content: "" };
 
     const context: GameInfoContext = {
       playerState: pState,
