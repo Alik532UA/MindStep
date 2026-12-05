@@ -730,6 +730,12 @@ for (const shellName of ["index.html", "404.html"]) {
     continue;
   }
   const html = readFileSync(shell, "utf8");
+  if (/<meta\s+name=["']theme-first-frame["']/.test(html)) {
+    fail(shellName, "SPA shell must not emit theme-first-frame metadata when SSR is disabled");
+  }
+  if (/<html\b[^>]*\bdata-theme=/.test(html)) {
+    fail(shellName, "static shell must not bake a user's theme into prerendered HTML");
+  }
   const declared = /assets:\s*"([^"]*)"/.exec(html);
   const linked = /(?:href|src)="(\/[^"/][^"]*)\/_app\//.exec(html);
   const mount = ((declared && declared[1]) || (linked && linked[1]) || "").replace(

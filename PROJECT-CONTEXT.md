@@ -1,6 +1,6 @@
 ---
 Назва: Контекст проєкту MindStep
-Тип: персональний шар інструкцій v9
+Тип: персональний шар інструкцій v10
 Дата оновлення: 2026-11-23
 ---
 
@@ -20,13 +20,13 @@ AI-агент читає його **перед** застосуванням па
 | **Стек** | SvelteKit + Svelte 5 (виключно Runes: `$state`, `$derived`, `$props`) + TypeScript (`strict: true`) + Tailwind CSS | `package.json`, `vite.config.ts` |
 | **Хостинг та домен** | `https://alik532ua.github.io/MindStep/` | GitHub Pages (`@sveltejs/adapter-static`), SPA fallback `404.html` |
 | **Базовий шлях (base)** | `/MindStep` у production-збірці, `''` у локальній розробці | `vite.config.ts` |
-| **Префікс сховища** | `mindstep_` | `src/lib/services/storage.ts`, `src/lib/config/storage.ts` |
+| **Префікс сховища** | `mindstep_` prod / `mindstep-dev_` dev | `src/lib/config/storage.ts` |
 | **Порти емулятора** | firestore **8080**, database **9000**, auth **9099** | `firebase.json` |
 | **Порти dev-сервера** | **5399** (agent), **5373** (playwright e2e), `--strictPort` | `playwright.config.ts` |
 | **Мови та i18n** | 4 мови (`uk` типова, `en`, `nl`, `crh`), сувора заборона `ru` | `src/lib/i18n/` |
 | **Захист CSP** | SHA-256 hash mode, заборона `unsafe-eval` та сирого `{@html}` | `vite.config.ts`, `src/security.test.ts` |
 | **Хмарна синхронізація** | Firestore (кімнати, повідомлення, журнал) + RTDB (`/status/{room}/{uid}` присутність) | `firestore.rules`, `database.rules.json` |
-| **Тестування та QA** | 58 Vitest сьютів + Playwright E2E + гейти правил бази | `npm run test:report`, `npm run check:rules` |
+| **Тестування та QA** | 62 Vitest сьюти + Playwright E2E + гейти правил бази | `npm run test:report`, `npm run check:rules` |
 | **Архітектура гри** | Журнал ходів (append-only `moves/{segment}-{seq}`) + HeadlessMatchRunner | `src/lib/game-modes/`, `src/lib/logic/headlessMatchRunner.ts` |
 
 ### Швидкий покажчик ключових підсистем:
@@ -46,8 +46,8 @@ AI-агент читає його **перед** застосуванням па
 | Origin                                 | <https://alik532ua.github.io/MindStep/>                                                                                                                                                              |
 | base path                              | `/MindStep` у продакшн-збірці, `''` у `dev` (`vite.config.ts`, рядок 4)                                                                                                                            |
 | Спільний origin з іншими застосунками? | так — GitHub Pages акаунта                                                                                                                                                                           |
-| PROJECT_PREFIX (для сховищ)            | `mindstep_`                                                                                                                                                                                          |
-| Префікс dev-середовища                 | не застосовується — dev-прев'ю ділить префікс із продакшном                                                                                                                                          |
+| PROJECT_PREFIX (для сховищ)            | `mindstep_` у production                                                                                                                                                                             |
+| Префікс dev-середовища                 | `mindstep-dev_`; legacy-міграція вимкнена, щоб dev-preview не переносив production-дані                                                                                                               |
 | Бекенд                                 | Firebase: Firestore + Realtime Database (`database.rules.json`, `firestore.rules`)                                                                                                                   |
 | Порти емулятора                        | firestore **8080**, database **9000**, auth **9099** — сусідній `VetCrewGames` навмисно взяв інші (9010/9109), `Slovko` теж (8082/9002/9098)                                                         |
 | Порти dev-сервера                      | **5399** для агента (`.claude/launch.json`), **5373** для e2e (`playwright.config.ts`), обидва зі `--strictPort`; типовий Vite **5173** не використовується в тестах ніде (`CI-E2E-TARGET-IDENTITY`) |
@@ -650,9 +650,13 @@ layout, тобто ДО того, як `svelte-i18n` отримає початк
   навпаки.
 - **Префікс сховища — з одного місця.** `config/storage.ts` (`STORAGE_PREFIX`,
   `getStorageKey()`); `services/storage.ts`, `storageMigration.ts`,
-  `maintenanceService.ts` і `utils/cacheManager.ts` беруть його звідти. Хардкод
-  `'mindstep_'` лишився лише в інлайновому скрипті `app.html` — він мусить
-  виконатися до гідратації.
+  `maintenanceService.ts` і `utils/cacheManager.ts` беруть його звідти. Вибіркове
+  очищення — `storageService.clearExcept()`; обидва сховища чистяться через фасад.
+  Legacy-копіювання виконується тільки в prod, не видаляє неоднозначні ключі й
+  не ставить migration marker, якщо запис не вдався.
+  SPA-shell не має `theme-first-frame` metadata: скрипт нічого не змінює без
+  неї, а контролер застосовує збережену тему після гідрації. `VITE_ENV` задає
+  ізольований dev-префікс у preview-збірці.
 - **CSP уже налаштована й чутлива до Firebase.** `vite.config.ts` перелічує
   `*.googleapis.com`, `*.firebaseio.com`, `*.firebasedatabase.app`, `wss://` для
   Realtime Database і `localhost`/`127.0.0.1` для емуляторів. Новий сторонній

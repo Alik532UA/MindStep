@@ -1,5 +1,5 @@
 import { logService } from "./logService.svelte";
-import { storageService } from "./storage";
+import { sessionService, storageService } from "./storage";
 import { resolve } from "$app/paths";
 import { ownCacheNames, unregisterOwnServiceWorkers } from "./ownScope";
 
@@ -35,7 +35,7 @@ export const maintenanceService = {
         // 1. Очищення сховищ (Лише префіксовані дані MindStep)
         if (typeof window !== 'undefined') {
             storageService.clear();
-            // Якщо використовуємо sessionStorage в майбутньому, тут теж треба очищувати через сервіс
+            sessionService.clear();
 
             // 2. Очищення куків (Лише для шляху цього проекту)
             const cookies = document.cookie.split(";");

@@ -1,5 +1,5 @@
 /**
- * Storage Service — фасад над `localStorage` (STORAGE-NAMESPACE-v8).
+ * Storage Service — фасад над `localStorage` (STORAGE-NAMESPACE-v10).
  *
  * Забезпечує ізоляцію даних MindStep на спільному домені й — головне —
  * **ніколи не кидає**.
@@ -18,6 +18,14 @@
  * виняток — і застосунок стає.
  */
 import { STORAGE_PREFIX, getStorageKey } from "#lib/config/storage.ts";
+
+export function isObject(value: unknown): value is object {
+  return typeof value === "object" && value !== null;
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return isObject(value) && !Array.isArray(value);
+}
 
 /**
  * Вимикається назавжди після першої відмови: у приватному режимі вона не
@@ -44,6 +52,24 @@ function ls(): Storage | null {
   } catch (e) {
     fail("access", "—", e);
     return null;
+  }
+}
+
+function clearPrefixedKeysExcept(keysToKeep: Iterable<string>): void {
+  const store = ls();
+  if (!store) return;
+  const keep = new Set(keysToKeep);
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < store.length; i++) {
+      const key = store.key(i);
+      if (key?.startsWith(STORAGE_PREFIX) && !keep.has(key.slice(STORAGE_PREFIX.length))) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach((key) => store.removeItem(key));
+  } catch (error) {
+    fail("clear", "*", error);
   }
 }
 
@@ -84,32 +110,31 @@ export const storageService = {
     }
   },
 
-  /** Очищує ТІЛЬКИ дані цього проєкту (з префіксом `mindstep_`). */
+  /** Очищує ТІЛЬКИ дані цього проєкту в поточному середовищі. */
   clear(): void {
-    const store = ls();
-    if (!store) return;
-    try {
-      const keysToRemove: string[] = [];
-      for (let i = 0; i < store.length; i++) {
-        const key = store.key(i);
-        if (key?.startsWith(STORAGE_PREFIX)) {
-          keysToRemove.push(key);
-        }
-      }
-      keysToRemove.forEach((k) => store.removeItem(k));
-    } catch (e) {
-      fail("clear", "*", e);
-    }
+    clearPrefixedKeysExcept([]);
   },
 
-  getJSON<T>(key: string): T | null {
+  /** Очищує дані поточного середовища, залишаючи вказані логічні ключі. */
+  clearExcept(keysToKeep: Iterable<string>): void {
+    clearPrefixedKeysExcept(keysToKeep);
+  },
+
+  getJSON<T>(key: string, isExpected: (value: unknown) => value is T): T | null {
     const raw = this.get(key);
     if (raw === null) return null;
+    let value: unknown;
     try {
-      return JSON.parse(raw) as T;
-    } catch {
+      value = JSON.parse(raw);
+    } catch (error) {
+      console.warn(`[storage] некоректний JSON для ключа «${key}»`, error);
       return null;
     }
+    if (!isExpected(value)) {
+      console.warn(`[storage] некоректна структура JSON для ключа «${key}»`);
+      return null;
+    }
+    return value;
   },
 
   setJSON(key: string, value: unknown): boolean {
@@ -129,7 +154,8 @@ export const storageService = {
 function ss(): Storage | null {
   try {
     return typeof sessionStorage !== "undefined" ? sessionStorage : null;
-  } catch {
+  } catch (error) {
+    console.warn("[storage] sessionStorage недоступний", error);
     return null;
   }
 }
@@ -140,7 +166,8 @@ export const sessionService = {
     if (!store) return null;
     try {
       return store.getItem(getStorageKey(key));
-    } catch {
+    } catch (error) {
+      console.warn(`[storage] помилка читання sessionStorage «${key}»`, error);
       return null;
     }
   },
@@ -150,7 +177,8 @@ export const sessionService = {
     try {
       store.setItem(getStorageKey(key), value);
       return true;
-    } catch {
+    } catch (error) {
+      console.warn(`[storage] помилка запису sessionStorage «${key}»`, error);
       return false;
     }
   },
@@ -159,8 +187,22 @@ export const sessionService = {
     if (!store) return;
     try {
       store.removeItem(getStorageKey(key));
-    } catch {
-      // ignore
+    } catch (error) {
+      console.warn(`[storage] помилка видалення sessionStorage «${key}»`, error);
+    }
+  },
+  clear(): void {
+    const store = ss();
+    if (!store) return;
+    try {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < store.length; i++) {
+        const key = store.key(i);
+        if (key?.startsWith(STORAGE_PREFIX)) keysToRemove.push(key);
+      }
+      keysToRemove.forEach((key) => store.removeItem(key));
+    } catch (error) {
+      console.warn("[storage] помилка очищення sessionStorage MindStep", error);
     }
   },
 };

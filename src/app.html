@@ -182,16 +182,24 @@
 		*/
 	</style>
 	<script>
-		// Миттєве застосування теми ще до ініціалізації Svelte.
+		// SSR-сторінки можуть застосувати вибір до ініціалізації Svelte.
+		// У цьому SPA shell metadata немає, тож контролер поставить тему після гідрації.
 		// Фон при цьому НЕ чіпається: <body> тут ще не існує (див. коментар у
 		// <style> вище) — за нього відповідає правило `html[data-theme='light']`.
 		(function() {
+			var meta = document.querySelector('meta[name="theme-first-frame"]');
+			if (!meta) return;
+			var data = JSON.parse(meta.getAttribute('content'));
+			var saved = null;
 			try {
-				const theme = localStorage.getItem('mindstep_theme') || 'normal';
-				const style = localStorage.getItem('mindstep_style') || 'gray';
-				document.documentElement.setAttribute('data-theme', theme);
-				document.documentElement.setAttribute('data-style', style);
-			} catch (e) {}
+				saved = localStorage.getItem(data.key);
+			} catch (e) {
+				// log-exempt: SPA shell has no metadata; storage is unavailable before the app logger exists.
+			}
+			if (!Object.prototype.hasOwnProperty.call(data.scheme, saved)) return;
+			document.documentElement.setAttribute('data-theme', saved);
+			var colorScheme = document.querySelector('meta[name="color-scheme"]');
+			if (colorScheme) colorScheme.setAttribute('content', data.scheme[saved]);
 		})();
 	</script>
 </head>

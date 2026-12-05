@@ -16,7 +16,7 @@ export function scrubPII<T>(val: T): T {
 // Розумний сервіс для логування з динамічною обробкою груп через Proxy.
 // Svelte 5 Runes.
 
-import { storageService, sessionService } from "./storage";
+import { isRecord, storageService, sessionService } from "./storage";
 import { untrack } from "svelte";
 
 const isBrowser = typeof window !== "undefined";
@@ -109,15 +109,15 @@ if (isBrowser && storageService.get("force-logging") === "true") {
 
 function loadConfig(): LogConfig {
   if (!isBrowser) return { ...initialConfig };
-  try {
-    const savedConfig = storageService.getJSON<LogConfig>(STORAGE_KEY);
-    if (savedConfig) {
-      return { ...initialConfig, ...savedConfig };
-    }
-  } catch (e) {
-    console.error("Failed to load log config", e);
+  const savedConfig = storageService.getJSON<LogConfig>(STORAGE_KEY, isLogConfig);
+  if (savedConfig) {
+    return { ...initialConfig, ...savedConfig };
   }
   return { ...initialConfig };
+}
+
+function isLogConfig(value: unknown): value is LogConfig {
+  return isRecord(value) && Object.values(value).every((enabled) => typeof enabled === "boolean");
 }
 
 /**
@@ -174,7 +174,7 @@ function safeStringify(args: any[]): string {
 }
 
 // sessionStorage mirror (DEBUGGING-v10 § 1.5 & OBSERVABILITY-v10 § 1.1)
-// Direct reference for crash audit: window.sessionStorage
+// Session mirror is isolated through sessionService.
 const SESSION_LOGS_KEY = "mindstep_logs_history";
 
 class LogState {

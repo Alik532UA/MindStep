@@ -92,7 +92,7 @@ class FeedbackService {
         // Через storageService: ім'я гравця пишуть вісім інших місць, і всі —
         // з префіксом (mindstep_online_playerName). Тут воно читалося БЕЗ
         // префікса, тобто не знаходилося ніколи, і в кожен звіт про помилку
-        // йшло 'anonymous' (STORAGE-NAMESPACE-v8 § 1).
+        // йшло 'anonymous' (STORAGE-NAMESPACE-v10 § 1).
         //
         // Перевірка `typeof localStorage !== 'undefined'`, що стояла тут,
         // більше не потрібна: storageService сам не кидає ні при SSR, ні в

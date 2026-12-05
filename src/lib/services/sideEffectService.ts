@@ -42,7 +42,7 @@ class SideEffectService {
       case 'localStorage_set':
         // Через фасад: інакше цей канал побічних ефектів писав би довільний
         // ключ без префікса й кидав би в приватному режимі, де доступ до
-        // сховища падає (STORAGE-NAMESPACE-v8 § 1).
+        // сховища падає (STORAGE-NAMESPACE-v10 § 1).
         storageService.setJSON(effect.payload.key, effect.payload.value);
         break;
       case 'ui/showGameOverModal':

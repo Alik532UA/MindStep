@@ -1,5 +1,5 @@
 // src/lib/stores/rewardsState.svelte.ts
-import { storageService } from '#lib/services/storage.ts';
+import { isObject, storageService } from '#lib/services/storage.ts';
 import { logService } from '#lib/services/logService.svelte.ts';
 import { RewardsStateSchema, type RewardsState as RewardsData } from '#lib/schemas/rewardsSchema.ts';
 import { rewardsCloudService } from '#lib/services/rewardsCloudService.ts';
@@ -31,7 +31,7 @@ class RewardsStore {
         if (typeof window === 'undefined') return;
 
         try {
-            const stored = storageService.getJSON<RewardsData>(STORAGE_KEY);
+            const stored = storageService.getJSON<object>(STORAGE_KEY, isObject);
             if (stored) {
                 const validation = RewardsStateSchema.safeParse(stored);
                 if (validation.success) {

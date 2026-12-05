@@ -1,4 +1,4 @@
-import { storageService } from '#lib/services/storage.ts';
+import { isRecord, storageService } from '#lib/services/storage.ts';
 import { logService } from '#lib/services/logService.svelte.ts';
 import { BETA_CHECKS } from './betaChecklist.data';
 import type { BetaMark, BetaVote } from './betaChecklist.types';
@@ -9,28 +9,30 @@ import type { BetaMark, BetaVote } from './betaChecklist.types';
  * Клас із `$state` у `.svelte.ts`, а не store — SVELTE-CORE-v8 § 6. Ключ
  * сховища проходить через фасад `storageService`, тобто отримує префікс
  * `mindstep_`: origin спільний із сусідніми проєктами, і ключ без префікса — це
- * чужі дані (STORAGE-NAMESPACE-v8).
+ * чужі дані (STORAGE-NAMESPACE-v10).
  */
 
 const STORAGE_KEY = 'beta_marks';
 
 type MarkMap = Record<string, BetaMark>;
 
-const VOTES: readonly BetaVote[] = ['ok', 'fail', 'unclear', 'skip'];
+function isBetaVote(value: unknown): value is BetaVote {
+	return value === 'ok' || value === 'fail' || value === 'unclear' || value === 'skip';
+}
 
 function readMarks(): MarkMap {
-	const raw = storageService.getJSON<unknown>(STORAGE_KEY);
-	if (typeof raw !== 'object' || raw === null) return {};
+	const raw = storageService.getJSON<Record<string, unknown>>(STORAGE_KEY, isRecord);
+	if (raw === null) return {};
 
 	const known = new Set(BETA_CHECKS.map((check) => check.id));
 	const out: MarkMap = {};
 	for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
 		if (!known.has(id)) continue;
-		if (typeof value === 'object' && value !== null) {
-			const m = value as Record<string, unknown>;
+		if (isRecord(value)) {
+			const m = value;
 			const vote = m.vote === 'weird' ? 'unclear' : m.vote;
-			if (VOTES.includes(vote as BetaVote) && typeof m.version === 'string') {
-				out[id] = { vote: vote as BetaVote, version: m.version };
+			if (isBetaVote(vote) && typeof m.version === 'string') {
+				out[id] = { vote, version: m.version };
 			}
 		}
 	}
@@ -120,7 +122,7 @@ class BetaProgress {
 	}
 
 	private persist(): void {
-		// Фасад ніколи не кидає (STORAGE-NAMESPACE-v8, Крок 1), але про відмову
+		// Фасад ніколи не кидає (STORAGE-NAMESPACE-v10, Крок 1), але про відмову
 		// варто знати: без сховища прогрес зникне на перезавантаженні, і людина
 		// має право це побачити в логах, а не здогадуватися.
 		const ok = storageService.setJSON(STORAGE_KEY, $state.snapshot(this.marks));

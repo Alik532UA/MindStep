@@ -269,6 +269,7 @@ jobs:
         run: npm run build
         env:
           BASE_PATH: "/MindStep"
+          VITE_ENV: prod
           # АДРЕСА RTDB — і без неї онлайн ЛАМАЄТЬСЯ МОВЧКИ.
           #
           # SDK, не отримавши `databaseURL`, виводить її з `projectId` і йде на

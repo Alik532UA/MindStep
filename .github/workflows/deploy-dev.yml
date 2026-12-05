@@ -72,6 +72,7 @@ jobs:
         run: npm run build
         env:
           BASE_PATH: "/MindStep/dev"
+          VITE_ENV: dev
 
       - name: Check built output
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

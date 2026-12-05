@@ -1,13 +1,19 @@
 /**
  * Storage Migration Service
- * Переносить старі дані (без префікса) у нову систему з префіксом mindstep_.
+ * Копіює legacy-дані лише в production; джерела лишаються, бо ключі без префікса
+ * на спільному origin не можна надійно приписати цьому проєкту.
  */
 import { storageService } from './storage';
 import { logService } from './logService.svelte';
-import { STORAGE_PREFIX as PREFIX } from '#lib/config/storage.ts';
+import {
+    STORAGE_ENVIRONMENT,
+    STORAGE_PREFIX as PREFIX,
+    shouldMigrateLegacyStorage
+} from '#lib/config/storage.ts';
 const MIGRATION_KEY = 'migrated_to_v5';
 
 export function migrateStorage(): void {
+    if (!shouldMigrateLegacyStorage(STORAGE_ENVIRONMENT)) return;
     if (typeof localStorage === 'undefined') return;
 
     // ДО прапорця: ключі меню перейменовані пізніше за міграцію v5, тому в
@@ -22,7 +28,8 @@ export function migrateStorage(): void {
 
     logService.init('[StorageMigration] Starting migration to prefixed storage...');
 
-    // Карта старих ключів та їх нових назв
+    // Копіюємо старі ключі; на спільному origin їхнє авторство не доведене,
+    // тому оригінали лишаються на місці.
     const mapping: Record<string, string> = {
         'theme': 'theme',
         'style': 'style',
@@ -35,19 +42,29 @@ export function migrateStorage(): void {
         'force-logging': 'force-logging'
     };
 
+    let migrationComplete = true;
     for (const [oldKey, newKey] of Object.entries(mapping)) {
         const value = localStorage.getItem(oldKey);
         
         // Якщо старе значення існує, а нове (з префіксом) ще ні
         if (value !== null && storageService.get(newKey) === null) {
-            storageService.set(newKey, value);
-            // Видаляємо старий ключ, щоб очистити глобальний простір
-            localStorage.removeItem(oldKey);
-            logService.init(`[StorageMigration] Migrated: ${oldKey} -> ${PREFIX}${newKey}`);
+            if (!storageService.set(newKey, value)) {
+                migrationComplete = false;
+                continue;
+            }
+            logService.init(`[StorageMigration] Copied: ${oldKey} -> ${PREFIX}${newKey}`);
         }
     }
 
-    storageService.set(MIGRATION_KEY, 'true');
+    if (!migrationComplete) {
+        logService.warn('[StorageMigration] Some legacy values were not migrated; will retry next startup.');
+        return;
+    }
+
+    if (!storageService.set(MIGRATION_KEY, 'true')) {
+        logService.warn('[StorageMigration] Could not record completion; will retry next startup.');
+        return;
+    }
     logService.init('[StorageMigration] Migration completed successfully.');
 }
 
@@ -63,6 +80,7 @@ export function migrateStorage(): void {
  * відмова `migrateStorage` пропустила б цей прохід назавжди.
  */
 export function migrateFlexibleMenuKeys(): void {
+    if (!shouldMigrateLegacyStorage(STORAGE_ENVIRONMENT)) return;
     if (typeof localStorage === 'undefined') return;
 
     const legacy: string[] = [];
@@ -73,11 +91,11 @@ export function migrateFlexibleMenuKeys(): void {
 
     for (const oldKey of legacy) {
         const value = localStorage.getItem(oldKey);
-        if (value !== null && storageService.get(oldKey) === null) {
-            storageService.set(oldKey, value);
+        if (value === null || storageService.get(oldKey) !== null) continue;
+        if (!storageService.set(oldKey, value)) {
+            continue;
         }
-        localStorage.removeItem(oldKey);
-        logService.init(`[StorageMigration] Migrated: ${oldKey} -> ${PREFIX}${oldKey}`);
+        logService.init(`[StorageMigration] Copied: ${oldKey} -> ${PREFIX}${oldKey}`);
     }
 }
 

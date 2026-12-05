@@ -10,11 +10,11 @@
 > пастки й перелік того, що тут **не** перевіряється автоматично. Цей файл —
 > коротка витримка для щоденної роботи.
 >
-> Загальні стандарти живуть у `sveltekit-canon/selection_criteria/v9`. Тут — лише
+> Загальні стандарти живуть у `sveltekit-canon/selection_criteria/v10`. Тут — лише
 > те, що специфічне для цього репозиторію.
 >
 > `STACK-RULES-svelte.md` у корені — легасі: він датований 2026-03-24 і дублює
-> те, що вже є в пакеті v9. При розбіжності перемагає пакет.
+> те, що вже є в пакеті v10. При розбіжності перемагає пакет.
 
 ## 🧭 Навігатор по документації для AI-агентів
 
@@ -56,8 +56,9 @@
 - **Атомарність:** оновлення стану гри атомарне. Очищення вибору гравця —
   на початку ходу, а не в кінці попереднього.
 - **Модалки:** через `BaseModal` (glassmorphism), наповнення — сніпетами.
-- **Сховище:** префікс `mindstep_`, єдине джерело — `src/lib/config/storage.ts`
-  (`STORAGE_PREFIX`). Origin спільний із шістьма сусідніми проєктами.
+- **Сховище:** префікси `mindstep_` (prod) і `mindstep-dev_` (dev), єдине
+  джерело — `src/lib/config/storage.ts` (`STORAGE_PREFIX`). Origin спільний із
+  іншими проєктами GitHub Pages.
 - **i18n:** типізований, власна `translationSchema.ts` + `typedI18n.ts`.
   Словники — `.ts`, не JSON.
 - **Логування:** `src/lib/services/logService.svelte.ts`. `console.log` заборонений.
@@ -101,7 +102,7 @@ RTDB /status/{roomId}/{id}     присутність (onDisconnect)
 `MatchLogGameStateSync.ts`. Тести — `matchReplay.spec.ts`: двоє учасників в
 одному процесі, без мережі й ключів.
 
-Повний стандарт — `sveltekit-canon/selection_criteria/v9/platform/CLOUD-DATABASE-v9.md`.
+Повний стандарт — `sveltekit-canon/selection_criteria/v10/platform/CLOUD-DATABASE-v10.md`.
 
 ## Локальні пастки
 

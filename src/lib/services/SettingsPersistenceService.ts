@@ -3,8 +3,7 @@ import { logService } from "./logService.svelte";
 import { defaultGameSettings } from '../stores/gameSettingsDefaults';
 import type { GameSettingsState } from '../stores/gameSettingsTypes';
 import { GameSettingsSchema } from '../schemas/gameSettingsSchema';
-import { storageService } from './storage';
-import { getStorageKey } from '#lib/config/storage.ts';
+import { isObject, sessionService, storageService } from './storage';
 
 const isBrowser = typeof window !== 'undefined';
 const GAME_SETTINGS_KEY = 'gameSettings';
@@ -15,10 +14,8 @@ export const settingsPersistenceService = {
     if (!isBrowser) return defaultGameSettings;
 
     try {
-      const storedSettingsRaw = storageService.get(GAME_SETTINGS_KEY);
-      if (!storedSettingsRaw) return defaultGameSettings;
-
-      const storedSettings = JSON.parse(storedSettingsRaw);
+      const storedSettings = storageService.getJSON<object>(GAME_SETTINGS_KEY, isObject);
+      if (!storedSettings) return defaultGameSettings;
       
       // Валідація через Zod
       const validationResult = GameSettingsSchema.safeParse(storedSettings);
@@ -48,24 +45,10 @@ export const settingsPersistenceService = {
     
     const stateToPersist = { ...settings, version: SETTINGS_VERSION };
 
-    // Фасада над sessionStorage у проєкті ще немає, тому звернення пряме —
-    // але ключ будується тим самим `getStorageKey()`, щоб префікс лишався в
-    // одному місці. Обгорнуто: у приватному режимі sessionStorage теж кидає.
-    //
-    // БОРГ (STORAGE-NAMESPACE-v8, Крок 2): wrapper над sessionStorage має
-    // існувати з тими самими guard-ами, що й над localStorage. Поки його немає,
-    // ізоляція тут тримається на `getStorageKey()`, а не на конструкції.
-    /* eslint-disable no-restricted-globals -- немає sessionStorage-фасаду, див. коментар вище */
-    try {
-      const sessionKey = getStorageKey('gameMode');
-      if (settings.gameMode) {
-        sessionStorage.setItem(sessionKey, settings.gameMode);
-      } else {
-        sessionStorage.removeItem(sessionKey);
-      }
-      /* eslint-enable no-restricted-globals */
-    } catch (e) {
-      logService.warn('[Settings] sessionStorage недоступний — режим гри не збережено на сесію', e);
+    if (settings.gameMode) {
+      sessionService.set('gameMode', settings.gameMode);
+    } else {
+      sessionService.remove('gameMode');
     }
 
     logService.state('Saving game settings to storageService:', stateToPersist);
