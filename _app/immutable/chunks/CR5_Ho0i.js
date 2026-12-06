@@ -1,0 +1,2 @@
+import{a as e}from"./cjzah8e6.js";function t(t={}){let n=new Set;t.keepAppearance&&(n.add(`theme`),n.add(`style`),n.add(`lang`),n.add(`app-settings`)),t.keepSettings&&(n.add(`game-settings`),n.add(`showMoves`),n.add(`showBoard`),n.add(`speechEnabled`),n.add(`selectedVoiceURI`),n.add(`blockModeEnabled`),n.add(`showPiece`),n.add(`blockOnVisitCount`),n.add(`keybindings`),n.add(`keyConflictResolution`)),typeof window<`u`&&(e.clearExcept(n),location.reload())}export{t};
+//# sourceMappingURL=CR5_Ho0i.js.map

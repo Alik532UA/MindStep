@@ -1,2 +1,0 @@
-import"./DItvUmgV.js";import{B as e,Dt as t,H as n,J as r,Ot as i,S as a,W as o,_ as s,mt as c,n as l,q as u,st as d}from"./DX1uXjUz.js";var f=o(`<button> </button>`);function p(o,u){i(u,!0);let p=l(u,`disabled`,3,!1);function m(){p()||u.ontoggle?.()}var h=f();let g;var _=c(h,!0);d(()=>{g=a(h,1,`settings-expander__toggle-btn svelte-1qxl4lk`,null,g,{active:u.checked,"active-disabled":u.checked&&p()}),h.disabled=p(),s(h,`data-testid`,u.dataTestId),e(_,u.label)}),r(`click`,h,m),n(o,h),t()}u([`click`]);export{p as t};
-//# sourceMappingURL=BurHs0DV.js.map

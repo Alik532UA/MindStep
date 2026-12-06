@@ -1,2 +1,0 @@
-import{n as e}from"../chunks/DItvUmgV.js";import"../chunks/B89Qeaz9.js";import{Dt as t,H as n,I as r,Ot as i,P as a,U as o,ft as s,u as c}from"../chunks/DX1uXjUz.js";import"../chunks/DjM5gLGn.js";import{r as l}from"../chunks/C4wEzsTu.js";import"../chunks/rVdwA8QC.js";import"../chunks/DJY5hn3k.js";function u(u,d){i(d,!1),r(()=>{l(e(`/`),{replaceState:!0})}),c();var f=o(),p=s(f);a(p,e=>{}),n(u,f),t()}export{u as component};
-//# sourceMappingURL=22.CrhZ90uU.js.map

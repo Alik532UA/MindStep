@@ -1,2 +1,0 @@
-import{n as e}from"../chunks/DItvUmgV.js";import"../chunks/B89Qeaz9.js";import{Dt as t,H as n,I as r,Ot as i,P as a,U as o,W as s,ft as c,u as l}from"../chunks/DX1uXjUz.js";import"../chunks/DjM5gLGn.js";import{r as u}from"../chunks/C4wEzsTu.js";import"../chunks/rVdwA8QC.js";s(`<h1>Ця сторінка ніколи не відобразиться</h1>`);function d(s,d){i(d,!1),r(()=>{u(e(`/`),{replaceState:!0})}),l();var f=o(),p=c(f);a(p,e=>{}),n(s,f),t()}export{d as component};
-//# sourceMappingURL=21.YzQkDINT.js.map
