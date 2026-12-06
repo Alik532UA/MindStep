@@ -9,6 +9,7 @@
   import { derivedState } from "#lib/stores/derivedState.svelte.ts";
   import { logService } from "#lib/services/logService.svelte.ts";
   import { isCellBlocked } from "#lib/logic/availableMovesLogic.ts";
+  import { userActionService } from "#lib/services/userActionService.ts";
   import { boardState } from "#lib/stores/boardState.svelte.ts";
   import { uiState } from "#lib/stores/uiState.svelte.ts";
   import BoardHiddenInfoWidget from "./BoardHiddenInfoWidget.svelte";
@@ -69,8 +70,31 @@
   }
 
   function handleBoardWrapperKeyDown(event: KeyboardEvent) {
+    if ((event.target as HTMLElement | null)?.classList?.contains("input-cell")) {
+      return;
+    }
     if (event.code === "Enter" || event.code === "Space") {
       showBoardClickHint(event);
+    }
+  }
+
+  function onCellClick(data: { event: MouseEvent; row: number; col: number }): void {
+    const { event, row, col } = data;
+    if (
+      animationState.state.isAnimating ||
+      uiState.state.isGameOver ||
+      uiState.state.isComputerMoveInProgress ||
+      derivedState.currentPlayer?.type !== "human"
+    ) {
+      return;
+    }
+
+    const matchingMove = derivedState.availableMoves.find(
+      (move) => move.row === row && move.col === col,
+    );
+    if (matchingMove) {
+      event.stopPropagation();
+      void userActionService.executeMove(matchingMove.direction, matchingMove.distance);
     }
   }
 
@@ -138,6 +162,7 @@
             col: derivedState.visualPosition.col ?? 0 
           }}
           showPiece={gameSettingsState.state.showPiece}
+          oncellClick={onCellClick}
           oncellRightClick={onCellRightClick}
         />
       </div>

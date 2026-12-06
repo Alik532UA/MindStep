@@ -112,7 +112,7 @@
         text-align: center;
     }
 
-    @media (max-width: 360px) {
+    @container (max-width: 340px) {
         .menu-item {
             padding: 12px 16px;
             gap: 12px;

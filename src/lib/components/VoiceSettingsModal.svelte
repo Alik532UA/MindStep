@@ -131,6 +131,7 @@
     display: flex;
     flex-direction: column;
     overflow-y: auto;
+    container-type: inline-size;
   }
 
   .settings-label {
@@ -145,7 +146,7 @@
     width: 100%;
   }
 
-  @media (min-width: 768px) {
+  @container (min-width: 720px) {
     .setup-grid {
       grid-template-columns: 1fr 1fr;
     }
@@ -184,7 +185,7 @@
     overflow-y: auto;
   }
 
-  @media (min-width: 768px) {
+  @container (min-width: 720px) {
     .voice-list-wrapper {
       flex: 1 1 0;
       min-height: 0;

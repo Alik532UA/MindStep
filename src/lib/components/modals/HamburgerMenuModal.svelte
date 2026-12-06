@@ -143,5 +143,6 @@
         width: 100%;
         box-sizing: border-box;
         margin: 0 auto;
+        container-type: inline-size;
     }
 </style>

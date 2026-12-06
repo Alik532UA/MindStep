@@ -4,6 +4,7 @@ export default {
   language: "Taal",
   showGameModeModal: "Toon \"Selecteer Spelmodus\"",
   showDifficultyWarningModal: "Toon \"Spelmoeilijkheid Waarschuwing\"",
+  singleKeyShortcuts: "Globale sneltoetsen T (thema) en L (taal)",
   lang: {
     uk: "Oekraïens",
     en: "Engels",

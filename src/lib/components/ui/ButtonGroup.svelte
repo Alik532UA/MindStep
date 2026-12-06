@@ -51,6 +51,7 @@
         gap: 4px; /* Відступ між кнопками */
         width: 100%;
         box-sizing: border-box;
+        container-type: inline-size;
     }
 
     .group-btn {
@@ -84,7 +85,7 @@
     }
 
     /* Адаптивність для дуже малих екранів */
-    @media (max-width: 360px) {
+    @container (max-width: 340px) {
         .group-btn {
             padding: 6px 8px;
             font-size: 0.9em;

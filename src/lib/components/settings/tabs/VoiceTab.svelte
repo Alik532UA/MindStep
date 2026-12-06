@@ -48,6 +48,7 @@
   });
 </script>
 
+<div class="voice-tab-container">
 <div class="setup-grid" data-testid="voice-tab-setup-list">
   <div class="grid-column" data-testid="voice-settings-section">
     <div class="settings-card" data-testid="voice-settings-card">
@@ -77,15 +78,20 @@
     </div>
   </div>
 </div>
+</div>
 
 <style>
+  .voice-tab-container {
+    container-type: inline-size;
+  }
+
   .setup-grid {
     display: grid;
     gap: 24px;
     grid-template-columns: 1fr;
   }
 
-  @media (min-width: 768px) {
+  @container (min-width: 720px) {
     .setup-grid {
       grid-template-columns: 1fr 1fr;
     }
@@ -129,7 +135,7 @@
     overflow-y: auto;
   }
 
-  @media (min-width: 768px) {
+  @container (min-width: 720px) {
     .voice-list-wrapper {
       flex: 1 1 0;
       min-height: 0;

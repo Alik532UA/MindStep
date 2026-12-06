@@ -124,7 +124,7 @@
 			const next = order[(order.indexOf(current) + 1) % order.length];
 			logService.ui(`Зміна теми клавішею: ${next}`);
 			appSettingsState.updateSettings({ theme: next });
-		});
+		}, () => appSettingsState.state.singleKeyShortcuts);
 
 		hotkeyService.register("global", "KeyL", () => {
 			// Той самий порядок, що в налаштуваннях: людина, яка звикла до списку,
@@ -135,7 +135,7 @@
 			logService.ui(`Зміна мови клавішею: ${next}`);
 			appSettingsState.updateSettings({ language: next });
 			locale.set(next);
-		});
+		}, () => appSettingsState.state.singleKeyShortcuts);
 
 		/*
 		 * Прибирання старого `sw.js` після переїзду на `service-worker.js`.

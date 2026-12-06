@@ -144,6 +144,7 @@
     max-width: 400px;
     margin: 0 auto;
     padding: 10px;
+    container-type: inline-size;
   }
 
   .divider {

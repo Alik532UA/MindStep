@@ -90,6 +90,7 @@
         flex-direction: column;
         gap: 12px;
         width: 100%;
+        container-type: inline-size;
     }
 
     .divider {

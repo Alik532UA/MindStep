@@ -4,6 +4,7 @@ export default {
   language: "Til",
   showGameModeModal: "\"Oyun rejimini sayla\" köster",
   showDifficultyWarningModal: "\"Oyun zorluq tenbiyesi\" köster",
+  singleKeyShortcuts: "Umumiy T (tema) ve L (til) qısqa yolları",
   lang: {
     uk: "Ukrain tili",
     en: "İnglizce",

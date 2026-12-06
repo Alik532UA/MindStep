@@ -9,7 +9,8 @@ export const AppSettingsSchema = z.object({
      * бачив досі (рішення автора).
      */
     theme: z.enum(['light', 'normal', 'dark']).default('normal'),
-    style: z.enum(['purple', 'green', 'blue', 'gray', 'orange', 'wood']).default('gray')
+    style: z.enum(['purple', 'green', 'blue', 'gray', 'orange', 'wood']).default('gray'),
+    singleKeyShortcuts: z.boolean().default(true)
 });
 
 export type AppSettings = z.infer<typeof AppSettingsSchema>;

@@ -2,10 +2,25 @@
   import { t } from "#lib/i18n/typedI18n.ts";
   interface Props {
     boardSize: number;
+    oncellClick?: (data: { event: MouseEvent; row: number; col: number }) => void;
     oncellRightClick?: (data: { event: MouseEvent; row: number; col: number }) => void;
   }
 
-  let { boardSize, oncellRightClick }: Props = $props();
+  let { boardSize, oncellClick, oncellRightClick }: Props = $props();
+
+  function handleClick(event: MouseEvent) {
+    const target = event.target as HTMLElement;
+    const row = target.getAttribute('data-row');
+    const col = target.getAttribute('data-col');
+
+    if (row !== null && col !== null) {
+      oncellClick?.({
+        event,
+        row: parseInt(row, 10),
+        col: parseInt(col, 10)
+      });
+    }
+  }
 
   function handleContextMenu(event: MouseEvent) {
     event.preventDefault();
@@ -59,6 +74,7 @@
 <div 
   class="input-layer" 
   style="--board-size: {boardSize}"
+  onclick={handleClick}
   oncontextmenu={handleContextMenu}
   onkeydown={handleKeyDown}
   role="grid"
@@ -67,6 +83,7 @@
       {#each Array.from({ length: boardSize }, (_, i) => i) as rowIdx (rowIdx)}
       {#each Array.from({ length: boardSize }, (_, i) => i) as colIdx (colIdx)}
         <button 
+          type="button"
           class="input-cell" 
           data-row={rowIdx}
           data-col={colIdx}

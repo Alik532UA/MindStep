@@ -37,6 +37,10 @@
 </div>
 
 <style>
+    .personal-best-section {
+        container-type: inline-size;
+    }
+
     /* Стилі залишаються без змін */
     .pb-card {
         background: rgba(255, 255, 255, 0.03);
@@ -84,7 +88,7 @@
         color: var(--text-secondary);
     }
 
-    @media (max-width: 600px) {
+    @container (max-width: 560px) {
         .pb-card {
             flex-direction: column;
             text-align: center;

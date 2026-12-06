@@ -47,6 +47,7 @@
   }
 </script>
 
+<div class="general-tab-container">
 <div class="setup-grid">
   <!-- Column 1: Appearance -->
   <div class="grid-column" data-testid="settings-appearance-section">
@@ -94,6 +95,17 @@
           ontoggle={() => toggleSetting("showDifficultyWarningModal")}
         />
       </div>
+      <div class="settings-option">
+        <ToggleButton
+          label={$t("settings.singleKeyShortcuts")}
+          checked={settings.singleKeyShortcuts}
+          ontoggle={() =>
+            appSettingsState.updateSettings({
+              singleKeyShortcuts: !settings.singleKeyShortcuts,
+            })}
+          dataTestId="settings-single-key-shortcuts-toggle"
+        />
+      </div>
       <hr class="settings-divider" />
       <div class="settings-actions">
         <StyledButton
@@ -113,15 +125,20 @@
     </div>
   </div>
 </div>
+</div>
 
 <style>
+  .general-tab-container {
+    container-type: inline-size;
+  }
+
   .setup-grid {
     display: grid;
     gap: 24px;
     grid-template-columns: 1fr;
   }
 
-  @media (min-width: 768px) {
+  @container (min-width: 720px) {
     .setup-grid {
       grid-template-columns: 1fr 1fr;
     }

@@ -132,7 +132,7 @@
     }
 
     /* Desktop adjustments */
-    @media (min-width: 768px) {
+    @container (min-width: 768px) {
         .menu-panel.position-bottom {
             width: auto;
             min-width: 400px;

@@ -13,6 +13,7 @@ export const defaultAppSettings: AppSettingsState = {
     language: 'uk',
     theme: 'normal',
     style: 'gray',
+    singleKeyShortcuts: true,
 };
 
 const isBrowser = typeof window !== 'undefined';
@@ -20,10 +21,12 @@ const isBrowser = typeof window !== 'undefined';
 function loadAppSettings(): AppSettingsState {
     if (!isBrowser) return defaultAppSettings;
     try {
-        const rawSettings: Record<string, string | null> = {
+        const rawShortcuts = storageService.get('singleKeyShortcuts');
+        const rawSettings: Record<string, unknown> = {
             theme: storageService.get('theme'),
             style: storageService.get('style'),
             language: storageService.get('language'),
+            singleKeyShortcuts: rawShortcuts === null ? null : rawShortcuts === 'true',
         };
 
         const filteredSettings = Object.fromEntries(
@@ -48,6 +51,7 @@ function saveAppSettings(settings: AppSettingsState) {
     storageService.set('theme', settings.theme);
     storageService.set('style', settings.style);
     storageService.set('language', settings.language);
+    storageService.set('singleKeyShortcuts', String(settings.singleKeyShortcuts));
 }
 
 const debouncedSave = debounce(saveAppSettings, 300);

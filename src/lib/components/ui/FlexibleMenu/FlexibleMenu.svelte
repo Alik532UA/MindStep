@@ -104,6 +104,7 @@
         right: 0;
         flex-direction: column;
         align-items: center;
+        container-type: inline-size;
     }
     .flexible-menu-wrapper.position-bottom.is-closed {
         transform: translateY(100%);
@@ -116,6 +117,7 @@
         right: 0;
         flex-direction: column;
         align-items: center;
+        container-type: inline-size;
     }
     .flexible-menu-wrapper.position-top.is-closed {
         transform: translateY(-100%);

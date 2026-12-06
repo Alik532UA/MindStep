@@ -4,6 +4,7 @@ export default {
   language: "Мова",
   showGameModeModal: "Показувати \"Вибір режиму гри\"",
   showDifficultyWarningModal: "Показувати \"попередження ускладнення гри\"",
+  singleKeyShortcuts: "Глобальні клавіші T (тема) і L (мова)",
   lang: {
     uk: "Українська",
     en: "English",

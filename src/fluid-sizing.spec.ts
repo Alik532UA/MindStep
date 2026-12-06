@@ -151,22 +151,7 @@ const DEVICE_QUERIES: Record<string, string> = {
  * `@media`, який мав би бути `@container`. Заміряно 2026-09-11; список лише
  * скорочується. Значення — де оголошувати контейнер після переведення.
  */
-const CONTAINER_DEBT: Record<string, string> = {
-	'VoiceSettingsModal.svelte (min-width: 768px)':
-		'.setup-grid у МОДАЛЦІ: ширина модалки не дорівнює ширині вікна → container-type на тілі модалки',
-	'settings/tabs/GeneralTab.svelte (min-width: 768px)':
-		'.setup-grid у вкладці налаштувань → container-type на контейнері вкладки',
-	'settings/tabs/VoiceTab.svelte (min-width: 768px)':
-		'.setup-grid і .voice-list-wrapper у тій самій вкладці → той самий container-type на контейнері вкладки',
-	'ui/ButtonGroup.svelte (max-width: 360px)':
-		'відступи кнопок від ширини САМОЇ групи: вона стоїть і в модалці, і у віджеті → container-type на .button-group-container',
-	'ui/FlexibleMenu/parts/FlexibleMenuPanel.svelte (min-width: 768px)':
-		'форма панелі від ширини панелі → container-type на обгортці меню',
-	'game-modes/GameModeButton.svelte (max-width: 360px)':
-		'розміри пункту меню від ширини списку, у якому він стоїть → container-type на списку',
-	'rewards/PersonalBestSection.svelte (max-width: 600px)':
-		'картка стає стовпцем від ширини картки, а не вікна → container-type на .personal-best-section'
-};
+const CONTAINER_DEBT: Record<string, string> = {};
 
 describe('FS-CONTAINER: @media у компонентах під ратчетом (FLUID-SIZING-v9 § 7A)', () => {
 	/** Умова запиту як написана: `(max-width: 360px)`. */

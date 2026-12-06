@@ -574,6 +574,7 @@ export interface TranslationSchema {
     language: string;
     showGameModeModal: string;
     showDifficultyWarningModal: string;
+    singleKeyShortcuts: string;
     lang: {
       uk: string;
       en: string;
