@@ -1,18 +1,20 @@
 import { z } from 'zod';
+import type { OnlinePlayer, Room, RoomSummary } from '#lib/types/online.ts';
 
 export const PlayerNameSchema = z.string().min(2).max(20).trim();
+const TimestampValueSchema = z.union([z.number(), z.record(z.string(), z.unknown())]);
 
 export const OnlinePlayerSchema = z.object({
     id: z.string(),
     name: PlayerNameSchema,
     color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#4A90E2'),
     isReady: z.boolean().default(false),
-    joinedAt: z.any(),
+    joinedAt: TimestampValueSchema.default(0),
     isOnline: z.boolean().default(true),
     isWatchingReplay: z.boolean().optional(),
-    lastSeen: z.any().optional(),
+    lastSeen: TimestampValueSchema.optional(),
     isDisconnected: z.boolean().optional(),
-    disconnectStartedAt: z.any().optional()
+    disconnectStartedAt: TimestampValueSchema.optional()
 }).passthrough();
 
 export const OnlineRoomStatusSchema = z.enum(['waiting', 'playing', 'finished']);
@@ -28,18 +30,18 @@ export const OnlineSettingsSchema = z.object({
 }).passthrough(); // Дозволяємо будь-які інші поля
 
 export const RoomSchema = z.object({
-    id: z.string(),
+    id: z.string().min(1),
     name: z.string().min(1).max(100),
-    hostId: z.string(),
-    status: z.string(), // Спрощуємо до string для стабільності
-    createdAt: z.any(),
-    lastActivity: z.any(),
-    isPrivate: z.any(),
-    settingsLocked: z.any(),
-    allowGuestSettings: z.any(),
-    players: z.any(), // Радикально!
-    settings: z.any(), // Радикально!
-    maxPlayers: z.any().optional()
+    hostId: z.string().min(1),
+    status: OnlineRoomStatusSchema,
+    createdAt: TimestampValueSchema.default(0),
+    lastActivity: TimestampValueSchema.default(0),
+    isPrivate: z.boolean().default(false),
+    settingsLocked: z.boolean().default(false),
+    allowGuestSettings: z.boolean().default(true),
+    players: z.record(z.string(), OnlinePlayerSchema),
+    settings: OnlineSettingsSchema,
+    maxPlayers: z.number().int().min(2).max(8).optional()
 }).passthrough();
 
 export const RoomSummarySchema = z.object({
@@ -51,9 +53,7 @@ export const RoomSummarySchema = z.object({
     isPrivate: z.boolean()
 });
 
-export type OnlinePlayer = z.infer<typeof OnlinePlayerSchema>;
-export type Room = z.infer<typeof RoomSchema>;
-export type RoomSummary = z.infer<typeof RoomSummarySchema>;
+export type { OnlinePlayer, Room, RoomSummary };
 
 // Aliases for compatibility
 export const OnlineRoomSchema = RoomSchema;

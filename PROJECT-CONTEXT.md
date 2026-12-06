@@ -123,8 +123,8 @@ AI-агент читає його **перед** застосуванням па
 | `unit-spec-files`    | 62     | файлів юніт-перевірок — маска `test.include` у `vite.config.ts`          |
 | `e2e-spec-files`     | 19     | файлів e2e: `find tests/e2e -name '*.spec.ts' \| wc -l`                  |
 | `e2e-in-ci`          | 7      | з них названі кроком `npx playwright test` у `.github/workflows/`        |
-| `rules-cases`        | **110** | випадків у гейті правил бази — масив `CASES` у `scripts/check-rules.mjs` |
-| `rules-cases-denied` | 74     | з них негативних (`allowed: false`) — «сторонній не мусить цього могти»  |
+| `rules-cases`        | **114** | випадків у гейті правил бази — масив `CASES` у `scripts/check-rules.mjs` |
+| `rules-cases-denied` | 78     | з них негативних (`allowed: false`) — «сторонній не мусить цього могти»  |
 | `contrast-debt`      | 0      | пар палітри нижче порогу контрасту — `KNOWN_CONTRAST_DEBT`               |
 
 **Що показав перший прогін цього гейта.** Вісім рядків із дев'яти розійшлися, і

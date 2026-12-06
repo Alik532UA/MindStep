@@ -1110,6 +1110,32 @@ const CASES = [
 		allowed: false,
 		run: () => dbWrite(`status/${ROOM}/${host.uid}`, { state: 'online', extra: 'junk' }, host.token)
 	},
+	{
+		name: 'не-господар перемикає статус кімнати на playing',
+		allowed: false,
+		run: () => fsUpdate(`rooms/${ROOM}`, { status: 'playing' }, guest.token)
+	},
+	{
+		name: 'лідерборд із невалідним розміром дошки (boardSize: 999)',
+		allowed: false,
+		run: () =>
+			fsCreate(
+				'leaderboards',
+				`${outsider.uid}_timed_999`,
+				{ uid: outsider.uid, score: 10, boardSize: 999, mode: 'timed' },
+				outsider.token
+			)
+	},
+	{
+		name: 'спільний лічильник general/stats з часом далеко в майбутньому',
+		allowed: false,
+		run: () => fsUpdate('general/stats', { lastRoomCreatedAt: 9999999999999 }, host.token)
+	},
+	{
+		name: 'запис у довільний документ general/pwn замість stats',
+		allowed: false,
+		run: () => fsCreate('general', 'pwn', { lastRoomCreatedAt: 1 }, host.token)
+	},
 
 	// --- знесення останнє: воно прибирає стан для решти ---
 	{

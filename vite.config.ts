@@ -43,10 +43,9 @@ export const kitCsp = {
 		'font-src': ['self', 'https://fonts.gstatic.com'],
 		'connect-src': [
 			'self',
-			'http://localhost:*',
-			'ws://localhost:*',
-			'http://127.0.0.1:*',
-			'ws://127.0.0.1:*',
+			...(isProd
+				? ([] as const)
+				: (['http://localhost:*', 'ws://localhost:*', 'http://127.0.0.1:*', 'ws://127.0.0.1:*'] as const)),
 			'https://*.googleapis.com',
 			'https://*.firebaseio.com',
 			'https://*.firebasedatabase.app',
@@ -57,8 +56,7 @@ export const kitCsp = {
 		'img-src': [
 			'self',
 			'data:',
-			'http://localhost:*',
-			'http://127.0.0.1:*',
+			...(isProd ? ([] as const) : (['http://localhost:*', 'http://127.0.0.1:*'] as const)),
 			'https://*.google-analytics.com',
 			'https://www.google-analytics.com',
 			'https://www.google.com'

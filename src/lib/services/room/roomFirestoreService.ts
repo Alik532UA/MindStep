@@ -70,15 +70,18 @@ class RoomFirestoreService {
      * що, а файл читався як перевірений.
      */
     private validateRoom(data: unknown, id: string): Room | null {
-        const parsed = RoomSchema.safeParse({ ...(data && typeof data === 'object' ? data : {}), id });
-        if (parsed.success) return parsed.data as Room;
+        if (!data || typeof data !== 'object') {
+            logService.error(`[RoomFirestoreService] Кімната ${id} має невалідну форму даних`);
+            return null;
+        }
+        const parsed = RoomSchema.safeParse({ ...data, id });
+        if (parsed.success) return parsed.data as unknown as Room;
 
         logService.error(
             `[RoomFirestoreService] Кімната ${id} не відповідає схемі`,
             parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`)
         );
-        // Сирі дані — лише як запасний шлях: гру не зупиняємо.
-        return { ...(data && typeof data === 'object' ? data : {}), id } as Room;
+        return null;
     }
 
     async createRoomDoc(roomId: string, roomData: DocumentData): Promise<void> {

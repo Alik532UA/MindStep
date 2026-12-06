@@ -175,6 +175,8 @@ for (const file of pages) {
   const scriptSrc = csp.match(/script-src([^;]*)/)?.[1] ?? "";
   if (scriptSrc.includes("'unsafe-inline'"))
     fail(name, "script-src має 'unsafe-inline'");
+  if (/http:\/\/(?:localhost|127\.0\.0\.1)|ws:\/\/(?:localhost|127\.0\.0\.1)/.test(csp))
+    fail(name, "прод-CSP містить dev-дозволи localhost/127.0.0.1");
 
   /*
    * Кожен інлайн-скрипт документа покритий хешем ІЗ ЦЬОГО Ж документа.

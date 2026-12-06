@@ -110,4 +110,22 @@ describe('roomService.subscribeToPublicRooms', () => {
 		expect(subscribe).not.toHaveBeenCalled();
 		expect(seen).toEqual([{ rooms: [], unavailable: true }]);
 	});
+
+	it('RoomSchema відхиляє пошкоджені документи кімнати і пропускає валідні', async () => {
+		const { RoomSchema } = await import('#lib/schemas/onlineSchema.ts');
+		const valid = RoomSchema.safeParse({
+			id: 'room-1',
+			name: 'Room',
+			hostId: 'u1',
+			status: 'waiting',
+			players: { u1: { id: 'u1', name: 'Host' } },
+			settings: { boardSize: 4 },
+			futureFlag: true
+		});
+		expect(valid.success).toBe(true);
+
+		expect(RoomSchema.safeParse({ id: 'room-1', name: 'Room', hostId: 'u1', status: 'hacked', players: {}, settings: {} }).success).toBe(false);
+		expect(RoomSchema.safeParse({ id: 'room-1', name: 'Room', hostId: '', status: 'waiting', players: {}, settings: {} }).success).toBe(false);
+		expect(RoomSchema.safeParse({ id: 'room-1', name: 'Room', hostId: 'u1', status: 'waiting', players: null, settings: {} }).success).toBe(false);
+	});
 });
