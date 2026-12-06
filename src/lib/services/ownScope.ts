@@ -36,7 +36,8 @@ import { STORAGE_PREFIX } from '#lib/config/storage.ts';
  * збіглося б ніколи.
  */
 function ownScopePrefix(): string {
-        return new URL(`${resolve('') || ''}/`, window.location.origin).href;
+        const base = resolve('') || '/';
+        return new URL(base.endsWith('/') ? base : `${base}/`, window.location.origin).href;
 }
 
 /** Реєстрації service worker, що належать саме цьому застосунку. */

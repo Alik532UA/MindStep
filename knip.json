@@ -1,0 +1,19 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema.json",
+	"entry": [
+		"scripts/*.{js,mjs,cjs}",
+		"tests/e2e/**/*.ts",
+		"lighthouserc.cjs"
+	],
+	"project": [
+		"src/**/*.{ts,js,svelte}",
+		"scripts/**/*.{js,mjs,cjs}",
+		"tests/**/*.ts"
+	],
+	"ignoreExportsUsedInFile": true,
+	"rules": {
+		"types": "off",
+		"exports": "off",
+		"duplicates": "warn"
+	}
+}

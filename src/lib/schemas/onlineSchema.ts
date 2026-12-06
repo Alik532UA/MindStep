@@ -56,7 +56,6 @@ export const RoomSummarySchema = z.object({
 export type { OnlinePlayer, Room, RoomSummary };
 
 // Aliases for compatibility
-export const OnlineRoomSchema = RoomSchema;
 export type OnlineRoom = Room;
 export type PlayerData = OnlinePlayer;
 export type GameStateData = Record<string, unknown>;

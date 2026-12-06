@@ -11,8 +11,8 @@ const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'));
 // ВАЖЛИВО: у vite.config.ts треба використовувати process.env
 // Синхронізуємо з svelte.config.js: для prod використовуємо /MindStep
 const isProd = process.env.NODE_ENV === 'production';
-const base = process.env.BASE_PATH || (isProd ? '/MindStep' : '/');
-const basePath = (process.env.BASE_PATH || (process.argv.includes('dev') ? '' : '/MindStep')) as
+const base = process.env.BASE_PATH ?? (isProd ? '/MindStep' : '/');
+const basePath = (process.env.BASE_PATH ?? (process.argv.includes('dev') ? '' : '/MindStep')) as
 	| ''
 	| `/${string}`;
 
