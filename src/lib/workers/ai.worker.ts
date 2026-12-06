@@ -1,11 +1,9 @@
 // src/lib/workers/ai.worker.ts
-import { calculateAvailableMoves } from '../logic/availableMovesLogic';
+import { selectAiMove } from '../logic/aiStrategy';
 
 self.onmessage = (e: MessageEvent) => {
   const { boardState, playerState, settings } = e.data;
-  
-  // Розрахунок доступних ходів (чиста функція без залежностей від Svelte сторів)
-  const availableMoves = calculateAvailableMoves({
+  const move = selectAiMove({
     playerRow: boardState.playerRow,
     playerCol: boardState.playerCol,
     boardSize: boardState.boardSize,
@@ -13,17 +11,7 @@ self.onmessage = (e: MessageEvent) => {
     moveHistory: boardState.moveHistory,
     players: playerState.players,
     currentPlayerIndex: playerState.currentPlayerIndex,
-    settings: settings
+    settings
   });
-
-  if (availableMoves.length === 0) {
-    self.postMessage(null);
-    return;
-  }
-
-  // Випадковий хід
-  const randomIndex = Math.floor(Math.random() * availableMoves.length);
-  const randomMove = availableMoves[randomIndex];
-
-  self.postMessage(randomMove);
+  self.postMessage(move);
 };

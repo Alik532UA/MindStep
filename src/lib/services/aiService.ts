@@ -90,19 +90,18 @@ class AiService {
     }
 
     // Фолбек на синхронний розрахунок (якщо воркер не завантажився)
-    logService.testMode('aiService: воркер недоступний, виконується синхронний випадковий хід');
-    const { calculateAvailableMoves } = await import('./availableMovesService');
-    const availableMoves = calculateAvailableMoves(boardState, playerState, gameSettingsState.state);
-
-    if (availableMoves.length === 0) {
-      logService.logicVirtualPlayer('getComputerMove: немає доступних ходів');
-      return null;
-    }
-
-    const randomIndex = Math.floor(Math.random() * availableMoves.length);
-    const randomMove = availableMoves[randomIndex];
-
-    return randomMove;
+    logService.testMode('aiService: воркер недоступний, виконується синхронний розрахунок ходу');
+    const { selectAiMove } = await import('#lib/logic/aiStrategy.ts');
+    return selectAiMove({
+      playerRow: boardState.playerRow,
+      playerCol: boardState.playerCol,
+      boardSize: boardState.boardSize,
+      cellVisitCounts: boardState.cellVisitCounts,
+      moveHistory: boardState.moveHistory,
+      players: playerState.players,
+      currentPlayerIndex: playerState.currentPlayerIndex,
+      settings: gameSettingsState.state
+    });
   }
 }
 
