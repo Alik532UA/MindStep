@@ -30,17 +30,21 @@ import { readFileSync } from 'node:fs';
  */
 
 const FILE = 'src/lib/game-modes/OnlineGameMode.ts';
+const HELPERS_FILE = 'src/lib/game-modes/online/onlineGameHelpers.ts';
 
-/** Тіло `handlePlayerMove` — від його оголошення до наступного методу. */
+/** Тіло `handlePlayerMove` разом із делегованим `submitOnlinePlayerMove`. */
 function movePath(): string {
 	const text = readFileSync(FILE, 'utf8');
 	const from = text.indexOf('async handlePlayerMove(');
 	expect(from, `у ${FILE} немає handlePlayerMove — перевірка дивиться не туди`).toBeGreaterThan(-1);
-	// Межа — наступний метод. Перенос рядка через код символу: у літералі він
-	// перетворився б на справжній перенос і зламав би сам файл перевірки.
 	const nextMethod = String.fromCharCode(10) + '  async ';
 	const to = text.indexOf(nextMethod, from + 10);
-	return text.slice(from, to === -1 ? undefined : to);
+	const modeBody = text.slice(from, to === -1 ? undefined : to);
+
+	const helpersText = readFileSync(HELPERS_FILE, 'utf8');
+	const helperFrom = helpersText.indexOf('export async function submitOnlinePlayerMove(');
+	expect(helperFrom, `у ${HELPERS_FILE} немає submitOnlinePlayerMove — перевірка дивиться не туди`).toBeGreaterThan(-1);
+	return `${modeBody}\n${helpersText.slice(helperFrom)}`;
 }
 
 describe('онлайн-хід перевіряється рушієм', () => {
