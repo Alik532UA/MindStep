@@ -17,7 +17,7 @@ AI-агент читає його **перед** застосуванням па
 
 | Параметр / Інваріант | Значення | Локація у коді / Примітка |
 | :--- | :--- | :--- |
-| **Стек** | SvelteKit + Svelte 5 (виключно Runes: `$state`, `$derived`, `$props`) + TypeScript (`strict: true`) + Tailwind CSS | `package.json`, `vite.config.ts` |
+| **Стек** | SvelteKit + Svelte 5 (виключно Runes: `$state`, `$derived`, `$props`) + TypeScript (`strict: true`) + модульний CSS | `package.json`, `vite.config.ts` |
 | **Хостинг та домен** | `https://alik532ua.github.io/MindStep/` | GitHub Pages (`@sveltejs/adapter-static`), SPA fallback `404.html` |
 | **Базовий шлях (base)** | `/MindStep` у production-збірці, `''` у локальній розробці | `vite.config.ts` |
 | **Префікс сховища** | `mindstep_` prod / `mindstep-dev_` dev | `src/lib/config/storage.ts` |
@@ -26,7 +26,7 @@ AI-агент читає його **перед** застосуванням па
 | **Мови та i18n** | 4 мови (`uk` типова, `en`, `nl`, `crh`), сувора заборона `ru` | `src/lib/i18n/` |
 | **Захист CSP** | SHA-256 hash mode, заборона `unsafe-eval` та сирого `{@html}` | `vite.config.ts`, `src/security.test.ts` |
 | **Хмарна синхронізація** | Firestore (кімнати, повідомлення, журнал) + RTDB (`/status/{room}/{uid}` присутність) | `firestore.rules`, `database.rules.json` |
-| **Тестування та QA** | 62 Vitest сьюти + Playwright E2E + гейти правил бази | `npm run test:report`, `npm run check:rules` |
+| **Тестування та QA** | Vitest-сьюти (див. `unit-spec-files` у «Числа під гейтом») + Playwright E2E + гейти правил бази | `npm run test:report`, `npm run check:rules` |
 | **Архітектура гри** | Журнал ходів (append-only `moves/{segment}-{seq}`) + HeadlessMatchRunner | `src/lib/game-modes/`, `src/lib/logic/headlessMatchRunner.ts` |
 
 ### Швидкий покажчик ключових підсистем:
@@ -850,7 +850,7 @@ origin у генераторі sitemap і з відсутністю мовног
 
 ## 5. Модель версіонування (VERSIONING-v10 § 1 & § 2)
 
-- **Модель бампа**: `npm version <patch|minor|major> --no-git-tag-version` (Версія на реліз).
+- **Модель бампа**: авто-бамп `patch` у `.husky/pre-commit` (`scripts/auto-version.js` + `static/version.json`, див. «Прийняті рішення» вище).
 - **Впровадження версії**: константа `__APP_VERSION__` інжектується через Vite define.
 
 ## Реєстр префіксів на спільному origin
