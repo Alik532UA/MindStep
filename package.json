@@ -1,8 +1,8 @@
 {
   "name": "mindstep",
-  "description": "A multi-game platform with 'Survive', 'Arena', and 'Maze' modes.",
+  "description": "A deterministic turn-based board strategy game (Survive) with AI, local multiplayer, and Firebase online modes.",
   "private": true,
-  "version": "0.5.1061",
+  "version": "0.5.1062",
   "type": "module",
   "engines": {
     "node": ">=24"
