@@ -53,13 +53,14 @@
         />
     </div>
 
-    <button
-        class="room-id-chip"
-        class:copied={isCopied}
-        onclick={copyRoomId}
-        data-testid="copy-room-id-btn"
-        title={$t("onlineMenu.lobby.copyLink")}
-    >
+        <button
+            class="room-id-chip"
+            class:copied={isCopied}
+            onclick={copyRoomId}
+            data-testid="copy-room-id-btn"
+            aria-label={$t("onlineMenu.lobby.copyLink")}
+            title={$t("onlineMenu.lobby.copyLink")}
+        >
         <span class="id-label">ID:</span>
         <span class="id-value">{roomId}</span>
         <div class="icon-wrapper">
@@ -146,10 +147,12 @@
         display: flex;
         align-items: center;
         gap: 8px;
+        min-height: 44px;
+        min-width: 44px;
         background: rgba(0, 0, 0, 0.2);
         border: 1px solid rgba(255, 255, 255, 0.1);
-        padding: 6px 16px;
-        border-radius: 20px;
+        padding: 8px 16px;
+        border-radius: 22px;
         cursor: pointer;
         transition: all 0.2s ease;
         font-family: monospace;
