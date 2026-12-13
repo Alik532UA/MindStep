@@ -53,29 +53,27 @@
         />
     </div>
 
-    {#if import.meta.env.DEV}
-        <button
-            class="room-id-chip"
-            class:copied={isCopied}
-            onclick={copyRoomId}
-            data-testid="copy-room-id-btn"
-            title={$t("onlineMenu.lobby.copyLink")}
-        >
-            <span class="id-label">ID:</span>
-            <span class="id-value">{roomId}</span>
-            <div class="icon-wrapper">
-                {#if isCopied}
-                    <div in:fade={{ duration: 200 }}>
-                        <SvgIcons name="confirm" />
-                    </div>
-                {:else}
-                    <div in:fade={{ duration: 200 }}>
-                        <SvgIcons name="copy" width="14" height="14" />
-                    </div>
-                {/if}
-            </div>
-        </button>
-    {/if}
+    <button
+        class="room-id-chip"
+        class:copied={isCopied}
+        onclick={copyRoomId}
+        data-testid="copy-room-id-btn"
+        title={$t("onlineMenu.lobby.copyLink")}
+    >
+        <span class="id-label">ID:</span>
+        <span class="id-value">{roomId}</span>
+        <div class="icon-wrapper">
+            {#if isCopied}
+                <div in:fade={{ duration: 200 }}>
+                    <SvgIcons name="confirm" />
+                </div>
+            {:else}
+                <div in:fade={{ duration: 200 }}>
+                    <SvgIcons name="copy" width="14" height="14" />
+                </div>
+            {/if}
+        </div>
+    </button>
 </div>
 
 <style>

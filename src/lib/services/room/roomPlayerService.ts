@@ -17,7 +17,7 @@ export class RoomPlayerService {
         const updates: Record<string, unknown> = {};
 
         for (const [key, value] of Object.entries(data)) {
-            updates[`players.${playerId}.${key}`] = value;
+            updates[`players.${playerId}.${key}`] = value === undefined ? deleteField() : value;
         }
 
         await updateDoc(roomRef, updates);

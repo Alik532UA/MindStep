@@ -144,4 +144,43 @@ describe('OnlinePresenceManager', () => {
 
 		manager.stop();
 	});
+
+	it('скидає disconnectStartedAt при поверненні гравця в онлайн', async () => {
+		const room = makeRoom({
+			players: {
+				'host-1': { id: 'host-1', name: 'Host', color: '#fff', isReady: true, isOnline: true, joinedAt: 1000 },
+				'guest-1': {
+					id: 'guest-1',
+					name: 'Guest',
+					color: '#000',
+					isReady: true,
+					isOnline: false,
+					joinedAt: 1000,
+					isDisconnected: true,
+					disconnectStartedAt: 99_000,
+					lastSeen: 99_000
+				}
+			}
+		});
+		const manager = new OnlinePresenceManager({
+			roomId: 'room-1',
+			myPlayerId: 'host-1',
+			isHost: () => true,
+			getPlayers: () => Object.values(room.players)
+		});
+
+		manager.start();
+		rtdbCallback?.({
+			'host-1': { state: 'online', last_changed: 100_000 },
+			'guest-1': { state: 'online', last_changed: 105_000 }
+		});
+		await vi.advanceTimersByTimeAsync(6500);
+
+		expect(roomPlayerService.updatePlayer).toHaveBeenCalledWith('room-1', 'guest-1', {
+			isDisconnected: false,
+			disconnectStartedAt: undefined
+		});
+
+		manager.stop();
+	});
 });
