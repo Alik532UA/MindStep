@@ -4,12 +4,14 @@
 
   interface Props {
     isOpen?: boolean;
+    testId: string;
     title?: Snippet;
     children?: Snippet;
   }
 
   let { 
     isOpen = $bindable(false), 
+    testId,
     title, 
     children 
   }: Props = $props();
@@ -18,6 +20,7 @@
 <div class="accordion-section" class:open={isOpen}>
   <button 
     class="accordion-header" 
+    data-testid={`${testId}-btn`}
     onclick={() => (isOpen = !isOpen)}
     aria-expanded={isOpen}
   >

@@ -303,11 +303,13 @@ for (const { key: pageKey, path } of PAGES) {
 		// потоці» має справді щось ділити. Якби `position: fixed` зник з обох
 		// шарів або, навпаки, охопив усе, одна з груп спорожніла б, а виняток
 		// мовчки перестав би значити те, що написано вище.
+		// Сторінка /beta-test-checklists навмисно не має FloatingBackButton і dev-меню у production-збірці.
+		const minLayers = pageKey === 'betaChecklists' ? 1 : 2;
 		expect(
 			layers,
 			`${path}: усі цілі в одному шарі — поділ нічого не ділить, і виняток ` +
 				'для плаваючих або зайвий, або мовчки зʼїв половину перевірки'
-		).toBeGreaterThan(1);
+		).toBeGreaterThanOrEqual(minLayers);
 
 		const found = [...new Set(overlaps.map(key))].sort();
 		const expected = [...TOUCH_OVERLAP_BASELINE[pageKey]].sort();

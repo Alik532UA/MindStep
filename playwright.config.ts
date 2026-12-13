@@ -89,13 +89,15 @@ export default defineConfig({
     },
   ],
 
-  /* Run your local dev server before starting the tests */
+  /* Build static bundle and serve via preview so E2E tests match production (CODE-QUALITY-v8 § 5.7) */
   webServer: {
     // `--strictPort`: зайнятий порт мусить УПАСТИ, а не тихо з'їхати на наступний.
-    command: `npm run dev -- --port ${TEST_PORT} --strictPort`,
+    command: `npm run build && npm run preview -- --port ${TEST_PORT} --strictPort`,
     url: `http://localhost:${TEST_PORT}`,
     reuseExistingServer: false,
+    timeout: 180_000,
     env: {
+      BASE_PATH: '',
       VITE_USE_FIREBASE_EMULATOR: 'true',
     }
   },

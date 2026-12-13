@@ -17,7 +17,7 @@
     </div>
   </div>
 
-  <AccordionSection isOpen={true}>
+  <AccordionSection isOpen={true} testId="rules-goal">
     {#snippet title()}
       <NotoEmoji name="trophy" size="1.2em" />
       {$t("rulesPage.goalTitle")}
@@ -25,7 +25,7 @@
     <p class="rules-text">{$t("rulesPage.goalText")}</p>
   </AccordionSection>
 
-  <AccordionSection>
+  <AccordionSection testId="rules-move-process">
     {#snippet title()}
       <NotoEmoji name="gear" size="1.2em" />
       {$t("rulesPage.moveProcessTitle")}
@@ -53,7 +53,7 @@
     </ol>
   </AccordionSection>
 
-  <AccordionSection>
+  <AccordionSection testId="rules-winning">
     {#snippet title()}
       <NotoEmoji name="1st_place_medal" size="1.2em" />
       {$t("rulesPage.winningAndLosing")}
@@ -77,7 +77,7 @@
     </div>
   </AccordionSection>
 
-  <AccordionSection>
+  <AccordionSection testId="rules-modes">
     {#snippet title()}
       <NotoEmoji name="game_die" size="1.2em" />
       {$t("rulesPage.gameModes")}
@@ -94,7 +94,7 @@
     </div>
   </AccordionSection>
 
-  <AccordionSection>
+  <AccordionSection testId="rules-special">
     {#snippet title()}
       <NotoEmoji name="memo" size="1.2em" />
       {$t("rulesPage.specialRules")}
@@ -119,7 +119,7 @@
     </div>
   </AccordionSection>
 
-  <AccordionSection>
+  <AccordionSection testId="rules-pro-mode">
     {#snippet title()}
       <NotoEmoji name="fire" size="1.2em" />
       {$t("rulesPage.proModeTitle")}
