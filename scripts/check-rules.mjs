@@ -1136,6 +1136,64 @@ const CASES = [
 		allowed: false,
 		run: () => fsCreate('general', 'pwn', { lastRoomCreatedAt: 1 }, host.token)
 	},
+	{
+		name: 'рекорд із підробленим timestamp замість серверного',
+		allowed: false,
+		run: () =>
+			fsCreate(
+				'leaderboards',
+				`${outsider.uid}_timed_4`,
+				{ uid: outsider.uid, score: 10, timestamp: 4000000000000 },
+				outsider.token
+			)
+	},
+	{
+		name: 'відгук зі статусом, відмінним від new',
+		allowed: false,
+		run: () =>
+			fsCommitWithServerTime(
+				'feedback/bug/entries',
+				'bad-status',
+				{ type: 'bug', status: 'resolved', text: 'х' },
+				['createdAt'],
+				null
+			)
+	},
+	{
+		name: 'відгук із надмірним context (>12 полів)',
+		allowed: false,
+		run: () =>
+			fsCommitWithServerTime(
+				'feedback/bug/entries',
+				'big-context',
+				{
+					type: 'bug',
+					text: 'х',
+					context: Object.fromEntries(Array.from({ length: 13 }, (_, i) => [`k${i}`, i]))
+				},
+				['createdAt'],
+				null
+			)
+	},
+	{
+		name: 'гість надсилає повний валідний відгук із context, page, id та status',
+		allowed: true,
+		run: () =>
+			fsCommitWithServerTime(
+				'feedback/bug/entries',
+				'valid-full-fb',
+				{
+					type: 'bug',
+					page: '/game',
+					status: 'new',
+					id: 'valid-full-fb',
+					text: 'опис',
+					context: { appVersion: '0.5.1066', gameMode: 'beginner' }
+				},
+				['createdAt'],
+				null
+			)
+	},
 
 	// --- знесення останнє: воно прибирає стан для решти ---
 	{

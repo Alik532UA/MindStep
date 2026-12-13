@@ -308,6 +308,8 @@ service cloud.firestore {
                                 || (request.resource.data.mode is string
                                     && request.resource.data.mode.size() > 0
                                     && request.resource.data.mode.size() <= 32))
+                            && (!('timestamp' in request.resource.data)
+                                || request.resource.data.timestamp == request.time)
                             && request.resource.data.keys().hasOnly([
                                  'uid', 'displayName', 'score', 'boardSize', 'mode', 'timestamp'
                                ]);
@@ -550,12 +552,27 @@ service cloud.firestore {
                     // Тип у полі мусить збігатися з типом у ШЛЯХУ: інакше відгук
                     // ляже в чужу теку й у консолі його не знайде ніхто.
                     && request.resource.data.type == type
+                    && (!('page' in request.resource.data)
+                        || (request.resource.data.page is string
+                            && request.resource.data.page.size() <= 120))
+                    && (!('status' in request.resource.data)
+                        || request.resource.data.status == 'new')
+                    && (!('id' in request.resource.data)
+                        || (request.resource.data.id is string
+                            && request.resource.data.id == entryId
+                            && request.resource.data.id.size() <= 40))
+                    && (!('context' in request.resource.data)
+                        || (request.resource.data.context is map
+                            && request.resource.data.context.size() <= 12))
                     && (!('text' in request.resource.data)
-                        || request.resource.data.text.size() <= 4000)
+                        || (request.resource.data.text is string
+                            && request.resource.data.text.size() <= 4000))
                     && (!('actualResult' in request.resource.data)
-                        || request.resource.data.actualResult.size() <= 4000)
+                        || (request.resource.data.actualResult is string
+                            && request.resource.data.actualResult.size() <= 4000))
                     && (!('expectedResult' in request.resource.data)
-                        || request.resource.data.expectedResult.size() <= 4000)
+                        || (request.resource.data.expectedResult is string
+                            && request.resource.data.expectedResult.size() <= 4000))
                     /*
                      * ЧАС СТАВИТЬ СЕРВЕР, а не той, хто надсилає форму
                      * (CLOUD-DATABASE-v8 § 3.3.1). Поле `createdAt` стояло в
