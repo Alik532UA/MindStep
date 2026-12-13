@@ -40,12 +40,12 @@ vi.mock('firebase/database', () => ({
 }));
 
 vi.mock('firebase/firestore', () => ({
-	getFirestore: vi.fn(),
+	getFirestore: vi.fn(() => ({ kind: 'firestore' })),
 	connectFirestoreEmulator: vi.fn()
 }));
 
 vi.mock('firebase/auth', () => ({
-	getAuth: vi.fn(),
+	getAuth: vi.fn(() => ({ kind: 'auth' })),
 	connectAuthEmulator: vi.fn()
 }));
 
@@ -53,7 +53,8 @@ vi.mock('./logService.svelte', () => ({
 	logService: { init: vi.fn(), error: vi.fn(), warn: vi.fn(), info: vi.fn() }
 }));
 
-const { getRealtimeDb } = await import('./firebaseService');
+const { initializeApp } = await import('firebase/app');
+const { getFirestoreDb, getRealtimeDb, getFirebaseAuth } = await import('./firebaseService');
 const { forceWebSockets } = await import('firebase/database');
 
 describe('getRealtimeDb', () => {
@@ -70,5 +71,19 @@ describe('getRealtimeDb', () => {
 	it('робить це ДО створення бази', () => {
 		expect(calls.indexOf('forceWebSockets')).toBeGreaterThanOrEqual(0);
 		expect(calls.indexOf('forceWebSockets')).toBeLessThan(calls.indexOf('getDatabase'));
+	});
+
+	it('ліниво кешує інстанси Firestore, RTDB та Auth', () => {
+		const db1 = getFirestoreDb();
+		const db2 = getFirestoreDb();
+		const rtdb1 = getRealtimeDb();
+		const rtdb2 = getRealtimeDb();
+		const auth1 = getFirebaseAuth();
+		const auth2 = getFirebaseAuth();
+
+		expect(db1).toBe(db2);
+		expect(rtdb1).toBe(rtdb2);
+		expect(auth1).toBe(auth2);
+		expect(initializeApp).toHaveBeenCalledTimes(1);
 	});
 });
