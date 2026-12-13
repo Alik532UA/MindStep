@@ -1,4 +1,15 @@
-import { collection, doc, onSnapshot, serverTimestamp, setDoc, type Unsubscribe } from 'firebase/firestore';
+import {
+	collection,
+	doc,
+	limit,
+	onSnapshot,
+	query,
+	serverTimestamp,
+	setDoc,
+	where,
+	type DocumentReference,
+	type Unsubscribe
+} from 'firebase/firestore';
 import { getFirestoreDb } from '#lib/services/firebaseService.ts';
 import { logService } from '#lib/services/logService.svelte.ts';
 import {
@@ -35,6 +46,7 @@ export class FirestoreMatchLog implements MatchLog {
 	/** Чи вже приїхали ОБИДВА джерела. До того знімок віддавати не можна. */
 	#gotRoom = false;
 	#gotMoves = false;
+	#movesSegment: number | null = null;
 
 	constructor(roomId: string) {
 		this.#roomId = roomId;
@@ -123,6 +135,7 @@ export class FirestoreMatchLog implements MatchLog {
 		this.#moves.clear();
 		this.#gotRoom = false;
 		this.#gotMoves = false;
+		this.#movesSegment = null;
 	}
 
 	#notifyError(label: string, error: unknown): void {
@@ -141,25 +154,32 @@ export class FirestoreMatchLog implements MatchLog {
 				const data = snapshot.data();
 				this.#setup = (data?.match as MatchSetup | undefined) ?? null;
 				const activeSegment = segmentOf(this.#setup);
-				for (const [key, move] of this.#moves) {
-					if ((move.segment ?? 0) < activeSegment) this.#moves.delete(key);
-				}
 				this.#gotRoom = true;
+				if (this.#movesSegment !== activeSegment) {
+					this.#subscribeMoves(roomRef, activeSegment);
+				}
 				this.#emit();
 			},
 			(error) => this.#notifyError('room subscription failed', error)
 		);
+	}
+
+	#subscribeMoves(roomRef: DocumentReference, segment: number): void {
+		this.#unsubscribeMoves?.();
+		this.#moves.clear();
+		this.#movesSegment = segment;
+		this.#gotMoves = false;
 
 		this.#unsubscribeMoves = onSnapshot(
-			collection(roomRef, 'moves'),
+			query(collection(roomRef, 'moves'), where('segment', '==', segment), limit(1000)),
 			(snapshot) => {
 				/*
-				 * Читаємо ЗМІНИ, а не весь набір: `docChanges()` віддає лише те, що
-				 * приїхало. Перечитувати весь журнал на кожен хід означало б платити за
-				 * нього квадратично від довжини партії.
-					 *
-					 * Ключ мапи — ІДЕНТИФІКАТОР документа (`{segment}-{seq}`), а не число:
-					 * `Number('001-000002')` дало б `NaN`, і всі ходи склалися б в один ключ.
+				 * Читаємо ЗМІНИ й лише ПОТОЧНИЙ сегмент: `where('segment', '==', segment)`
+				 * не завантажує ходи попередніх відрізків при повторному підключенні, а
+				 * `docChanges()` віддає лише дельту нових ходів.
+				 *
+				 * Ключ мапи — ІДЕНТИФІКАТОР документа (`{segment}-{seq}`), а не число:
+				 * `Number('001-000002')` дало б `NaN`, і всі ходи склалися б в один ключ.
 				 */
 				for (const change of snapshot.docChanges()) {
 					if (change.type === 'removed') this.#moves.delete(change.doc.id);
