@@ -1,4 +1,5 @@
 import type { BetaCheck, BetaTab, Localized } from './betaChecklist.types';
+import hiddenRoutesJson from '#lib/i18n/hidden-routes.json';
 import { CONTENT_CHECKS } from './checks/content';
 import { LOCAL_CHECKS } from './checks/local';
 import { MENU_CHECKS } from './checks/menu';
@@ -91,7 +92,7 @@ export const BETA_UNCOVERED_ROUTES: readonly string[] = [
 	// Сама сторінка чеклиста: перевіряти списком список — порожня рекурсія.
 	// Дописано разом із самим маршрутом; доти інваріант § 5.1 цього винятку не
 	// приймав, бо виняток, що переживає сторінку, лишає наступну без перевірок.
-	'/beta-test-checklists'
+	`/${hiddenRoutesJson.betaChecklist}`
 ];
 
 export const BETA_CHECKS: readonly BetaCheck[] = [
@@ -162,6 +163,12 @@ export const BETA_UI = {
 	nothingMarked: { uk: 'Жодного пункта ще не позначено.', en: 'Nothing marked yet.' },
 	home: { uk: 'На головну', en: 'Home' },
 	screens: { uk: 'Де це дивитися:', en: 'Where to look:' },
+	coveredBy: { uk: 'Перевіряє тест:', en: 'Covered by:' },
+	stepsLabel: { uk: 'Кроки перевірки', en: 'Verification steps' },
+	emptyTab: {
+		uk: 'Тут поки нічого — у цьому розділі ще немає перевірок.',
+		en: 'Nothing here yet — there are no checks in this tab yet.'
+	},
 	/**
 	 * Підпис кнопки мови ЧЕКЛИСТА (§ 8.3, `BETA-OWN-LANG-BTN`).
 	 *

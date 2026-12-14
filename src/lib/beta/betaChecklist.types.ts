@@ -19,6 +19,11 @@ export interface Localized {
 	en: string;
 }
 
+export interface LocalizedSteps {
+	uk: readonly string[];
+	en: readonly string[];
+}
+
 /**
  * Чи може пункт перевірити машина.
  *
@@ -38,6 +43,7 @@ interface BetaCheckBase {
 	id: string;
 	category: Localized;
 	text: Localized;
+	steps?: LocalizedSteps;
 	/**
 	 * Локатор елемента, який пункт просить натиснути. Обов'язковий там, де в
 	 * тексті є «натисн» — інакше пункт неперевірний за побудовою (§ 5.3).

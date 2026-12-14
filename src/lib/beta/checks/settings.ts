@@ -28,6 +28,16 @@ export const SETTINGS_CHECKS: readonly BetaCheck[] = [
 		text: {
 			uk: 'Натисніть вкладку гарячих клавіш і призначте клавішу, яку вже зайнято іншою дією. З’являється вікно про конфлікт із назвами обох дій.',
 			en: 'Press the hotkeys tab and assign a key already taken by another action. A window about the conflict appears, naming both actions.'
+		},
+		steps: {
+			uk: [
+				'У головному меню натисніть іконку шестерні («Налаштування»).',
+				'Перейдіть на вкладку «Гарячі клавіші» і спробуйте призначити клавішу, вже прив’язану до іншої дії — має з’явитися вікно конфлікту з обома назвами.'
+			],
+			en: [
+				'Click the gear icon («Settings») in the main menu.',
+				'Open the «Hotkeys» tab and assign a key already bound to another action to verify the conflict dialog names both.'
+			]
 		}
 	},
 	{
@@ -47,6 +57,16 @@ export const SETTINGS_CHECKS: readonly BetaCheck[] = [
 		text: {
 			uk: 'Увімкніть озвучення й зробіть хід. Голос називає напрямок і відстань; для діагонального ходу в озвученні є слово про діагональ.',
 			en: 'Turn speech on and make a move. The voice names the direction and the distance; for a diagonal move the speech includes the word for diagonal.'
+		},
+		steps: {
+			uk: [
+				'Відкрийте «Налаштування» (шестерня у верхній панелі) або панель керування й увімкніть озвучення.',
+				'Зробіть прямий і діагональний хід у будь-якій партії та прослухайте голосову підказку.'
+			],
+			en: [
+				'Open «Settings» and turn on voiceover/speech.',
+				'Make a straight move and a diagonal move in any game and verify the spoken direction and distance.'
+			]
 		}
 	},
 	{

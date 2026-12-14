@@ -64,6 +64,18 @@
 
     <p class="text" data-testid="beta-check-{tid}-text">{check.text[lang]}</p>
 
+    {#if check.steps}
+        <ol class="steps" aria-label={BETA_UI.stepsLabel[lang]} data-testid="beta-check-{tid}-list">
+            {#each check.steps[lang] as step, i (`${check.id}-step-${i}`)}
+                <li>{step}</li>
+            {/each}
+        </ol>
+    {/if}
+
+    {#if check.coverage === 'covered' && check.test}
+        <p class="test-ref">{BETA_UI.coveredBy[lang]} <code>{check.test}</code></p>
+    {/if}
+
     <div class="votes">
         {#each VOTES as option (option.vote)}
             <button
@@ -93,11 +105,16 @@
     }
 
     .beta-item {
+        color-scheme: light dark;
+        --vote-ok: light-dark(#15803d, #22c55e);
+        --vote-fail: light-dark(#dc2626, #ef4444);
+        --vote-unclear: light-dark(#b45309, #fbbf24);
+        --vote-skip: light-dark(#0284c7, #38bdf8);
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
         padding: 0.85rem 1rem;
-        border: 1px solid var(--border-color, rgba(128, 128, 128, 0.35));
+        border: 2px solid var(--border-color, rgba(128, 128, 128, 0.35));
         border-left-width: 4px;
         border-radius: 6px;
         background: var(--bg-secondary, rgba(128, 128, 128, 0.06));
@@ -110,23 +127,19 @@
      * не розрізняє (ACCESSIBILITY-v8, анти-патерни).
      */
     .beta-item[data-state='fail'] {
-        border-color: #c24a44;
-        border-width: 2px;
+        border-color: var(--vote-fail);
         border-left-width: 6px;
     }
     .beta-item[data-state='unclear'],
     .beta-item[data-state='weird'] {
-        border-color: #c9862f;
-        border-width: 2px;
+        border-color: var(--vote-unclear);
         border-left-width: 6px;
     }
     .beta-item[data-state='ok'] {
-        border-color: #2e9b85;
-        border-width: 2px;
+        border-color: var(--vote-ok);
     }
     .beta-item[data-state='skip'] {
-        border-color: #2563eb;
-        border-width: 2px;
+        border-color: var(--vote-skip);
     }
     .beta-item[data-state='ok'] .text {
         opacity: 0.62;
@@ -172,6 +185,23 @@
         line-height: 1.55;
     }
 
+    .steps {
+        margin: 0;
+        padding-left: 1.25rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        opacity: 0.82;
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    .test-ref {
+        margin: 0;
+        font-size: 0.8rem;
+        opacity: 0.72;
+    }
+
     .votes {
         display: flex;
         flex-wrap: wrap;
@@ -180,10 +210,6 @@
 
     /* 44px — мінімальна сенсорна зона (ACCESSIBILITY-v8, WCAG 2.5.8). */
     .vote {
-        --vote-ok: #2e9b85;
-        --vote-fail: #c24a44;
-        --vote-unclear: #c9862f;
-        --vote-skip: #2563eb;
         min-height: 44px;
         min-width: 44px;
         padding: 0.4rem 0.9rem;

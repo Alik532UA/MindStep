@@ -37,6 +37,16 @@ export const CONTENT_CHECKS: readonly BetaCheck[] = [
 		text: {
 			uk: 'Натисніть іконку нагород. Видно ваш рекорд, таблицю найкращих гравців і перелік досягнень; відкриті досягнення відрізняються від закритих не лише кольором.',
 			en: 'Press the rewards icon. You see your best score, the leaderboard, and the list of achievements; unlocked achievements differ from locked ones by more than colour.'
+		},
+		steps: {
+			uk: [
+				'У головному меню натисніть другу іконку з трофеєм у верхньому рядку («Нагороди»).',
+				'Перевірте відображення вашого рекорду, таблиці лідерів та досягнень (відкриті виділені формою або підписом, а не лише кольором).'
+			],
+			en: [
+				'Press the trophy icon in the top bar of the main menu.',
+				'Verify personal best, leaderboard, and achievement badges (unlocked states differ beyond colour alone).'
+			]
 		}
 	},
 	{

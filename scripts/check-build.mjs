@@ -300,7 +300,12 @@ if (existsSync(sitemapPath)) {
  * Тут лишається сторож на ВІДСУТНІСТЬ рядка: повернути його «для надійності»
  * легко й непомітно, і тоді сторінка знову перестане бути прочитаною.
  */
-const NOINDEX_ROUTES = ["/MindStep/beta-test-checklists"];
+const hiddenRoutesJson = JSON.parse(
+  readFileSync("src/lib/i18n/hidden-routes.json", "utf8"),
+);
+const NOINDEX_ROUTES = Object.values(hiddenRoutesJson).map(
+  (slug) => `/MindStep/${slug}`,
+);
 const robotsPath = join(BUILD, "robots.txt");
 if (!existsSync(robotsPath)) {
   fail("robots.txt", "файлу немає");

@@ -205,14 +205,7 @@
             -->
             <span class="version" data-testid="beta-version-text">{betaProgress.version}</span>
 
-            <button
-                type="button"
-                class="lang"
-                onclick={() => chosenLang = lang === 'uk' ? 'en' : 'uk'}
-                data-testid="beta-lang-btn"
-            >
-                {BETA_UI.langSwitch[lang]}
-            </button>
+            <button type="button" class="lang" onclick={() => chosenLang = lang === 'uk' ? 'en' : 'uk'} data-testid="beta-lang-btn">{BETA_UI.langSwitch[lang]}</button>
             {#if overall.stale > 0}
                 <span class="stale-total">
                     {BETA_UI.staleHint[lang]}: {overall.stale}
@@ -228,22 +221,9 @@
         -->
         {#each BETA_TABS as tab (tab.id)}
             {@const tabDone = betaProgress.progressOf(checksOfTab(tab.id))}
-            <button
-                type="button"
-                class="tab"
-                class:active={activeTab === tab.id}
-                aria-pressed={activeTab === tab.id}
-                onclick={() => selectTab(tab.id)}
-                data-testid="beta-tab-{tab.id}-btn"
-            >
+            <button type="button" class="tab" class:active={activeTab === tab.id} aria-pressed={activeTab === tab.id} onclick={() => selectTab(tab.id)} data-testid="beta-tab-{tab.id}-btn">
                 {tab.title[lang]}
-                <span
-                    class="tab-count"
-                    aria-label={BETA_UI.tabProgress[lang]}
-                    data-testid="beta-tab-{tab.id}-progress-text"
-                >
-                    {tabDone.done}/{tabDone.total}
-                </span>
+                <span class="tab-count" aria-label={BETA_UI.tabProgress[lang]} data-testid="beta-tab-{tab.id}-progress-text">{tabDone.done}/{tabDone.total}</span>
             </button>
         {/each}
     </nav>
@@ -273,15 +253,13 @@
                 інваріант, а не компілятор.
             -->
             {#each screens as route (route)}
-                <a
-                    class="screen"
-                    href={resolve(route as Path)}
-                    data-testid="beta-screen-{screenTid(route)}-link"
-                >
-                    {route}
-                </a>
+                <a class="screen" href={resolve(route as Path)} data-testid="beta-screen-{screenTid(route)}-link">{route}</a>
             {/each}
         </p>
+    {/if}
+
+    {#if tabChecks.length === 0}
+        <p class="hint" data-testid="beta-empty-text">{BETA_UI.emptyTab[lang]}</p>
     {/if}
 
     {#each COVERAGE_ORDER as level (level)}
@@ -294,15 +272,14 @@
         {@const offset = tabChecks.findIndex((c) => c.coverage === level)}
         {#if items.length > 0}
             <section class="level" data-testid="beta-level-{level}-section">
-                <h2>{BETA_UI[LEVEL_TITLE[level]][lang]}</h2>
+                <h2>
+                    {BETA_UI[LEVEL_TITLE[level]][lang]}
+                    <span class="level-count">{items.length}</span>
+                </h2>
                 <p class="level-hint">{BETA_UI[LEVEL_HINT[level]][lang]}</p>
                 <ul class="items">
                     {#each items as check, position (check.id)}
-                        <BetaCheckItem
-                            check={check}
-                            lang={lang}
-                            number={offset + position + 1}
-                        />
+                        <BetaCheckItem {check} {lang} number={offset + position + 1} />
                     {/each}
                 </ul>
             </section>
@@ -311,20 +288,8 @@
 
     <footer>
         <div class="actions">
-            <button
-                type="button"
-                class="primary"
-                onclick={copyReport}
-                data-testid="beta-report-btn"
-            >
-                {BETA_UI.copyReport[lang]}
-            </button>
-            <button
-                type="button"
-                class:armed={betaProgress.clearArmed}
-                onclick={clearMarks}
-                data-testid="beta-clear-btn"
-            >
+            <button type="button" class="primary" onclick={copyReport} data-testid="beta-report-btn">{BETA_UI.copyReport[lang]}</button>
+            <button type="button" class:armed={betaProgress.clearArmed} onclick={clearMarks} data-testid="beta-clear-btn">
                 {betaProgress.clearArmed ? BETA_UI.clearConfirm[lang] : BETA_UI.clear[lang]}
             </button>
         </div>
@@ -346,13 +311,7 @@
         {#if reportText}
             <!-- Звіт текстом поруч, коли буфер відмовив: інакше робота зникає
                  на останньому кроці (§ 6.2). -->
-            <textarea
-                class="report"
-                readonly
-                rows="12"
-                value={reportText}
-                data-testid="beta-report-input"
-            ></textarea>
+            <textarea class="report" readonly rows="12" value={reportText} data-testid="beta-report-input"></textarea>
         {/if}
         {#if tabChecks.length === 0}
             <p class="hint">{BETA_UI.nothingMarked[lang]}</p>
@@ -522,6 +481,19 @@
     h2 {
         margin: 0;
         font-size: 1.15rem;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .level-count {
+        font-size: 0.78rem;
+        font-weight: 500;
+        padding: 0.05rem 0.45rem;
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        opacity: 0.75;
+        font-variant-numeric: tabular-nums;
     }
 
     .items {

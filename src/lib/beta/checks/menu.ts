@@ -1,4 +1,5 @@
 import type { BetaCheck } from '../betaChecklist.types';
+import { MENU_EXTRA_CHECKS } from './menuExtras';
 
 /**
  * Пункти вкладки «menu».
@@ -8,7 +9,7 @@ import type { BetaCheck } from '../betaChecklist.types';
  * Доти всі вісім лежали одним файлом, і кожен новий пункт підводив його до
  * стелі § 7, яку в цьому проєкті піднімати не можна: перелік лише скорочується.
  */
-export const MENU_CHECKS: readonly BetaCheck[] = [
+const MENU_MAIN_CHECKS: readonly BetaCheck[] = [
 	// ─────────────────────────── Головне меню ───────────────────────────
 	{
 		id: 'menu_1',
@@ -28,6 +29,16 @@ export const MENU_CHECKS: readonly BetaCheck[] = [
 		text: {
 			uk: 'Натисніть іконку мови в шапці й виберіть English. Підписи кнопок міняються на англійські одразу, без перезавантаження сторінки.',
 			en: 'Press the language icon in the header and pick Ukrainian. Button labels change immediately, without reloading the page.'
+		},
+		steps: {
+			uk: [
+				'На головному меню натисніть четверту іконку у верхньому рядку («Мова»).',
+				'Оберіть English у списку мов та перевірте, що інтерфейс змінився без перезавантаження.'
+			],
+			en: [
+				'In the main menu press the Language icon in the top row.',
+				'Pick Ukrainian (or English) in the modal and verify button labels switch immediately without reload.'
+			]
 		}
 	},
 	{
@@ -38,6 +49,16 @@ export const MENU_CHECKS: readonly BetaCheck[] = [
 		text: {
 			uk: 'Натисніть іконку теми. Відкривається список тем, у якому позначено поточну; вибір іншої міняє кольори сторінки одразу.',
 			en: 'Press the theme icon. A list of themes opens with the current one marked; picking another changes the page colours immediately.'
+		},
+		steps: {
+			uk: [
+				'У верхньому рядку головного меню натисніть іконку палітри («Тема»).',
+				'Переконайтеся, що активна тема позначена у списку, і виберіть іншу — кольори мають змінитися одразу.'
+			],
+			en: [
+				'Press the palette icon («Theme») in the main menu top bar.',
+				'Confirm the active theme is marked and select another one to see page colours update at once.'
+			]
 		}
 	},
 	{
@@ -48,6 +69,16 @@ export const MENU_CHECKS: readonly BetaCheck[] = [
 		text: {
 			uk: 'На комп’ютері відкрийте список тем і наведіть курсор на пару, якою ЗАРАЗ не користуєтесь, не натискаючи. Сторінка мусить показати цю пару стиль+тема цілком, а щойно курсор піде — повернутися до попередньої.',
 			en: 'On a desktop, open the theme list and hover a pair you are NOT using, without clicking. The page must show that style+theme pair in full and return to the previous one as soon as the pointer leaves.'
+		},
+		steps: {
+			uk: [
+				'Натисніть іконку палітри («Тема») у верхній панелі на комп’ютері.',
+				'Наведіть курсор на іншу пару стиль+тема без натискання і заберіть курсор, перевіряючи повернення попередньої.'
+			],
+			en: [
+				'Open the «Theme» modal from the top bar on a desktop.',
+				'Hover an inactive style+theme option without clicking, then move the pointer away to confirm restoration.'
+			]
 		}
 	},
 	{
@@ -98,88 +129,7 @@ export const MENU_CHECKS: readonly BetaCheck[] = [
 			uk: 'Увійдіть в акаунт, відкрийте «Друзі», задайте імʼя, аватар і країну, збережіть. Перезавантажте сторінку — усе на місці.',
 			en: 'Sign in, open “Friends”, set a name, avatar and country, then save. Reload the page — everything is still there.'
 		}
-	},
-	{
-		id: 'menu_9',
-		category: { uk: 'Акаунт і друзі', en: 'Account and friends' },
-		coverage: 'manual',
-		testid: 'friends-search-input',
-		text: {
-			uk: 'Знайдіть другого гравця за ТОЧНОЮ поштою й підпишіться. Коли він підпишеться назустріч, в обох з’явиться позначка «взаємно» — саме вона й означає друзів.',
-			en: 'Find the second player by their EXACT email and follow them. When they follow back, both see the “mutual” mark — that is exactly what friends means.'
-		}
-	},
-	{
-		id: 'menu_10',
-		category: { uk: 'Приватність', en: 'Privacy' },
-		coverage: 'manual',
-		negative: true,
-		testid: 'friends-privacy-search-btn',
-		text: {
-			uk: 'Вимкніть «Показувати мене в пошуку» й пошукайте себе з другого пристрою за своєю поштою. Вас НЕ мусить бути видно: межу тримає правило бази, а не екран.',
-			en: 'Turn off “Show me in search” and look for yourself from the second device by your email. You must NOT be found: the boundary is held by the database rule, not the screen.'
-		}
-	},
-	{
-		id: 'menu_11',
-		category: { uk: 'Приватність', en: 'Privacy' },
-		coverage: 'manual',
-		negative: true,
-		testid: 'friends-privacy-follow-btn',
-		text: {
-			uk: 'Вимкніть «Дозволяти підписуватися на мене» й спробуйте підписатися з другого пристрою. Підписка НЕ мусить створитися: мусить бути відмова з підказкою, а не мовчазна кнопка.',
-			en: 'Turn off “Let others follow me” and try to follow from the second device. The follow must NOT be created: it must refuse with a hint, not sit there silently.'
-		}
-	},
-	{
-		id: 'menu_12',
-		category: { uk: 'Приватність', en: 'Privacy' },
-		coverage: 'manual',
-		negative: true,
-		testid: 'friends-privacy-board-btn',
-		text: {
-			uk: 'Вимкніть «Показувати мене в таблиці лідерів». Ваш рядок мусить зникнути з таблиці й НЕ повернутися після наступної партії.',
-			en: 'Turn off “Show me on the leaderboard”. Your row must disappear from the board and must NOT come back after the next game.'
-		}
-	},
-	{
-		id: 'menu_15',
-		category: { uk: 'Акаунт і друзі', en: 'Account and friends' },
-		coverage: 'manual',
-		testid: 'auth-google',
-		text: {
-			uk: 'Увійдіть через Google, маючи анонімний рекорд. Рекорд мусить лишитися: вхід привʼязується до наявного гравця, а не створює нового. Якщо провайдер у консолі вимкнений — мусить бути зрозуміла підказка, а не «не вдалося».',
-			en: 'Sign in with Google while holding an anonymous record. The record must stay: the sign-in links to the existing player instead of creating a new one. If the provider is disabled in the console, a clear hint must appear instead of a generic failure.'
-		}
-	},
-	{
-		id: 'menu_16',
-		category: { uk: 'Акаунт і друзі', en: 'Account and friends' },
-		coverage: 'manual',
-		text: {
-			uk: 'Увійдіть тим самим акаунтом на двох пристроях і поставте рекорд на першому. На другому — з відкритою сторінкою — рекорд мусить оновитися САМ, без перезавантаження.',
-			en: 'Sign in with the same account on two devices and set a record on the first. On the second, with the page open, the record must update BY ITSELF, without a reload.'
-		}
-	},
-	{
-		id: 'menu_13',
-		category: { uk: 'Вихід і видалення', en: 'Signing out and deleting' },
-		coverage: 'manual',
-		negative: true,
-		testid: 'profile-delete-password',
-		text: {
-			uk: 'Наберіть рекорд, вийдіть з акаунта й увійдіть ІНШИМ. Рекорд НЕ мусить перейти в новий акаунт: вихід стирає місцеве.',
-			en: 'Set a record, sign out and sign in with a DIFFERENT account. The record must NOT move to the new account: signing out clears the local data.'
-		}
-	},
-	{
-		id: 'menu_14',
-		category: { uk: 'Вихід і видалення', en: 'Signing out and deleting' },
-		coverage: 'manual',
-		testid: 'profile-current-password',
-		text: {
-			uk: 'Змініть пароль, увівши поточний. Після цього старий пароль НЕ мусить пускати, а видалення акаунта мусить прибрати ваш рядок із таблиці лідерів і з підписок другого гравця.',
-			en: 'Change the password by entering the current one. Afterwards the old password must NOT work, and deleting the account must remove your row from the leaderboard and from the second player’s follows.'
-		}
-	},
+	}
 ];
+
+export const MENU_CHECKS: readonly BetaCheck[] = [...MENU_MAIN_CHECKS, ...MENU_EXTRA_CHECKS];

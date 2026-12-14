@@ -18,6 +18,16 @@ export const ONLINE_CHECKS: readonly BetaCheck[] = [
 		text: {
 			uk: 'На двох пристроях: на першому натисніть створення кімнати, на другому знайдіть її в переліку й зайдіть. Обидва бачать однаковий склад гравців.',
 			en: 'On two devices: on the first, press create-room; on the second, find it in the list and join. Both see the same list of players.'
+		},
+		steps: {
+			uk: [
+				'На першому пристрої відкрийте режим «Онлайн» і натисніть кнопку створення кімнати.',
+				'На другому пристрої знайдіть створену кімнату у списку та приєднайтеся — у лобі мають збігатися імена обох гравців.'
+			],
+			en: [
+				'On the first device open «Online» mode and create a room.',
+				'On the second device locate the room in the list and join — confirm both lobbies show identical players.'
+			]
 		}
 	},
 	{
@@ -74,6 +84,16 @@ export const ONLINE_CHECKS: readonly BetaCheck[] = [
 		text: {
 			uk: 'Напишіть повідомлення в чат кімнати й натисніть надсилання. Повідомлення видно на другому пристрої з іменем автора.',
 			en: 'Type a message in the room chat and press send. The message shows on the second device with its author’s name.'
+		},
+		steps: {
+			uk: [
+				'У лобі або онлайн-партії введіть текст у поле чату й натисніть кнопку надсилання.',
+				'Перевірте на другому пристрої, що повідомлення з’явилося разом з іменем автора.'
+			],
+			en: [
+				'Inside the online lobby or match, type a message in the chat input and send it.',
+				'Confirm on the second device that the message renders with the sender’s name.'
+			]
 		}
 	},
 	{

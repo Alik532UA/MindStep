@@ -75,6 +75,16 @@ export const VIRTUAL_CHECKS: readonly BetaCheck[] = [
 		text: {
 			uk: 'Натисніть кнопку дострокового завершення. Відкривається вікно з підсумком, у якому названо бонус за дострокове завершення.',
 			en: 'Press the cash-out button. A summary window opens naming the bonus for finishing early.'
+		},
+		steps: {
+			uk: [
+				'У грі проти віртуального гравця зробіть кілька ходів та натисніть «Почати нову гру» / «Забрати бали та почати нову гру» на панелі рахунку.',
+				'Перевірте у підсумковому вікні рядок із бонусом за дострокове завершення.'
+			],
+			en: [
+				'After making a few moves against the virtual player, click «Cash out and start a new game» on the score panel.',
+				'Verify the summary modal displays the early-finish bonus.'
+			]
 		}
 	},
 	{
@@ -95,6 +105,16 @@ export const VIRTUAL_CHECKS: readonly BetaCheck[] = [
 		text: {
 			uk: 'Натисніть «ходів немає» тоді, коли ходи ще є. Партія мусить завершитися помилковою заявкою — вікно з пропозицією продовжити з’явитися НЕ мусить.',
 			en: 'Press “no moves” while moves still exist. The game must end as a wrong claim — the window offering to continue must NOT appear.'
+		},
+		steps: {
+			uk: [
+				'Почніть партію проти віртуального гравця, доки на дошці ще є вільні ходи.',
+				'Натисніть кнопку «Ходів немає» (або «Заявити "немає ходів"») на панелі керування і переконайтеся, що гра завершилася програшем через хибну заявку.'
+			],
+			en: [
+				'During a virtual-player game while valid moves remain, press «No Moves» on the controls.',
+				'Confirm the match ends immediately as an incorrect claim without showing the continue prompt.'
+			]
 		}
 	},
 	{

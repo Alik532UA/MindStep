@@ -387,6 +387,26 @@ describe('BETA-CHECKLIST-v8 § 5.4 — форма пункта', () => {
 		expect(vague, 'двоє людей поставлять різні позначки на тому самому екрані').toEqual([]);
 	});
 
+	it('кроки перевірки парні двома мовами, без кирилиці в англійській і з одним апострофом', () => {
+		const stepBad: string[] = [];
+		for (const c of checks) {
+			if (!c.steps) continue;
+			if (c.steps.uk.length === 0 || c.steps.uk.length !== c.steps.en.length) {
+				stepBad.push(`${c.id}: порожні або непарні кроки`);
+			}
+			for (const s of c.steps.uk) {
+				if (!s.trim() || /^\s*\d+[.)]/.test(s)) stepBad.push(`${c.id}.steps.uk`);
+				if (s.includes("'")) stepBad.push(`${c.id}.steps.uk: прямий апостроф U+0027`);
+			}
+			for (const s of c.steps.en) {
+				if (!s.trim() || /^\s*\d+[.)]/.test(s) || CYRILLIC.test(s)) {
+					stepBad.push(`${c.id}.steps.en`);
+				}
+			}
+		}
+		expect(stepBad, stepBad.join('\n')).toEqual([]);
+	});
+
 	it('в українському тексті один вид апострофа', () => {
 		// Два різні апострофи ламають пошук по чеклисту — а шукати доводиться
 		// щоразу, коли зі звіту треба знайти пункт за словом.
@@ -492,7 +512,16 @@ describe('BETA-CHECKLIST-v8 § 3 — порядок показу', () => {
 	 * гідрації — його бачить лише той краулер, який сторінку завантажив і
 	 * відмалював, а саме це `Disallow` у нього й відбирав.
 	 */
-	it('сторінка чеклиста НЕ закрита Disallow у robots.txt (§ 4.0)', () => {
+	it('сторінка чеклиста НЕ закрита Disallow у robots.txt і підключена з hidden-routes.json (§ 4.0)', () => {
+		const dataSrc = readFileSync('src/lib/beta/betaChecklist.data.ts', 'utf8');
+		const hiddenJson = JSON.parse(readFileSync('src/lib/i18n/hidden-routes.json', 'utf8')) as Record<
+			string,
+			string
+		>;
+		expect(dataSrc).toContain('hidden-routes.json');
+		for (const slug of Object.values(hiddenJson)) {
+			expect(BETA_UNCOVERED_ROUTES).toContain(`/${slug}`);
+		}
 		const robots = readFileSync('static/robots.txt', 'utf8');
 		const disallowed = [...robots.matchAll(/^Disallow:\s*(\S+)/gm)].map((m) => m[1]);
 
