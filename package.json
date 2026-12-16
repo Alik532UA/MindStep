@@ -2,7 +2,7 @@
   "name": "mindstep",
   "description": "A deterministic turn-based board strategy game (Survive) with AI, local multiplayer, and Firebase online modes.",
   "private": true,
-  "version": "0.5.1072",
+  "version": "0.5.1073",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -58,7 +58,7 @@
     "firebase": "^13.4.0",
     "pretty-bytes": "^7.2.0",
     "svelte-i18n": "^4.0.1",
-    "uuid": "^13.0.0",
+    "uuid": "^14.0.3",
     "zod": "^4.6.7"
   },
   "overrides": {
