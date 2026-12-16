@@ -153,7 +153,7 @@ ${stack ? `\nStack:\n${stack}` : ""}
         <!-- Кнопки навігації (завжди показуємо) -->
         <div class="action-buttons">
             <button class="action-btn secondary" onclick={reload}>🔄 Оновити сторінку</button>
-            <a href="{resolve('')}/" class="action-btn primary">🏠 На головну</a>
+            <a href={resolve('/')} class="action-btn primary">🏠 На головну</a>
         </div>
     </div>
 </div>

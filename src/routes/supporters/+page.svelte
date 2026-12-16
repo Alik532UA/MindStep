@@ -1,7 +1,7 @@
 <script>
   import FloatingBackButton from "#lib/components/FloatingBackButton.svelte";
   import { t } from "#lib/i18n/typedI18n.ts";
-  import { resolve } from "$app/paths";
+  import { asset } from "$app/paths";
   import { sanitizeHtml } from "#lib/security/sanitize.ts";
 </script>
 
@@ -54,7 +54,7 @@
       class="qr-code-link"
     >
       <img
-        src="{resolve('')}/svg/qrcode-monobank.svg"
+        src={asset('svg/qrcode-monobank.svg')}
         alt={$t("supportersPage.qrAlt")}
         class="qr-code-image"
         loading="lazy"

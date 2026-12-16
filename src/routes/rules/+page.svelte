@@ -136,7 +136,7 @@
             {part}
             {#if i === 0}
               <a
-                href="{resolve('')}/controls"
+                href={resolve('/controls')}
                 class="inline-link-button"
               >
                 {$t("rulesPage.proModeStep4").match(/<a[^>]*>(.*?)<\/a>/)?.[1] || ""}
