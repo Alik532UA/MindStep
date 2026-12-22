@@ -74,9 +74,9 @@ export function validateAndNormalizeRemoteState(remoteState: SyncableGameState):
 
   if (!boardVal.success || !playerVal.success || !scoreVal.success) {
     logService.error('[OnlineGameMode] Remote state validation failed!', {
-      board: !boardVal.success ? boardVal.error.format() : null,
-      player: !playerVal.success ? playerVal.error.format() : null,
-      score: !scoreVal.success ? scoreVal.error.format() : null
+      board: !boardVal.success ? boardVal.error.issues : null,
+      player: !playerVal.success ? playerVal.error.issues : null,
+      score: !scoreVal.success ? scoreVal.error.issues : null
     });
     notificationService.show({ type: 'error', messageRaw: 'Data validation error' });
     return false;

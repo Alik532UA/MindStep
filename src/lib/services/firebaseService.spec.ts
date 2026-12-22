@@ -54,6 +54,8 @@ vi.mock('./logService.svelte', () => ({
 }));
 
 const { initializeApp } = await import('firebase/app');
+const { loadFirebase } = await import('./firebaseSdk');
+await loadFirebase();
 const { getFirestoreDb, getRealtimeDb, getFirebaseAuth } = await import('./firebaseService');
 const { forceWebSockets } = await import('firebase/database');
 

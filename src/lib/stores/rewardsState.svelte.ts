@@ -38,7 +38,7 @@ class RewardsStore {
                     this._state = validation.data;
                     logService.info('[RewardsStore] Loaded validated state from storageService');
                 } else {
-                    logService.error('[RewardsStore] Invalid state in storageService, resetting to defaults.', validation.error.format());
+                    logService.error('[RewardsStore] Invalid state in storageService, resetting to defaults.', validation.error.issues);
                     this.reset();
                 }
             }

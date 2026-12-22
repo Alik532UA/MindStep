@@ -52,7 +52,7 @@ function loadLayout(): Layout {
             if (validation.success) {
                 return validation.data as Layout;
             } else {
-                logService.error('[LayoutState] Invalid layout in storage, using defaults.', validation.error.format());
+                logService.error('[LayoutState] Invalid layout in storage, using defaults.', validation.error.issues);
                 return [...defaultLayout];
             }
         }

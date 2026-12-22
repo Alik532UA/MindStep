@@ -1,4 +1,5 @@
 import { gameEventBus, type ShowModalPayload, type SpeakMovePayload, type BoardResizePayload } from './gameEventBus';
+import './closeModalCommand';
 import { sideEffectService } from './sideEffectService';
 import { logService } from "./logService.svelte";
 import { userActionService } from './userActionService';
@@ -11,7 +12,6 @@ class CommandService {
 
   private subscribeToEvents() {
     gameEventBus.subscribe('GameOver', (payload) => this.handleGameOver(payload));
-    gameEventBus.subscribe('CloseModal', () => this.handleCloseModal());
     gameEventBus.subscribe('ShowModal', (payload) => this.handleShowModal(payload));
     gameEventBus.subscribe('SpeakMove', (payload) => this.handleSpeakMove(payload));
     gameEventBus.subscribe('ReplayGame', () => this.handleReplayGame());
@@ -24,13 +24,6 @@ class CommandService {
     sideEffectService.execute({
       type: 'ui/showGameOverModal',
       payload: payload
-    });
-  }
-
-  private handleCloseModal() {
-    logService.logicMove('CommandService: Handling CloseModal event');
-    sideEffectService.execute({
-      type: 'ui/closeModal'
     });
   }
 

@@ -21,7 +21,7 @@ export const settingsPersistenceService = {
       const validationResult = GameSettingsSchema.safeParse(storedSettings);
       
       if (!validationResult.success) {
-        logService.error('[SettingsPersistenceService] Invalid settings in storage. Falling back to defaults.', validationResult.error.format());
+        logService.error('[SettingsPersistenceService] Invalid settings in storage. Falling back to defaults.', validationResult.error.issues);
         return defaultGameSettings;
       }
 

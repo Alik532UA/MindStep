@@ -253,7 +253,7 @@ describe('хмарна база', () => {
 			// `import type` зникає при компіляції — це не мережа в модулі, і ловити
 			// його означає звинувачувати правильний код.
 			.filter((file) =>
-				/^\s*import\s+(?!type\b)[^;]*from\s+['"]firebase\//m.test(readFileSync(file, 'utf8'))
+				/^\s*import\s+(?!type\b)[^;]*from\s+['"](?:firebase\/|[^'"]*\/firebaseSdk(?:\.ts)?['"])/m.test(readFileSync(file, 'utf8'))
 			);
 		expect(bad, `Firebase у реактивному модулі:\n${bad.join('\n')}`).toEqual([]);
 	});

@@ -36,6 +36,8 @@ vi.mock('#lib/services/logService.svelte.ts', () => ({
 	logService: { error: vi.fn(), state: vi.fn(), GAME_MODE: vi.fn() }
 }));
 
+const { loadFirebase } = await import('#lib/services/firebaseSdk.ts');
+await loadFirebase();
 const { FirestoreMatchLog } = await import('./FirestoreMatchLog');
 
 describe('FirestoreMatchLog', () => {

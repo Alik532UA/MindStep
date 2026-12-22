@@ -15,10 +15,9 @@
 	        import { page } from "$app/state";
 	        import { logService } from "#lib/services/logService.svelte.ts";
 	        import { notificationService } from "#lib/services/notificationService.ts";
-	        import TestModeWidget from "#lib/components/widgets/TestModeWidget.svelte";	import { tooltipState } from "#lib/stores/tooltipState.svelte.ts";
+	import { tooltipState } from "#lib/stores/tooltipState.svelte.ts";
 	import { uiState } from "#lib/stores/uiState.svelte.ts";
 	import Tooltip from "#lib/components/Tooltip.svelte";
-	import ModalManager from "#lib/components/ModalManager.svelte";
 	import { testModeState } from "#lib/stores/testModeState.svelte.ts";
 	import { resetAllStores } from "#lib/services/testingService.ts";
 	import hotkeyService from "#lib/services/hotkeyService.ts";
@@ -29,12 +28,14 @@
 	import ErrorBoundary from "#lib/components/ErrorBoundary.svelte";
 
 	// Imports for Menus
-	import FlexibleMenu from "#lib/components/ui/FlexibleMenu/FlexibleMenu.svelte";
+	// Компонент вантажиться в розмітці: у продакшні цих меню немає.
+	const loadFlexibleMenu = () => import("#lib/components/ui/FlexibleMenu/FlexibleMenu.svelte");
 	import type { IMenuItem } from "#lib/components/ui/FlexibleMenu/FlexibleMenu.types.ts";
 	import NetworkMonitorWidget from "#lib/components/widgets/test-mode/NetworkMonitorWidget.svelte";
 
 	import { roomSessionService } from "#lib/services/room/roomSessionService.ts";
-	import "#lib/services/commandService.ts";
+	// Решта ігрових команд і вікон — у `game/+layout.svelte`: меню вони не потрібні.
+	import "#lib/services/closeModalCommand.ts";
 	import ToastContainer from "#lib/components/ui/ToastContainer.svelte";
 	import LogCopyButton from "#lib/components/widgets/LogCopyButton.svelte";
 	import { errorHandlerService } from "#lib/services/errorHandlerService.ts";
@@ -381,12 +382,14 @@
 			доти тут малювалася порожня оболонка меню.
 		-->
 		{#if i18nReady.ready && (import.meta.env.DEV || typeof window !== 'undefined' && Boolean(window.__playwright_test__))}
-			<FlexibleMenu
-				items={devMenuItems}
-				position="left"
-				persistenceKey="main-left-menu"
-				dataTestId="flexible-menu-left-wrapper"
-			/>
+			{#await loadFlexibleMenu() then { default: FlexibleMenu }}
+				<FlexibleMenu
+					items={devMenuItems}
+					position="left"
+					persistenceKey="main-left-menu"
+					dataTestId="flexible-menu-left-wrapper"
+				/>
+			{/await}
 		{/if}
 
 		<main class:tab-hidden={!uiState.state.isTabVisible}>
@@ -398,13 +401,15 @@
 		</main>
 
 		{#if i18nReady.ready && (import.meta.env.DEV || typeof window !== 'undefined' && Boolean(window.__playwright_test__))}
-			<FlexibleMenu
-				items={menuItems}
-				position="right"
-				persistenceKey="main-right-menu"
-				dataTestId="flexible-menu-right-wrapper"
-				startOpen={false}
-			/>
+			{#await loadFlexibleMenu() then { default: FlexibleMenu }}
+				<FlexibleMenu
+					items={menuItems}
+					position="right"
+					persistenceKey="main-right-menu"
+					dataTestId="flexible-menu-right-wrapper"
+					startOpen={false}
+				/>
+			{/await}
 		{/if}
 	</div>
 
@@ -416,7 +421,6 @@
 		/>
 	{/if}
 	<Modal />
-	<ModalManager />
 	<ToastContainer />
 
 	{#if testModeState.state.isEnabled}
@@ -424,7 +428,9 @@
 			class="test-mode-container"
 			data-testid="test-mode-widget-container"
 		>
-			<TestModeWidget />
+			{#await import("#lib/components/widgets/TestModeWidget.svelte") then { default: TestModeWidget }}
+				<TestModeWidget />
+			{/await}
 		</div>
 	{/if}
 

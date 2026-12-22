@@ -1,6 +1,7 @@
 <script lang="ts">
     import { t } from "#lib/i18n/typedI18n.ts";
-    import SvgIcons from "../../SvgIcons.svelte";
+    // Напряму, а не через `SvgIcons`: вікно живе в кореневому layout, а реєстр тягне всі іконки.
+    import IconBoxingGlove from "#lib/icons/IconBoxingGlove.svelte";
 
     interface Props {
         // `$bindable`: батько (`Modal.svelte`) прив'язує це через `bind:`, і
@@ -32,7 +33,7 @@
         class="volume-thumb-svg"
         style="left: calc((100% - 32px) * {expertVolume});"
         data-testid="expert-mode-volume-thumb-icon"
-        ><SvgIcons name="boxing-glove-pictogram-1" /></span
+        ><IconBoxingGlove /></span
     >
     <span class="volume-label" data-testid="expert-mode-volume-value"
         >{$t("voiceSettings.volumeLabel")}: {volumePercentage.toFixed(0)}%</span

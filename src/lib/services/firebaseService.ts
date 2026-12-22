@@ -10,20 +10,19 @@
  * проходили, а одинадцятий файл не збирався (CODE-QUALITY-v8 § 4,
  * CLOUD-DATABASE-v8 § 10.1).
  *
- * **Analytics імпортується ліниво.** Решта SDK потрібна кожному, хто відкриває
+ * **SDK тут не імпортується, лише його типи.** Важкий код вантажить
+ * `firebaseSdk.ts`; викликати `get*` можна тільки після `loadFirebase()`.
+ *
+ * **Analytics імпортується окремо.** Решта SDK потрібна кожному, хто відкриває
  * онлайн; аналітика — нікому з них, тож вона не має лежати в тому самому чанку.
  */
 
-import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { getFirestore, type Firestore, connectFirestoreEmulator } from 'firebase/firestore';
-import {
-    getDatabase,
-    forceWebSockets,
-    type Database,
-    connectDatabaseEmulator
-} from 'firebase/database';
-import { getAuth, type Auth, connectAuthEmulator } from 'firebase/auth';
+import type { FirebaseApp } from 'firebase/app';
+import type { Firestore } from 'firebase/firestore';
+import type { Database } from 'firebase/database';
+import type { Auth } from 'firebase/auth';
 import type { Analytics } from 'firebase/analytics';
+import { firebaseSdk, loadFirebase } from "./firebaseSdk";
 import { logService } from "./logService.svelte";
 
 const isBrowser = typeof window !== 'undefined';
@@ -71,6 +70,7 @@ let analytics: Analytics | null = null;
 
 function initializeFirebase(): FirebaseApp {
     if (app) return app;
+    const { getApps, initializeApp } = firebaseSdk();
     const existingApps = getApps();
     if (existingApps.length > 0) {
         app = existingApps[0];
@@ -86,11 +86,11 @@ function initializeFirebase(): FirebaseApp {
 export function getFirestoreDb(): Firestore {
     if (db) return db;
     const firebaseApp = initializeFirebase();
-    db = getFirestore(firebaseApp);
+    db = firebaseSdk().getFirestore(firebaseApp);
 
     if (USE_EMULATOR) {
         logService.init('[FirebaseService] Connecting to Firestore Emulator (127.0.0.1:8080)');
-        connectFirestoreEmulator(db, '127.0.0.1', 8080);
+        firebaseSdk().connectFirestoreEmulator(db, '127.0.0.1', 8080);
     }
     return db;
 }
@@ -145,12 +145,12 @@ export function getRealtimeDb(): Database {
      * при цьому не втрачається: він і так був заблокований, тобто його ніколи не
      * існувало в бойовій збірці.
      */
-    forceWebSockets();
+    firebaseSdk().forceWebSockets();
 
-    rtdb = getDatabase(firebaseApp);
+    rtdb = firebaseSdk().getDatabase(firebaseApp);
     if (USE_EMULATOR) {
         logService.init('[FirebaseService] Connecting to Realtime DB Emulator (127.0.0.1:9000)');
-        connectDatabaseEmulator(rtdb, '127.0.0.1', 9000);
+        firebaseSdk().connectDatabaseEmulator(rtdb, '127.0.0.1', 9000);
     }
     return rtdb;
 }
@@ -161,10 +161,10 @@ export function getRealtimeDb(): Database {
 export function getFirebaseAuth(): Auth {
     if (auth) return auth;
     const firebaseApp = initializeFirebase();
-    auth = getAuth(firebaseApp);
+    auth = firebaseSdk().getAuth(firebaseApp);
     if (USE_EMULATOR) {
         logService.init('[FirebaseService] Connecting to Auth Emulator (127.0.0.1:9099)');
-        connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+        firebaseSdk().connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
     }
     return auth;
 }
@@ -178,6 +178,7 @@ export async function initializeAnalytics(): Promise<Analytics | null> {
         const { getAnalytics, isSupported } = await import('firebase/analytics');
         const supported = await isSupported();
         if (!supported) return null;
+        await loadFirebase();
         analytics = getAnalytics(initializeFirebase());
         return analytics;
     } catch (error) {

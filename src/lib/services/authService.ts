@@ -1,6 +1,27 @@
-import { signInAnonymously, onAuthStateChanged, signOut, type User, type Auth, EmailAuthProvider, GoogleAuthProvider, linkWithCredential, linkWithPopup, signInWithCredential, signInWithEmailAndPassword, signInWithPopup, sendPasswordResetEmail, deleteUser, updatePassword, updateProfile, reauthenticateWithCredential, reauthenticateWithPopup } from 'firebase/auth';
+import type { User, Auth } from 'firebase/auth';
+import {
+    deleteUser,
+    firebaseSdk,
+    isFirebaseLoaded,
+    linkWithCredential,
+    linkWithPopup,
+    loadFirebase,
+    onAuthStateChanged,
+    reauthenticateWithCredential,
+    reauthenticateWithPopup,
+    sendPasswordResetEmail,
+    signInAnonymously,
+    signInWithCredential,
+    signInWithEmailAndPassword,
+    signInWithPopup,
+    signOut,
+    updatePassword,
+    updateProfile,
+    whenFirebaseLoaded
+} from './firebaseSdk';
 import { getFirebaseAuth } from './firebaseService';
 import { currentUserStore } from '#lib/stores/authState.svelte.ts';
+import { NetworkError } from '#lib/errors/index.ts';
 import { logService } from "./logService.svelte";
 import { userProfileService } from './auth/userProfileService';
 import { rewardsState } from '#lib/stores/rewardsState.svelte.ts';
@@ -62,6 +83,8 @@ class AuthService {
     private static isOffline(error: unknown): boolean {
         const code = (error as { code?: string } | null)?.code;
         if (code === 'auth/network-request-failed' || code === 'auth/timeout') return true;
+        // Сам SDK не доїхав — той самий стан, що й запит, який не доїхав.
+        if (error instanceof NetworkError) return true;
         // Браузер сам знає, що мережі немає — тоді будь-яка відмова входу
         // очікувана, яким би кодом вона не називалася.
         return typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -76,7 +99,7 @@ class AuthService {
     }
 
     async init() {
-        onAuthStateChanged(this.auth, async (user) => {
+        whenFirebaseLoaded(() => onAuthStateChanged(this.auth, async (user) => {
             if (user) {
                 logService.init(`[AuthService] User logged in: ${user.uid} (Anon: ${user.isAnonymous})`);
                 currentUserStore.user = user;
@@ -109,7 +132,7 @@ class AuthService {
                  */
                 await this.ensureUser();
             }
-        });
+        }));
     }
 
     /** Вхід, що вже триває. Друге очікування чіпляється до нього, а не починає своє. */
@@ -143,7 +166,7 @@ class AuthService {
      * би іншого анонімного користувача.
      */
     async ensureUser(): Promise<User | null> {
-        const current = this.auth.currentUser;
+        const current = this.getCurrentUser();
         if (current) return current;
 
         this.pendingSignIn ??= this.signInAnonymously()
@@ -168,6 +191,11 @@ class AuthService {
 
     async signInAnonymously() {
         try {
+            await loadFirebase();
+            // Сеанс відновлюється не миттєво. Анонімний вхід у цю мить ВИТІСНИВ БИ
+            // справжній акаунт, тож спершу дочікуємося, чи він є.
+            await this.auth.authStateReady();
+            if (this.auth.currentUser) return this.auth.currentUser;
             const result = await signInAnonymously(this.auth);
             return result.user;
         } catch (error: unknown) {
@@ -187,10 +215,10 @@ class AuthService {
     }
 
     async linkEmailPassword(email: string, pass: string) {
-        const user = this.auth.currentUser;
+        const user = this.getCurrentUser();
         if (!user) return false;
         try {
-            const credential = EmailAuthProvider.credential(email, pass);
+            const credential = firebaseSdk().EmailAuthProvider.credential(email, pass);
             await linkWithCredential(user, credential);
             return true;
         } catch (e) {
@@ -229,8 +257,10 @@ class AuthService {
      */
     async loginWithGoogle(): Promise<boolean> {
         try {
+            await loadFirebase();
+            const { GoogleAuthProvider } = firebaseSdk();
             const provider = new GoogleAuthProvider();
-            const user = this.auth.currentUser;
+            const user = this.getCurrentUser();
 
             if (!user) {
                 await signInWithPopup(this.auth, provider);
@@ -263,6 +293,7 @@ class AuthService {
 
     async loginEmailPassword(email: string, pass: string) {
         try {
+            await loadFirebase();
             await signInWithEmailAndPassword(this.auth, email, pass);
             return true;
         } catch (e) {
@@ -273,6 +304,7 @@ class AuthService {
 
     async resetPassword(email: string) {
         try {
+            await loadFirebase();
             await sendPasswordResetEmail(this.auth, email);
             return true;
         } catch (e) {
@@ -295,9 +327,9 @@ class AuthService {
     private async reauthenticate(user: User, password?: string): Promise<void> {
         const byGoogle = user.providerData.some((p) => p.providerId === 'google.com');
         if (password && user.email) {
-            await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+            await reauthenticateWithCredential(user, firebaseSdk().EmailAuthProvider.credential(user.email, password));
         } else if (byGoogle) {
-            await reauthenticateWithPopup(user, new GoogleAuthProvider());
+            await reauthenticateWithPopup(user, new (firebaseSdk().GoogleAuthProvider)());
         }
     }
 
@@ -313,7 +345,7 @@ class AuthService {
      * таблиці лідерів переживав видалення акаунта й далі показувався всім.
      */
     async deleteAccount(password?: string) {
-        const user = this.auth.currentUser;
+        const user = this.getCurrentUser();
         if (!user) return false;
         try {
             await this.reauthenticate(user, password);
@@ -331,7 +363,7 @@ class AuthService {
 
     /** Змінити пароль. `current` потрібен для повторної автентифікації. */
     async changePassword(newPass: string, current?: string) {
-        const user = this.auth.currentUser;
+        const user = this.getCurrentUser();
         if (!user) return false;
         try {
             await this.reauthenticate(user, current);
@@ -344,7 +376,7 @@ class AuthService {
     }
 
     async updateNickname(name: string) {
-        const user = this.auth.currentUser;
+        const user = this.getCurrentUser();
         return userProfileService.updateNickname(name, user, (u, displayName) =>
             updateProfile(u, { displayName })
         );
@@ -381,8 +413,9 @@ class AuthService {
         }
     }
 
+    /** Хто увійшов. Доки SDK не завантажено — «нікого», як і до відновлення сеансу. */
     getCurrentUser(): User | null {
-        return this.auth.currentUser;
+        return isFirebaseLoaded() ? this.auth.currentUser : null;
     }
 }
 

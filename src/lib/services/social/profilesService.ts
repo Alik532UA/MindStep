@@ -1,3 +1,4 @@
+import type { Firestore } from 'firebase/firestore';
 import {
 	collection,
 	deleteDoc,
@@ -7,9 +8,8 @@ import {
 	limit,
 	query,
 	setDoc,
-	where,
-	type Firestore
-} from 'firebase/firestore';
+	where
+} from '../firebaseSdk';
 import { getFirestoreDb } from '../firebaseService';
 import { logService } from '../logService.svelte';
 import { hashEmail } from './emailHash';

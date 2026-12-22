@@ -1,11 +1,5 @@
-import {
-    ref,
-    onValue,
-    onDisconnect,
-    set,
-    serverTimestamp,
-    type Database
-} from 'firebase/database';
+import type { Database } from 'firebase/database';
+import { onDisconnect, onValue, ref, rtdbServerTimestamp, set } from './firebaseSdk';
 import { getRealtimeDb } from './firebaseService';
 import { logService } from "./logService.svelte";
 
@@ -82,11 +76,11 @@ class PresenceService {
              */
             rtdbOnDisconnect.set({
                 state: 'offline',
-                last_changed: serverTimestamp()
+                last_changed: rtdbServerTimestamp()
             }).then(() => {
                 set(userStatusDatabaseRef, {
                     state: 'online',
-                    last_changed: serverTimestamp()
+                    last_changed: rtdbServerTimestamp()
                 });
                 logService.presence(`[PresenceService] Presence tracking active for ${playerId}`);
             });
@@ -98,7 +92,7 @@ class PresenceService {
         const userStatusDatabaseRef = ref(this.rtdb, `/status/${roomId}/${playerId}`);
         await set(userStatusDatabaseRef, {
             state: 'offline',
-            last_changed: serverTimestamp()
+            last_changed: rtdbServerTimestamp()
         });
     }
 

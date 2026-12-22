@@ -1,3 +1,4 @@
+import type { DocumentReference, Unsubscribe } from 'firebase/firestore';
 import {
 	collection,
 	doc,
@@ -6,10 +7,8 @@ import {
 	query,
 	serverTimestamp,
 	setDoc,
-	where,
-	type DocumentReference,
-	type Unsubscribe
-} from 'firebase/firestore';
+	where
+} from '#lib/services/firebaseSdk.ts';
 import { getFirestoreDb } from '#lib/services/firebaseService.ts';
 import { logService } from '#lib/services/logService.svelte.ts';
 import {

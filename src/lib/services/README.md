@@ -69,6 +69,8 @@ graph LR
 | Файл | Призначення |
 |:-----|:------------|
 | `firebaseService.ts` | Ініціалізація Firebase (для онлайн-режиму) |
+| `firebaseSdk.ts` | Відкладене завантаження Firebase SDK; функції SDK беруться звідси, а не з `firebase/*` |
+| `closeModalCommand.ts` | Закриття вікна за подією `CloseModal`; решта ігрових команд — `commandService.ts`, лише в грі |
 | `serverSyncService.ts` | Синхронізація з сервером |
 
 ### Система нагород

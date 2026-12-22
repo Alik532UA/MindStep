@@ -1,5 +1,5 @@
 import { getFirestoreDb } from './firebaseService';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, loadFirebase, serverTimestamp, setDoc } from './firebaseSdk';
 import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 import { playerState } from '#lib/stores/playerState.svelte.ts';
 import { versionState } from '#lib/stores/versionState.svelte.ts';
@@ -27,6 +27,7 @@ class FeedbackService {
         logService.action('[FeedbackService] Submitting feedback...', data);
 
         try {
+            await loadFirebase();
             const db = getFirestoreDb();
 
             // Генеруємо читабельний ID: YYYY-MM-DD_HH-mm-ss_SSS_RAND

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 export const KeybindingActionSchema = z.enum([
     'up', 'down', 'left', 'right',
@@ -26,12 +26,12 @@ export const GameSettingsSchema = z.object({
     showPiece: z.boolean(),
     autoHideBoard: z.boolean(),
     showGameInfoWidget: z.enum(['hidden', 'shown', 'compact']),
-    boardSize: z.number().min(2).max(20),
+    boardSize: z.number().check(z.minimum(2), z.maximum(20)),
     blockModeEnabled: z.boolean(),
-    blockOnVisitCount: z.number().min(0),
+    blockOnVisitCount: z.number().check(z.minimum(0)),
     speechEnabled: z.boolean(),
-    selectedVoiceURI: z.string().nullable(),
-    speechRate: z.number().min(0.1).max(10),
+    selectedVoiceURI: z.nullable(z.string()),
+    speechRate: z.number().check(z.minimum(0.1), z.maximum(10)),
     speechOrder: z.enum(['dir_dist', 'dist_dir']),
     shortSpeech: z.boolean(),
     speechFor: z.object({
@@ -41,13 +41,13 @@ export const GameSettingsSchema = z.object({
         onlineOpponentMove: z.boolean()
     }),
     speakModalTitles: z.boolean(),
-    gameMode: GameModePresetSchema.nullable(),
+    gameMode: z.nullable(GameModePresetSchema),
     rememberGameMode: z.boolean(),
     showGameModeModal: z.boolean(),
     showDifficultyWarningModal: z.boolean(),
     lockSettings: z.boolean(),
     settingsLocked: z.boolean(),
-    turnDuration: z.number().optional(),
+    turnDuration: z.optional(z.number()),
     keybindings: z.record(KeybindingActionSchema, z.array(z.string())),
     keyConflictResolution: z.record(z.string(), KeybindingActionSchema)
 });

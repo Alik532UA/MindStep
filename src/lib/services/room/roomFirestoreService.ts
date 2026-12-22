@@ -1,21 +1,18 @@
+import type { Unsubscribe, DocumentData, DocumentReference, QuerySnapshot } from 'firebase/firestore';
 import {
     collection,
-    setDoc,
-    getDocs,
-    doc,
     deleteDoc,
-    query,
-    where,
-    orderBy,
-    limit,
+    doc,
     getDoc,
-    updateDoc,
+    getDocs,
+    limit,
     onSnapshot,
-    type Unsubscribe,
-    type DocumentData,
-    type DocumentReference,
-    type QuerySnapshot
-} from 'firebase/firestore';
+    orderBy,
+    query,
+    setDoc,
+    updateDoc,
+    where
+} from '../firebaseSdk';
 import { getFirestoreDb } from '../firebaseService';
 import type { Room } from '#lib/types/online.ts';
 import { withTimeout } from '#lib/utils/asyncUtils.ts';

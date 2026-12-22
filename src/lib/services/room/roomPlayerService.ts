@@ -1,4 +1,4 @@
-import { doc, updateDoc, getDoc, deleteDoc, deleteField } from 'firebase/firestore';
+import { deleteDoc, deleteField, doc, getDoc, loadFirebase, updateDoc } from '../firebaseSdk';
 import { getFirestoreDb } from '#lib/services/firebaseService.ts';
 import { logService } from "#lib/services/logService.svelte.ts";
 import type { OnlinePlayer, Room } from '#lib/types/online.ts';
@@ -69,6 +69,8 @@ export class RoomPlayerService {
 
     async leaveRoom(roomId: string, playerId: string): Promise<void> {
         logService.init(`[RoomPlayerService] leaveRoom CALLED for ${roomId} by ${playerId}`);
+        // Вийти можна й одразу після перезавантаження, коли SDK ще їде.
+        await loadFirebase();
         const roomRef = doc(this.db, 'rooms', roomId);
 
         // ВАЖЛИВО: Одразу позначаємо себе як offline для швидкого сповіщення інших гравців

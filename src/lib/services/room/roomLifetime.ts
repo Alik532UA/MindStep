@@ -1,4 +1,5 @@
-import { Timestamp, type DocumentReference, type QuerySnapshot } from 'firebase/firestore';
+import type { DocumentReference, QuerySnapshot } from 'firebase/firestore';
+import { firebaseSdk } from '../firebaseSdk';
 import { authService } from '#lib/services/authService.ts';
 import { logService } from '#lib/services/logService.svelte.ts';
 import { roomFirestoreService } from './roomFirestoreService';
@@ -66,7 +67,7 @@ export const ROOM_TTL_MS = 24 * 60 * 60 * 1000;
 export function activityStamp(now: number = Date.now()) {
 	return {
 		lastActivity: now,
-		expiresAt: Timestamp.fromMillis(now + ROOM_TTL_MS)
+		expiresAt: firebaseSdk().Timestamp.fromMillis(now + ROOM_TTL_MS)
 	};
 }
 

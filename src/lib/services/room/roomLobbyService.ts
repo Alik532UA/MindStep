@@ -1,4 +1,4 @@
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, updateDoc } from '../firebaseSdk';
 import { getFirestoreDb } from '../firebaseService';
 import { COLLECTIONS } from '#lib/types/firebaseSchema.ts';
 import type { OnlinePlayer } from '#lib/schemas/onlineSchema.ts';

@@ -6,7 +6,6 @@
   import { logService } from '#lib/services/logService.svelte.ts';
   import { Check, Copy, Bug, Trash2, EyeOff } from '@lucide/svelte';
   import { isPlainKey } from '#lib/services/keyboard.ts';
-  import ErrorLogModal from './ErrorLogModal.svelte';
 
   let copied = $state(false);
   let fallbackReport = $state<string | null>(null);
@@ -153,10 +152,15 @@
   </div>
 {/if}
 
-<ErrorLogModal
-  isOpen={modalOpen}
-  onclose={() => modalOpen = false}
-/>
+<!-- Окремим чанком: журнал відкривають лише в сервісному режимі, а кнопка живе в корені. -->
+{#if modalOpen}
+  {#await import('./ErrorLogModal.svelte') then { default: ErrorLogModal }}
+    <ErrorLogModal
+      isOpen={modalOpen}
+      onclose={() => modalOpen = false}
+    />
+  {/await}
+{/if}
 
 <style>
   .service-badge-wrapper {

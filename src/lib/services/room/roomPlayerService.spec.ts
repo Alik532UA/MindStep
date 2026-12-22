@@ -24,6 +24,8 @@ vi.mock('./roomSessionService', () => ({
 	roomSessionService: { getSession: () => ({}), clearSession: vi.fn() }
 }));
 
+const { loadFirebase } = await import('#lib/services/firebaseSdk.ts');
+await loadFirebase();
 const { roomPlayerService } = await import('./roomPlayerService');
 
 describe('RoomPlayerService.updatePlayer', () => {

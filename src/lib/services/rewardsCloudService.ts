@@ -1,4 +1,4 @@
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from './firebaseSdk';
 import { getFirestoreDb } from './firebaseService';
 import { COLLECTIONS } from '#lib/types/firebaseSchema.ts';
 import { logService } from './logService.svelte';

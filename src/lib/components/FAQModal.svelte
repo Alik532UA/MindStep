@@ -7,7 +7,7 @@
 
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
-  import { userActionService } from "#lib/services/userActionService.ts";
+  import { navigateToGame } from "#lib/services/uiService.ts";
 
   interface Props {
     onOk?: () => void;
@@ -16,7 +16,7 @@
 
   let { 
     onOk = () => {
-      userActionService.navigateToGame();
+      navigateToGame();
     }, 
     onRules = () => {
       goto(resolve(`rules`));

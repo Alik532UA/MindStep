@@ -16,7 +16,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * «невдалий вхід віддає null, а не кидає».
  */
 
-const auth = { currentUser: null as { uid: string } | null };
+const auth = { currentUser: null as { uid: string } | null, authStateReady: async () => {} };
 const signInAnonymously = vi.fn();
 
 /**
@@ -69,6 +69,8 @@ vi.mock('#lib/stores/authState.svelte.ts', () => ({
 }));
 
 const { authService } = await import('./authService');
+const { loadFirebase } = await import('./firebaseSdk');
+await loadFirebase();
 
 describe('authService.ensureUser', () => {
 	beforeEach(() => {
@@ -88,6 +90,19 @@ describe('authService.ensureUser', () => {
 		const user = await authService.ensureUser();
 		expect(user).toEqual({ uid: 'uid-new' });
 		expect(signInAnonymously).toHaveBeenCalledTimes(1);
+	});
+
+	/**
+	 * Сеанс відновлюється не миттєво: `currentUser` порожній, хоч людина ввійшла
+	 * через Google. Анонімний вхід у цю мить витіснив би її акаунт.
+	 */
+	it('дочікується сеансу, що відновлюється, і не входить анонімно поверх', async () => {
+		const ready = vi.spyOn(auth, 'authStateReady').mockImplementation(async () => {
+			auth.currentUser = { uid: 'uid-google' };
+		});
+		expect(await authService.ensureUser()).toEqual({ uid: 'uid-google' });
+		expect(signInAnonymously).not.toHaveBeenCalled();
+		ready.mockRestore();
 	});
 
 	/**
@@ -144,7 +159,7 @@ describe('authService.ensureUser', () => {
  * ## Чому це перевіряється саме так
  *
  * Проміс зворотного виклику навмисно НЕ очікується — так само, як його не
- * очікує Firebase. Далі `await Promise.resolve()` дає мікрозадачам
+ * очікує Firebase. Далі очікування на `setTimeout` дає мікрозадачам
  * прокрутитися; якби всередині лишалося відхилення, воно стало б
  * неперехопленим саме тут.
  *
@@ -171,10 +186,8 @@ describe('слухач автентифікації', () => {
 
 		// Виклик БЕЗ await — рівно так, як це робить Firebase.
 		authListener?.(null);
-		await Promise.resolve();
-		await Promise.resolve();
-
-		expect(signInAnonymously).toHaveBeenCalledTimes(1);
+		await vi.waitFor(() => expect(signInAnonymously).toHaveBeenCalledTimes(1));
+		await new Promise((resolve) => setTimeout(resolve, 0));
 	});
 
 	it('слухач і сторонній виклик входять РАЗ, а не двічі', async () => {

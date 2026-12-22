@@ -1,8 +1,8 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 export const OnlineSessionSchema = z.object({
-    roomId: z.string().nullable(),
-    playerId: z.string().nullable()
+    roomId: z.nullable(z.string()),
+    playerId: z.nullable(z.string())
 });
 
 export type OnlineSession = z.infer<typeof OnlineSessionSchema>;

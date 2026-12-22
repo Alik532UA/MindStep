@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 // === Player State ===
 export const PlayerSchema = z.object({
@@ -8,12 +8,12 @@ export const PlayerSchema = z.object({
   color: z.string(), // Hex color regex removed for simplicity unless strict
   isComputer: z.boolean(),
   score: z.coerce.number(),
-  roundScore: z.coerce.number().optional().default(0),
+  roundScore: z._default(z.optional(z.coerce.number()), 0),
 });
 
 export const PlayerStateSchema = z.object({
   players: z.array(PlayerSchema),
-  currentPlayerIndex: z.coerce.number().int().min(0),
+  currentPlayerIndex: z.coerce.number().check(z.int(), z.minimum(0)),
 });
 
 // === Score State ===
@@ -21,7 +21,7 @@ export const ScoreStateSchema = z.object({
   penaltyPoints: z.coerce.number(),
   movesInBlockMode: z.coerce.number(),
   jumpedBlockedCells: z.coerce.number(),
-  distanceBonus: z.coerce.number().default(0).optional(),
+  distanceBonus: z.optional(z._default(z.coerce.number(), 0)),
 });
 
 // === Board State ===
@@ -31,8 +31,8 @@ const MoveDirectionSchema = z.enum([
 ]);
 
 const PositionSchema = z.object({
-  row: z.number().int(),
-  col: z.number().int(),
+  row: z.number().check(z.int()),
+  col: z.number().check(z.int()),
 });
 
 // Допоміжний об'єкт для історії ходів
@@ -41,11 +41,11 @@ const MoveHistoryItemSchema = z.object({
   blocked: z.array(PositionSchema),
   visits: z.record(z.string(), z.number()), // key: "row-col" -> count
   blockModeEnabled: z.boolean(),
-  lastMove: z.object({
+  lastMove: z.optional(z.object({
       direction: MoveDirectionSchema,
       distance: z.number(),
       player: z.number(),
-  }).optional(),
+  })),
 });
 
 const MoveQueueItemSchema = z.object({
@@ -56,10 +56,10 @@ const MoveQueueItemSchema = z.object({
 });
 
 export const BoardStateSchema = z.object({
-  boardSize: z.coerce.number().int().min(2).max(20),
+  boardSize: z.coerce.number().check(z.int(), z.minimum(2), z.maximum(20)),
   board: z.array(z.array(z.coerce.number())), // 0 or 1
-  playerRow: z.coerce.number().int().nullable(),
-  playerCol: z.coerce.number().int().nullable(),
+  playerRow: z.nullable(z.coerce.number().check(z.int())),
+  playerCol: z.nullable(z.coerce.number().check(z.int())),
   cellVisitCounts: z.record(z.string(), z.coerce.number()),
   moveHistory: z.array(MoveHistoryItemSchema),
   moveQueue: z.array(MoveQueueItemSchema),
@@ -67,17 +67,15 @@ export const BoardStateSchema = z.object({
 
 // === Combined Game State ===
 // Використовуємо .merge() для чистого поєднання об'єктів
-export const CombinedGameStateSchema = BoardStateSchema
-  .merge(PlayerStateSchema)
-  .merge(ScoreStateSchema)
-  .merge(z.object({
-    // UI State props that might be passed
-    isFirstMove: z.boolean().optional(),
-    selectedDirection: z.string().nullable().optional(),
-    selectedDistance: z.number().nullable().optional(),
-  }));
+export const CombinedGameStateSchema = z.object({
+  ...BoardStateSchema.shape,
+  ...PlayerStateSchema.shape,
+  ...ScoreStateSchema.shape,
+  isFirstMove: z.optional(z.boolean()),
+  selectedDirection: z.optional(z.nullable(z.string())),
+  selectedDistance: z.optional(z.nullable(z.number())),
+});
 
-// Експортуємо типи
 export type Player = z.infer<typeof PlayerSchema>;
 export type PlayerState = z.infer<typeof PlayerStateSchema>;
 export type ScoreState = z.infer<typeof ScoreStateSchema>;

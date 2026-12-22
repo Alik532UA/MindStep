@@ -1,13 +1,13 @@
+import type { Unsubscribe } from 'firebase/firestore';
 import {
+	collection,
+	deleteField,
 	doc,
 	onSnapshot,
-	setDoc,
-	updateDoc,
-	deleteField,
-	collection,
 	serverTimestamp,
-	type Unsubscribe
-} from 'firebase/firestore';
+	setDoc,
+	updateDoc
+} from '#lib/services/firebaseSdk.ts';
 import { getFirestoreDb } from '#lib/services/firebaseService.ts';
 import { logService } from '#lib/services/logService.svelte.ts';
 import type { SyncableGameState } from './gameStateSync.interface';

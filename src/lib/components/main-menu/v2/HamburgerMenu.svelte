@@ -1,6 +1,7 @@
 <script lang="ts">
     import { t } from "#lib/i18n/typedI18n.ts";
-    import SvgIcons from "#lib/components/SvgIcons.svelte";
+    // Напряму, а не через `SvgIcons`: реєстр тягне в меню всі 26 іконок гри.
+    import IconHamburgerMenu from "#lib/icons/IconHamburgerMenu.svelte";
     import { logService } from "#lib/services/logService.svelte.ts";
     import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
 
@@ -16,7 +17,7 @@
     data-testid="hamburger-menu-btn"
     aria-label={$t("mainMenu.menu")}
 >
-    <SvgIcons name="hamburger-menu" width="32px" height="32px" />
+    <IconHamburgerMenu width="32px" height="32px" />
 </button>
 
 <style>

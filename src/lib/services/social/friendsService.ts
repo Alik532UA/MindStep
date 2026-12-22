@@ -1,13 +1,5 @@
-import {
-	collection,
-	deleteDoc,
-	doc,
-	getDocs,
-	limit,
-	query,
-	setDoc,
-	type Firestore
-} from 'firebase/firestore';
+import type { Firestore } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocs, limit, query, setDoc } from '../firebaseSdk';
 import { getFirestoreDb } from '../firebaseService';
 import { logService } from '../logService.svelte';
 

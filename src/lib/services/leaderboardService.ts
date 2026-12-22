@@ -2,7 +2,19 @@
 import { logService } from './logService.svelte';
 import { storageService } from './storage';
 import type { Timestamp, FieldValue } from 'firebase/firestore';
-import { collection, query, where, orderBy, limit, getDocs, doc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import {
+    collection,
+    deleteDoc,
+    doc,
+    getDocs,
+    limit,
+    loadFirebase,
+    orderBy,
+    query,
+    serverTimestamp,
+    setDoc,
+    where
+} from './firebaseSdk';
 import { getFirestoreDb } from './firebaseService';
 import { authService } from './authService';
 
@@ -54,6 +66,7 @@ export const leaderboardService = {
      */
     async removeMyEntries(uid: string): Promise<void> {
         try {
+            await loadFirebase();
             const db = getFirestoreDb();
             const rows = await getDocs(
                 query(collection(db, 'leaderboards'), where('uid', '==', uid), limit(100))
@@ -105,6 +118,12 @@ export const leaderboardService = {
      * Отримує топ гравців з Firebase.
      */
     async getTopPlayers(mode: string, size: number | 'all', limitCount: number = 10): Promise<LeaderboardEntry[]> {
+        try {
+            await loadFirebase();
+        } catch (e) {
+            logService.warn('[Leaderboard] SDK бази недоступний — таблиця порожня', e);
+            return [];
+        }
         const db = getFirestoreDb();
         const leaderboardRef = collection(db, 'leaderboards');
         

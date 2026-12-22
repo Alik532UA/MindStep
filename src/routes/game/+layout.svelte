@@ -5,6 +5,7 @@
   import { userActionService } from "#lib/services/userActionService.ts";
   import { logService } from "#lib/services/logService.svelte.ts";
   import { onMount, onDestroy, type Snippet } from "svelte";
+  import ModalManager from "#lib/components/ModalManager.svelte";
   import PlayerColorProvider from "#lib/components/PlayerColorProvider.svelte";
   import hotkeyService from "#lib/services/hotkeyService.ts";
   import { gameState } from "#lib/stores/gameState.svelte.ts";
@@ -117,6 +118,7 @@
   </ErrorBoundary>
 </div>
 
+<ModalManager />
 <PlayerColorProvider />
 
 <style>

@@ -1,13 +1,13 @@
+import type { Unsubscribe } from 'firebase/firestore';
 import {
-    collection,
     addDoc,
-    query,
-    orderBy,
+    collection,
     limit,
     onSnapshot,
-    serverTimestamp,
-    type Unsubscribe
-} from 'firebase/firestore';
+    orderBy,
+    query,
+    serverTimestamp
+} from './firebaseSdk';
 import { getFirestoreDb } from './firebaseService';
 
 /** Скільки останніх повідомлень тримати в підписці. */

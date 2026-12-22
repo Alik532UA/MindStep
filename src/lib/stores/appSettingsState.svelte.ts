@@ -37,7 +37,7 @@ function loadAppSettings(): AppSettingsState {
         if (result.success) {
             return result.data;
         } else {
-            logService.error('App settings validation failed, using defaults:', result.error.format());
+            logService.error('App settings validation failed, using defaults:', result.error.issues);
             return defaultAppSettings;
         }
     } catch (e) {
