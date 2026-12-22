@@ -181,7 +181,10 @@
 		const session = roomSessionService.getSession();
 
 		if (session.roomId && session.playerId) {
-			const basePath = resolve('') || "";
+			// Без кінцевого `/`: SvelteKit 3 віддає `/MindStep/`, і адреса лобі з
+			// подвійним слешем не збігалася ніколи — вікно «Покинута гра»
+			// відкривалося просто в лобі й під час партії.
+			const basePath = resolve('').replace(/\/$/, '');
 
 			// Safe zones where we DO NOT show the modal
 			const isLobby = currentPath.includes(`${basePath}/online/lobby/${session.roomId}`);

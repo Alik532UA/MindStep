@@ -165,7 +165,6 @@
     overflow: visible;
     min-width: 120px;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
     padding: 12px 8px;
     list-style: none;
     display: flex;
@@ -216,5 +215,4 @@
     z-index: 999;
     background: rgba(30, 10, 40, 0.25);
     backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
 }

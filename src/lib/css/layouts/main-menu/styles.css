@@ -80,5 +80,4 @@
 [data-theme] .modal-overlay {
     background: rgba(0, 0, 0, 0.45) !important;
     backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
 }

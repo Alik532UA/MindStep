@@ -374,6 +374,38 @@ if (!existsSync(robotsPath)) {
 }
 
 /*
+ * Блюр доїхав до збірки. Ручний `-webkit-backdrop-filter` поруч зі звичайним
+ * змушує Lightning CSS (Vite 8) лишити ТІЛЬКИ префіксований, а Chrome і Firefox
+ * його не читають: вікна стають прозорими, хоча на dev усе гаразд. Префікс для
+ * старих Safari збирач додає сам, тож обох оголошень має бути порівну.
+ */
+{
+  let plain = 0;
+  let prefixed = 0;
+  const stack = [join(BUILD, "_app")];
+  while (stack.length > 0) {
+    const dir = stack.pop();
+    for (const entry of readdirSync(dir)) {
+      const full = join(dir, entry);
+      if (statSync(full).isDirectory()) stack.push(full);
+      else if (entry.endsWith(".css")) {
+        const css = readFileSync(full, "utf8");
+        prefixed += (css.match(/-webkit-backdrop-filter:/g) ?? []).length;
+        plain += (css.match(/(?<!-webkit-)backdrop-filter:/g) ?? []).length;
+      }
+    }
+  }
+  if (plain === 0) {
+    fail("blur", "у збірці немає жодного backdrop-filter — перевіряти нічого");
+  } else if (prefixed > plain) {
+    fail(
+      "blur",
+      `${prefixed - plain} правил блюру лишилися тільки з -webkit-: прибрати ручний префікс у src`,
+    );
+  }
+}
+
+/*
  * Бюджет критичного шляху: КОД і ДАНІ окремими числами
  * (PERFORMANCE-v8 § 1.1 `PERF-BUDGET-CODE-VS-DATA`, § 10.1, `GATE-BUNDLE-BUDGET`).
  *

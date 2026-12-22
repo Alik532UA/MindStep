@@ -75,7 +75,6 @@
       background-color 0.2s,
       box-shadow 0.2s;
     backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     padding: 0;
   }

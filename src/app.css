@@ -254,7 +254,6 @@ h1 {
     inset: 0;
     background-color: var(--modal-overlay-bg);
     backdrop-filter: blur(var(--modal-overlay-blur));
-    -webkit-backdrop-filter: blur(var(--modal-overlay-blur));
     z-index: 9999;
     transition: background-color 0.3s, backdrop-filter 0.3s;
 }
@@ -265,7 +264,6 @@ h1 {
 [data-theme] .modal-overlay {
     background: var(--modal-overlay-bg) !important;
     backdrop-filter: blur(var(--modal-overlay-blur)) !important;
-    -webkit-backdrop-filter: blur(var(--modal-overlay-blur)) !important;
 }
 
 .hidden {

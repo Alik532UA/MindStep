@@ -88,7 +88,6 @@
     .toggle-visual {
         background: var(--menu-bg);
         backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
         display: flex;
         align-items: center;
         justify-content: center;

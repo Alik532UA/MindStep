@@ -122,7 +122,6 @@
   .base-modal-backdrop.glass {
     background: rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
   }
 
   .base-modal-backdrop.classic {

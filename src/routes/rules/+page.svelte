@@ -215,7 +215,6 @@
     position: relative;
     background: transparent;
     backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     border: var(--global-border-width) solid rgba(255, 255, 255, 0.05) !important;
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
     border-radius: 24px;

@@ -6,7 +6,6 @@
 .modal-overlay.style-classic {
     background: rgba(0, 0, 0, 0.6) !important;
     backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
     /* FIX: Гарантуємо, що оверлей не створює скрол */
     overflow: hidden;
 }

@@ -94,7 +94,6 @@
         border-radius: 12px;
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
         min-width: 280px;
         max-width: 420px;
         pointer-events: auto;

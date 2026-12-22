@@ -80,7 +80,6 @@
     .menu-panel {
         background: var(--menu-bg);
         backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
         filter: var(--menu-drop-shadow);
 
         display: flex;

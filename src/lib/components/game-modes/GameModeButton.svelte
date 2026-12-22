@@ -67,7 +67,6 @@
         font-size: 1.2rem;
         font-weight: 600;
         backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
         width: 100%;
         box-sizing: border-box;
         max-width: 100%;
