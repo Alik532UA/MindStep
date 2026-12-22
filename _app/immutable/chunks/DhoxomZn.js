@@ -1,0 +1,2 @@
+import{o as e}from"./BtT-zLfj.js";import{t}from"./DkRuXNig.js";import{t as n}from"./BzA_3Cqe.js";e.subscribe(`CloseModal`,()=>{t.logicMove(`[closeModalCommand] Handling CloseModal event`),n.closeModal()});
+//# sourceMappingURL=DhoxomZn.js.map

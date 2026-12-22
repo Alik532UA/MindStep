@@ -1,0 +1,2 @@
+import{n as e}from"../chunks/CSyGEfQQ.js";import"../chunks/9AnRi4ry.js";import{Et as t,H as n,I as r,Tt as i,W as a,u as o}from"../chunks/BLOQ9r3A.js";import{r as s}from"../chunks/Cojjxgne.js";import"../chunks/B61Fbl9M.js";var c=a(`<div style="display: flex; justify-content: center; align-items: center; height: 100dvh; color: var(--text-primary);"><p>Redirecting to settings...</p></div>`);function l(a,l){t(l,!1),r(()=>{s(e(`settings?tab=hotkeys`))}),o();var u=c();n(a,u),i()}export{l as component};
+//# sourceMappingURL=5.vl-iOH21.js.map

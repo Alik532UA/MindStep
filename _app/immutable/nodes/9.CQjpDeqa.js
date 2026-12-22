@@ -1,0 +1,2 @@
+import"../chunks/CSyGEfQQ.js";import"../chunks/9AnRi4ry.js";import{Et as e,Tt as t,u as n}from"../chunks/BLOQ9r3A.js";import{t as r}from"../chunks/lmDK4Lrb.js";import{t as i}from"../chunks/CAjaHpaL.js";var a=new class extends i{init(e=`TrainingGamePage`){let t=this.settings.gameMode||`training`;t!==`training`&&(t=`training`),this.baseInit(e,t,!0)}};function o(i,o){e(o,!1);function s(){a.init(`TrainingPage`)}n(),r(i,{initLogic:s,widgetFilter:e=>a.shouldShowWidget(e)}),t()}export{o as component};
+//# sourceMappingURL=9.CQjpDeqa.js.map
