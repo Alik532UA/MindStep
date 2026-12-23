@@ -24,6 +24,7 @@
         <div class="play-icon">
             <NotoEmoji name="crown" size="100%" />
         </div>
+        <span class="play-caption">{$t("mainMenu.virtualPlayer")}</span>
 
         <!-- Хвилі анімації -->
         {#each Array.from({ length: waveCount }, (_, idx) => idx) as i (i)}
@@ -57,6 +58,7 @@
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         cursor: pointer;
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
         transition:
@@ -78,12 +80,19 @@
     }
 
     .play-icon {
-        width: 60%;
-        height: 60%;
+        width: 50%;
+        height: 50%;
         color: var(--text-primary);
         filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
         position: relative;
         z-index: 11;
+    }
+
+    .play-caption {
+        color: var(--text-primary);
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.2;
     }
 
     .wave {

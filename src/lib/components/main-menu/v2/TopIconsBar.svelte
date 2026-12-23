@@ -5,7 +5,6 @@
     import NotoEmoji from "#lib/components/NotoEmoji.svelte";
     import { logService } from "#lib/services/logService.svelte.ts";
     import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
-    import { customTooltip } from "#lib/actions/customTooltip.js";
 
     interface Props {
         onFeedback: () => void;
@@ -34,157 +33,105 @@
     }
 </script>
 
+<!-- Іконка для екранного читача прихована: назву кнопки дає підпис. -->
+{#snippet face(icon: string, label: string)}
+    <div class="icon-inner" aria-hidden="true"><NotoEmoji name={icon} size="24px" /></div>
+    <span class="icon-caption">{label}</span>
+{/snippet}
+
 <div class="top-icons-bar" data-testid="top-icons-toolbar">
-    <button
-        class="icon-btn"
-        onclick={() => navigateTo("/rules")}
-        use:customTooltip={$t("mainMenu.rules")}
-        aria-label={$t("mainMenu.rules")}
-        data-testid="top-rules-btn"
-    >
-        <div class="icon-inner"><NotoEmoji name="memo" size="24px" /></div>
+    <button class="icon-btn" onclick={() => navigateTo("/rules")} data-testid="top-rules-btn">
+        {@render face("memo", $t("mainMenu.rules"))}
     </button>
 
-    <button
-        class="icon-btn"
-        onclick={() => navigateTo("/rewards")}
-        use:customTooltip={$t("rewards.pageTitle")}
-        aria-label={$t("rewards.pageTitle")}
-        data-testid="top-rewards-btn"
-    >
-        <div class="icon-inner"><NotoEmoji name="trophy" size="24px" /></div>
+    <button class="icon-btn" onclick={() => navigateTo("/rewards")} data-testid="top-rewards-btn">
+        {@render face("trophy", $t("rewards.pageTitle"))}
     </button>
 
-    <button
-        class="icon-btn"
-        onclick={() => navigateTo("/settings")}
-        use:customTooltip={$t("mainMenu.settings")}
-        aria-label={$t("mainMenu.settings")}
-        data-testid="top-settings-btn"
-    >
-        <div class="icon-inner"><NotoEmoji name="gear" size="24px" /></div>
+    <button class="icon-btn" onclick={() => navigateTo("/settings")} data-testid="top-settings-btn">
+        {@render face("gear", $t("mainMenu.settings"))}
     </button>
 
-    <div class="icon-wrapper">
-        <button
-            class="icon-btn"
-            onclick={toggleLang}
-            use:customTooltip={$t("mainMenu.language")}
-            aria-label={$t("mainMenu.language")}
-            data-testid="top-language-btn"
-        >
-            <div class="icon-inner">
-                <NotoEmoji name="languages" size="24px" class="inline-icon" />
-            </div>
-        </button>
-    </div>
-
-    <div class="icon-wrapper">
-        <button
-            class="icon-btn"
-            onclick={toggleTheme}
-            use:customTooltip={$t("mainMenu.theme")}
-            aria-label={$t("mainMenu.theme")}
-            data-testid="top-theme-btn"
-        >
-            <div class="icon-inner">
-                <NotoEmoji name="palette" size="24px" />
-            </div>
-        </button>
-    </div>
-
-    <button
-        class="icon-btn desktop-only"
-        onclick={() => navigateTo("/settings?tab=hotkeys")}
-        use:customTooltip={$t("mainMenu.controls")}
-        aria-label={$t("mainMenu.controls")}
-        data-testid="top-controls-btn"
-    >
-        <div class="icon-inner"><NotoEmoji name="keyboard" size="24px" /></div>
+    <button class="icon-btn" onclick={toggleLang} data-testid="top-language-btn">
+        {@render face("languages", $t("mainMenu.language"))}
     </button>
 
-    <button
-        class="icon-btn"
-        onclick={() => navigateTo("/supporters")}
-        use:customTooltip={$t("mainMenu.donate")}
-        aria-label={$t("mainMenu.donate")}
-        data-testid="top-donate-btn"
-    >
-        <div class="icon-inner"><NotoEmoji name="coin" size="24px" /></div>
+    <button class="icon-btn" onclick={toggleTheme} data-testid="top-theme-btn">
+        {@render face("palette", $t("mainMenu.theme"))}
     </button>
 
-    <button
-        class="icon-btn"
-        onclick={onFeedback}
-        use:customTooltip={$t("ui.feedback.title")}
-        aria-label={$t("ui.feedback.title")}
-        data-testid="top-feedback-btn"
-    >
-        <div class="icon-inner">
-            <NotoEmoji name="speech_balloon" size="24px" />
-        </div>
+    <button class="icon-btn desktop-only" onclick={() => navigateTo("/settings?tab=hotkeys")} data-testid="top-controls-btn">
+        {@render face("keyboard", $t("mainMenu.controls"))}
     </button>
 
-    <button
-        class="icon-btn"
-        onclick={openAuthModal}
-        use:customTooltip={$t("mainMenu.account")}
-        aria-label={$t("mainMenu.account")}
-        data-testid="top-account-btn"
-    >
-        <div class="icon-inner">
-            <NotoEmoji name="bust_in_silhouette" size="24px" />
-        </div>
+    <button class="icon-btn" onclick={() => navigateTo("/supporters")} data-testid="top-donate-btn">
+        {@render face("coin", $t("mainMenu.donate"))}
+    </button>
+
+    <button class="icon-btn" onclick={onFeedback} data-testid="top-feedback-btn">
+        {@render face("speech_balloon", $t("ui.feedback.title"))}
+    </button>
+
+    <button class="icon-btn" onclick={openAuthModal} data-testid="top-account-btn">
+        {@render face("bust_in_silhouette", $t("mainMenu.account"))}
     </button>
 </div>
 
 <style>
+    /*
+     * У потоці, а не `position: absolute`: на вузькому екрані підписані іконки
+     * стають у кілька рядів, і накладена панель заходила б на кнопку гри.
+     */
     .top-icons-bar {
-        position: absolute;
-        top: 20px;
-        left: 0;
-        right: 0;
-        display: flex;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 16px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(84px, 100%), 1fr));
+        gap: 4px;
+        width: 100%;
+        max-width: 420px;
+        box-sizing: border-box;
+        padding: 12px 10px 0;
         z-index: 10;
-        padding: 0 10px;
-    }
-
-    .icon-wrapper {
-        position: relative;
     }
 
     .icon-btn {
         background: transparent;
         border: none;
-        border-radius: 50%;
-        width: 48px;
-        height: 48px;
+        border-radius: 12px;
+        width: 100%;
+        min-width: 0;
+        min-height: 64px;
         display: flex;
+        flex-direction: column;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
+        gap: 6px;
         cursor: pointer;
         transition:
             transform 0.2s,
             background 0.2s;
         box-shadow: none;
-        padding: 0;
+        padding: 8px 0;
         color: var(--text-primary);
     }
 
     .icon-btn:hover {
-        transform: scale(1.1);
+        transform: scale(1.05);
         background: rgba(255, 255, 255, 0.1);
     }
 
     .icon-inner {
         width: 28px;
         height: 28px;
+        flex-shrink: 0;
         display: flex;
         align-items: center;
         justify-content: center;
+    }
+
+    .icon-caption {
+        font-size: 0.75rem;
+        line-height: 1.2;
+        text-align: center;
     }
 
     :global(.icon-inner svg) {
@@ -202,7 +149,11 @@
             display: flex;
         }
         .top-icons-bar {
-            gap: 24px;
+            grid-template-columns: none;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(0, 1fr);
+            gap: 0;
+            max-width: 960px;
         }
     }
 </style>

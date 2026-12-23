@@ -249,14 +249,16 @@ test('підказка тримається в межах вікна', async ({ 
 	const CURSOR_OFFSET = 10; // customTooltip: pageX + 10, pageY + 10
 
 	await page.setViewportSize(VIEWPORT);
-	await page.goto('/');
-	await page.waitForFunction(() => document.querySelectorAll('[data-testid]').length > 5);
+	// Кнопка «Назад», а не іконка головної: там підказку замінив видимий підпис.
+	await page.goto('/rules');
 
-	const target = page.getByTestId('top-account-btn');
-	const box = (await target.boundingBox())!;
+	const target = page.getByTestId('floating-back-btn');
+	await expect(target).toBeVisible();
 	// `hover()` вішає підказку, `mouse.move` ставить курсор туди, де потрібно:
 	// саме `mousemove` рухає підказку за курсором.
 	await target.hover();
+	// Після `hover()`: він чекає, поки кнопка довʼїде на місце.
+	const box = (await target.boundingBox())!;
 	const cursorY = box.y + box.height - 3;
 	await page.mouse.move(box.x + box.width / 2, cursorY);
 
