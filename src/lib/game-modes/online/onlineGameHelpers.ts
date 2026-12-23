@@ -80,7 +80,7 @@ export function validateAndNormalizeRemoteState(remoteState: SyncableGameState):
       player: !playerVal.success ? playerVal.error.issues : null,
       score: !scoreVal.success ? scoreVal.error.issues : null
     });
-    notificationService.show({ type: 'error', messageRaw: 'Data validation error' });
+    notificationService.show({ type: 'error', messageKey: 'onlineMenu.errors.matchNotLoaded' });
     return false;
   }
 

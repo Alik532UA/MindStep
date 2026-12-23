@@ -118,7 +118,8 @@ export const leaderboardService = {
 
         const entry = {
             uid: user.uid,
-            displayName: user.displayName || 'Гравець',
+            // Без імені — порожньо: слово «Гравець» кожен побачить своєю мовою.
+            displayName: user.displayName || '',
             score: score,
             boardSize: options.size,
             mode: options.mode,

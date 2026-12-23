@@ -102,7 +102,7 @@
                                     {i + 1}
                                 {/if}
                             </td>
-                            <td class="name">{leader.displayName}</td>
+                            <td class="name">{leader.displayName || $t("rewards.columnPlayer")}</td>
                             <td class="board-size"
                                 >{leader.boardSize || "4x4"}</td
                             >
