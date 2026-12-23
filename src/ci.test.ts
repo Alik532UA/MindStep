@@ -661,9 +661,9 @@ describe('рантайм кожної дії CI перевірений люди�
 		'peaceiris/actions-gh-pages': { majors: ['v4'], checked: '2026-09-10' }
 	};
 
-	/** `uses: owner/name@vN` → пари. Локальні дії (`./…`) не мають рантайму GitHub. */
+	/** `uses: owner/name@vN` або `@<sha> # vN` → пари. Локальні дії (`./…`) не мають рантайму GitHub. */
 	const used = files.flatMap((file) =>
-		[...sourceOf(file).matchAll(/uses:\s*([\w-]+\/[\w.-]+)@(v\d+)/g)].map((match) => ({
+		[...sourceOf(file).matchAll(/uses:\s*([\w-]+\/[\w.-]+)@(?:[0-9a-f]{40} # )?(v\d+)/g)].map((match) => ({
 			file,
 			action: match[1],
 			major: match[2]
