@@ -756,6 +756,8 @@ export interface TranslationSchema {
       authTitle: string;
       registerBtn: string;
       authFailed: string;
+      emailTaken: string;
+      weakPassword: string;
       resetSent: string;
     };
   };

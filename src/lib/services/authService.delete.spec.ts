@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { confirmProblemKey } from '#lib/utils/authProblem.ts';
+import { confirmProblemKey, signInProblemKey, signUpProblemKey } from '#lib/utils/authProblem.ts';
 
 /** ВИДАЛЕННЯ АКАУНТА: чим підтверджує вхід той, хто не має пароля, і що чує після відмови. */
 const user = { uid: 'u1', email: 'me@example.com', providerData: [{ providerId: 'google.com' }] };
@@ -63,5 +63,19 @@ describe('confirmProblemKey', () => {
 		expect(key('auth/invalid-credential')).toBe('ui.auth.wrongPassword');
 		expect(key('auth/network-request-failed')).toBe('onlineMenu.errors.offline');
 		expect(key('auth/popup-closed-by-user')).toBe('ui.auth.deleteFailed');
+	});
+});
+
+describe('невдача входу й реєстрації', () => {
+	it('реєстрація називає зайняту пошту, слабкий пароль і мережу', () => {
+		expect(signUpProblemKey('auth/email-already-in-use')).toBe('ui.auth.emailTaken');
+		expect(signUpProblemKey('auth/weak-password')).toBe('ui.auth.weakPassword');
+		expect(signUpProblemKey('auth/network-request-failed')).toBe('onlineMenu.errors.offline');
+	});
+
+	it('вхід не каже, чи є така пошта', () => {
+		for (const code of ['auth/user-not-found', 'auth/wrong-password', 'auth/email-already-in-use']) {
+			expect(signInProblemKey(code)).toBe('ui.auth.authFailed');
+		}
 	});
 });

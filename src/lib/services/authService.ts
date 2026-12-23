@@ -222,6 +222,7 @@ class AuthService {
 
     async linkEmailPassword(email: string, pass: string) {
         const user = this.getCurrentUser();
+        this.lastError = '';
         if (!user) return false;
         try {
             const credential = firebaseSdk().EmailAuthProvider.credential(email, pass);
@@ -229,6 +230,7 @@ class AuthService {
             return true;
         } catch (e) {
             logService.error('[AuthService] Link error', e);
+            this.lastError = (e as { code?: string }).code ?? '';
             return false;
         }
     }
@@ -304,17 +306,20 @@ class AuthService {
             return true;
         } catch (e) {
             logService.error('[AuthService] Login error', e);
+            this.lastError = (e as { code?: string }).code ?? '';
             return false;
         }
     }
 
     async resetPassword(email: string) {
+        this.lastError = '';
         try {
             await loadFirebase();
             await sendPasswordResetEmail(this.auth, email);
             return true;
         } catch (e) {
             logService.error('[AuthService] Reset error', e);
+            this.lastError = (e as { code?: string }).code ?? '';
             return false;
         }
     }

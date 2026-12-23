@@ -3,7 +3,7 @@
     import { userStore } from "#lib/stores/authState.svelte.ts";
     import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
     import { t } from "#lib/i18n/typedI18n.ts";
-    import { confirmProblemKey } from "#lib/utils/authProblem.ts";
+    import { confirmProblemKey, signInProblemKey, signUpProblemKey } from "#lib/utils/authProblem.ts";
     import UserProfile from "#lib/components/auth/UserProfile.svelte";
     import AuthForms from "#lib/components/auth/AuthForms.svelte";
     import FriendsPanel from "#lib/components/social/FriendsPanel.svelte";
@@ -64,7 +64,7 @@
         const success = await authService.loginEmailPassword(email, password);
         isLoading = false;
         if (success) modalStateRune.closeModal();
-        else authError = $t("ui.auth.authFailed");
+        else authError = $t(signInProblemKey(authService.lastError));
     }
 
     async function handleRegister(email: string, password: string) {
@@ -76,7 +76,7 @@
         const success = await authService.linkEmailPassword(email, password);
         isLoading = false;
         if (success) modalStateRune.closeModal();
-        else authError = $t("ui.auth.authFailed");
+        else authError = $t(signUpProblemKey(authService.lastError));
     }
 
     /**
@@ -99,7 +99,7 @@
             authError =
                 authService.lastError === "auth/operation-not-allowed"
                     ? $t("ui.auth.googleOff")
-                    : $t("ui.auth.authFailed");
+                    : $t(signInProblemKey(authService.lastError));
         }
     }
 
@@ -110,8 +110,11 @@
         authInfo = "";
         await authService.resetPassword(email);
         isLoading = false;
-        // Анти-enumeration (§4): однакове повідомлення незалежно від існування акаунта
-        authInfo = $t("ui.auth.resetSent");
+        // Анти-enumeration (§4): однакове повідомлення незалежно від існування акаунта.
+        // Мережа про акаунт нічого не каже, тож про неї можна.
+        const problem = signInProblemKey(authService.lastError);
+        if (problem === "ui.auth.authFailed") authInfo = $t("ui.auth.resetSent");
+        else authError = $t(problem);
     }
 
     function setAuthMode(m: "auth" | "forgot") {

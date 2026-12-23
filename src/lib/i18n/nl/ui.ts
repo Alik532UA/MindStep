@@ -71,6 +71,8 @@ export default {
     authTitle: "Inloggen of registreren",
     registerBtn: "Registreren",
     authFailed: "Er ging iets mis. Controleer je e-mailadres en wachtwoord en probeer het opnieuw.",
+    emailTaken: "Dit e-mailadres is al geregistreerd. Log in of herstel je wachtwoord.",
+    weakPassword: "Het wachtwoord is te zwak: gebruik minstens 6 tekens.",
     resetSent: "Als er een account met dit e-mailadres bestaat, hebben we een herstellink verstuurd. Controleer je map Spam."
   }
 };

@@ -71,6 +71,8 @@ export default {
     authTitle: "Kiriş ya da qaydiyat",
     registerBtn: "Qayd ol",
     authFailed: "Bir şey yañlış ketti. Email ve parolnı teşkerip, yañıdan deñeñiz.",
+    emailTaken: "Bu email endi qaydlı. Kiriñiz ya da parolnı tikleñiz.",
+    weakPassword: "Parol pek zayıf: eñ azı 6 işaret kerek.",
     resetSent: "Eger bu email ile esap bar olsa, tiklev mektübini yolladıq. «Spam» cığasını da teşkeriñiz."
   }
 };

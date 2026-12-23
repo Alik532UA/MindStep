@@ -71,6 +71,8 @@ export default {
     authTitle: "Sign in or register",
     registerBtn: "Register",
     authFailed: "Something went wrong. Check your email and password and try again.",
+    emailTaken: "This email is already registered. Log in or reset your password.",
+    weakPassword: "The password is too weak: use at least 6 characters.",
     resetSent: "If an account with this email exists, we've sent a recovery link. Check your Spam folder."
   }
 };

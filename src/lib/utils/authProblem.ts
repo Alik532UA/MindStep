@@ -14,3 +14,18 @@ export function confirmProblemKey(code: string, fallback: TranslationKey): Trans
 	if (OFFLINE_CODES.has(code)) return 'onlineMenu.errors.offline';
 	return fallback;
 }
+
+/**
+ * Текст невдачі входу. Розрізняє лише мережу: решта причин сказала б сторонньому,
+ * чи зареєстрована така пошта.
+ */
+export function signInProblemKey(code: string): TranslationKey {
+	return OFFLINE_CODES.has(code) ? 'onlineMenu.errors.offline' : 'ui.auth.authFailed';
+}
+
+/** Текст невдачі реєстрації. Зайняту пошту називаємо: інакше людина не знає, що робити. */
+export function signUpProblemKey(code: string): TranslationKey {
+	if (code === 'auth/email-already-in-use') return 'ui.auth.emailTaken';
+	if (code === 'auth/weak-password') return 'ui.auth.weakPassword';
+	return signInProblemKey(code);
+}
