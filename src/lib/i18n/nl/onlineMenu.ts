@@ -66,7 +66,11 @@ export default {
     roomFull: "Deze kamer is al vol.",
     alreadyStarted: "Het spel in deze kamer is al begonnen.",
     reconnectAborted: "Alle tegenstanders hebben het spel verlaten.",
-    retry: "Opnieuw"
+    retry: "Opnieuw",
+    roomFinished: "De spelers in deze kamer bekijken nog de resultaten. Probeer het over een minuut opnieuw.",
+    matchNotLoaded: "Het spel kon niet worden geladen. Het is bewaard: probeer het opnieuw.",
+    leaveFailed: "Geen verbinding. Je verlaat de kamer zodra die terug is.",
+    kickFailed: "De speler kon niet worden verwijderd. Probeer het opnieuw."
   },
   moveTaken: "Tegenstander was eerder",
   playerLeft: "Een speler heeft het spel verlaten",

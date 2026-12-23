@@ -52,6 +52,7 @@ export default {
     loginBtn: "Kir",
     resetBtn: "Mektüp Yolla",
     logoutBtn: "Çıqış",
+    logoutUnsaved: "Mukâfatlarıñıznı bulutta saqlap olmadı. Şimdi çıqsañız, yañı mukâfatlar ğayıp olur. Yine de çıqmaq içün «Çıqış»qa bir daa basıñız.",
     changePasswordBtn: "Parolnı Değiştir",
     savePasswordBtn: "Yañı Parolnı Saqla",
     cancelChangePasswordBtn: "Değişimi İptal Et",

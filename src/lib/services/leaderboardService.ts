@@ -11,6 +11,7 @@ import {
     loadFirebase,
     orderBy,
     query,
+    runTransaction,
     serverTimestamp,
     setDoc,
     where
@@ -19,6 +20,8 @@ import { getFirestoreDb } from './firebaseService';
 import { authService } from './authService';
 
 const LOCAL_BEST_SCORE_KEY_PREFIX = 'best_score_';
+/** Рівно стільки рядків за раз дозволяє правило `list`. */
+const ERASE_PAGE = 100;
 
 export interface LeaderboardEntry {
     uid: string;
@@ -66,18 +69,29 @@ export const leaderboardService = {
      */
     async removeMyEntries(uid: string): Promise<void> {
         try {
-            await loadFirebase();
-            const db = getFirestoreDb();
-            const rows = await getDocs(
-                query(collection(db, 'leaderboards'), where('uid', '==', uid), limit(100))
-            );
-            for (const row of rows.docs) {
-                await deleteDoc(row.ref).catch((error: unknown) => {
-                    logService.warn('[Leaderboard] Row not removed', error);
-                });
-            }
+            await this.eraseEntries(uid);
         } catch (error) {
             logService.error('[Leaderboard] Rows not removed', error);
+        }
+    },
+
+    /**
+     * Те саме, але КИДАЄ, якщо рядок лишився: видалення акаунта мусить про це знати.
+     * Сторінками до порожньої — правило не віддає понад сто рядків за раз.
+     */
+    async eraseEntries(uid: string): Promise<void> {
+        await loadFirebase();
+        const mine = query(
+            collection(getFirestoreDb(), 'leaderboards'),
+            where('uid', '==', uid),
+            limit(ERASE_PAGE)
+        );
+        for (;;) {
+            const rows = await getDocs(mine);
+            // Без мережі запит відповідає порожнім кешем, а не помилкою.
+            if (rows.metadata.fromCache) throw new Error('Leaderboard rows: no server answer');
+            if (rows.empty) return;
+            await Promise.all(rows.docs.map((row) => deleteDoc(row.ref)));
         }
     },
 
@@ -98,18 +112,33 @@ export const leaderboardService = {
         const entryId = `${user.uid}_${options.mode}_${options.size}`;
         const entryRef = doc(leaderboardRef, entryId);
 
+        const entry = {
+            uid: user.uid,
+            displayName: user.displayName || 'Гравець',
+            score: score,
+            boardSize: options.size,
+            mode: options.mode,
+            timestamp: serverTimestamp()
+        };
+
         try {
-            await setDoc(entryRef, {
-                uid: user.uid,
-                displayName: user.displayName || 'Гравець',
-                score: score,
-                boardSize: options.size,
-                mode: options.mode,
-                timestamp: serverTimestamp()
-            }, { merge: true });
-            
-            logService.score('[Leaderboard] Score submitted to Firebase');
+            // Таблиця показує НАЙКРАЩЕ, тож гірша партія рядка не чіпає.
+            const written = await runTransaction(db, async (tx) => {
+                const best: unknown = (await tx.get(entryRef)).data()?.score;
+                if (typeof best === 'number' && best > score) return false;
+                tx.set(entryRef, entry, { merge: true });
+                return true;
+            });
+            logService.score(`[Leaderboard] ${written ? 'Score submitted to Firebase' : 'Best score kept'}`);
         } catch (e) {
+            if ((e as { code?: string }).code === 'unavailable') {
+                // Транзакція без мережі неможлива, а звичайний запис чекає на неї в черзі.
+                // Гірший рахунок відкине правило `leaderboards`.
+                setDoc(entryRef, entry, { merge: true }).catch((error: unknown) => {
+                    logService.warn('[Leaderboard] Queued score rejected', error);
+                });
+                return;
+            }
             logService.error('[Leaderboard] Failed to submit score', e);
         }
     },

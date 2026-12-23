@@ -233,8 +233,9 @@ class UserProfileService {
      * статичного імпорту рятує від кола `authService → userProfileService →
      * leaderboardService → authService`.
      *
-     * НЕ КИДАЄ на окремому документі: видалення акаунта не мусить зупинятися
-     * через один рядок, якого вже немає.
+     * КИДАЄ, якщо хоч щось не прибрано. Тоді вхід лишається живим і видалення
+     * можна повторити; після `deleteUser()` дістатися до залишку вже не зможе ніхто.
+     * Документ, якого немає, — не помилка: `deleteDoc` на ньому проходить.
      */
     public async eraseCloudData(uid: string): Promise<void> {
         const [{ leaderboardService }, { eraseFollows }, { removeProfile }] = await Promise.all([
@@ -243,19 +244,12 @@ class UserProfileService {
             import('../social/profilesService')
         ]);
 
-        await leaderboardService.removeMyEntries(uid);
+        await leaderboardService.eraseEntries(uid);
         await eraseFollows(uid);
-        await removeProfile(uid).catch((error: unknown) => {
-            logService.warn('[UserProfileService] Public profile not deleted', error);
-        });
-
+        await removeProfile(uid);
         await Promise.all([
-            deleteDoc(doc(this.db, 'users', uid)).catch((error: unknown) => {
-                logService.warn('[UserProfileService] User doc not deleted', error);
-            }),
-            deleteDoc(doc(this.db, 'rewards', uid)).catch((error: unknown) => {
-                logService.warn('[UserProfileService] Rewards doc not deleted', error);
-            })
+            deleteDoc(doc(this.db, 'users', uid)),
+            deleteDoc(doc(this.db, 'rewards', uid))
         ]);
     }
 
@@ -263,6 +257,7 @@ class UserProfileService {
         logService.init('[UserProfileService] Clearing local user data...');
         storageService.remove('local_best_time_score');
         storageService.remove('sotb_rewards');
+        rewardsState.reset();
         storageService.remove('online_playerName');
     }
 

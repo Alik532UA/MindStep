@@ -52,6 +52,7 @@ export default {
     loginBtn: "Login",
     resetBtn: "Send Email",
     logoutBtn: "Log Out",
+    logoutUnsaved: "Your rewards could not be saved to the cloud. If you log out now, new rewards will be lost. Press “Log Out” again to leave anyway.",
     changePasswordBtn: "Change Password",
     savePasswordBtn: "Save New Password",
     cancelChangePasswordBtn: "Cancel Change",

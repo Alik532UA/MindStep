@@ -68,7 +68,11 @@ export default {
     roomFull: "Room is already full.",
     alreadyStarted: "Game in this room has already started.",
     reconnectAborted: "All opponents left the game.",
-    retry: "Retry"
+    retry: "Retry",
+    roomFinished: "Players in this room are still viewing the results. Try again in a minute.",
+    matchNotLoaded: "Could not load the game. It is safe: please try again.",
+    leaveFailed: "No connection. You will leave the room as soon as it is back.",
+    kickFailed: "Could not remove the player. Please try again."
   },
   moveTaken: "Opponent moved first",
   playerLeft: "A player left the game",

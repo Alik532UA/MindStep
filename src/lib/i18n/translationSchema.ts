@@ -446,7 +446,7 @@ export interface TranslationSchema {
       collapse: string;
       expand: string;
     };
-    errors: { fetchFailed: string; createFailed: string; joinFailed: string; roomNotFound: string; offline: string; permissionDenied: string; timeout: string; roomFull: string; alreadyStarted: string; reconnectAborted: string; retry: string };
+    errors: { fetchFailed: string; createFailed: string; joinFailed: string; roomNotFound: string; offline: string; permissionDenied: string; timeout: string; roomFull: string; alreadyStarted: string; reconnectAborted: string; retry: string; roomFinished: string; matchNotLoaded: string; leaveFailed: string; kickFailed: string };
     moveTaken: string;
     playerLeft: string;
     connectionLost: string;
@@ -735,6 +735,8 @@ export interface TranslationSchema {
       loginBtn: string;
       resetBtn: string;
       logoutBtn: string;
+      /** Нагороди не дійшли до хмари, і вихід їх зітре. */
+      logoutUnsaved: string;
       changePasswordBtn: string;
       savePasswordBtn: string;
       cancelChangePasswordBtn: string;

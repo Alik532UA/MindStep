@@ -33,6 +33,8 @@
     let currentPassword = $state("");
 
     let isDeleteMode = $state(false);
+    /** Нагороди не збереглися: наступне натискання виходить уже без них. */
+    let isLogoutUnsaved = $state(false);
     let isChangePasswordMode = $state(false);
     /**
      * Чи відкритий екран друзів.
@@ -114,11 +116,17 @@
     }
 
     async function handleLogout() {
+        isLoading = true;
+        const done = await authService.logout(isLogoutUnsaved);
+        isLoading = false;
+        if (!done) {
+            isLogoutUnsaved = true;
+            return;
+        }
         // Соціальна половина екрана більше не наша: профіль і підписки належали
         // тому акаунту, з якого щойно вийшли.
         socialState.reset();
         showFriends = false;
-        await authService.logout();
         modalStateRune.closeModal();
     }
 
@@ -179,6 +187,12 @@
             }}
         />
 
+        {#if isLogoutUnsaved}
+            <p class="logout-unsaved" role="alert" data-testid="logout-unsaved-text">
+                {$t("ui.auth.logoutUnsaved")}
+            </p>
+        {/if}
+
         {#if !isDeleteMode && !isChangePasswordMode}
             {#if showFriends}
                 <FriendsPanel
@@ -211,6 +225,11 @@
 </div>
 
 <style>
+    .logout-unsaved {
+        margin: 0;
+        text-align: center;
+    }
+
     .auth-modal-content {
         display: flex;
         flex-direction: column;

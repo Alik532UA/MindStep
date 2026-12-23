@@ -52,6 +52,7 @@ export default {
     loginBtn: "Inloggen",
     resetBtn: "E-mail Verzenden",
     logoutBtn: "Uitloggen",
+    logoutUnsaved: "Je beloningen konden niet in de cloud worden opgeslagen. Als je nu uitlogt, gaan nieuwe beloningen verloren. Druk nogmaals op ‘Uitloggen’ om toch uit te loggen.",
     changePasswordBtn: "Wachtwoord Wijzigen",
     savePasswordBtn: "Nieuw Wachtwoord Opslaan",
     cancelChangePasswordBtn: "Wijzigen Annuleren",

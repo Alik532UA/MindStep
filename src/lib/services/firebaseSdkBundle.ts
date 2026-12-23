@@ -43,11 +43,13 @@ export {
 	onSnapshot,
 	orderBy,
 	query,
+	runTransaction,
 	serverTimestamp,
 	setDoc,
 	Timestamp,
 	updateDoc,
-	where
+	where,
+	writeBatch
 } from 'firebase/firestore';
 export {
 	connectDatabaseEmulator,

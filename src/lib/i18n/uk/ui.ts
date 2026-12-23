@@ -52,6 +52,7 @@ export default {
     loginBtn: "Увійти",
     resetBtn: "Надіслати лист",
     logoutBtn: "Вийти з акаунту",
+    logoutUnsaved: "Не вдалося зберегти нагороди в хмарі. Якщо вийти зараз, нові нагороди зникнуть. Щоб усе одно вийти, натисніть «Вийти» ще раз.",
     changePasswordBtn: "Змінити пароль", // New
     savePasswordBtn: "Зберегти новий пароль", // New
     cancelChangePasswordBtn: "Скасувати зміну", // New

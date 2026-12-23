@@ -70,14 +70,20 @@ class SocialState {
 
 	/** Прочитати все своє. Кличе екран профілю при відкритті. */
 	async load(uid: string, email: string | null): Promise<void> {
-		const { readProfile, saveProfile, OPEN_PRIVACY } = await import(
+		const { loadProfile, saveProfile, OPEN_PRIVACY } = await import(
 			'#lib/services/social/profilesService.ts'
 		);
-		const mine = await readProfile(uid);
+		let mine: PublicProfile | null = null;
+		const read = await this.run('load-profile', async () => {
+			mine = await loadProfile(uid);
+		});
 
-		if (mine) {
+		if (!read) {
+			// Прочитати не вдалося — це не «профілю немає»: створювати нічого не можна.
+			this.profile = null;
+		} else if (mine) {
 			this.profile = mine;
-			this.privacy = mine.privacy;
+			this.privacy = (mine as PublicProfile).privacy;
 		} else {
 			/*
 			 * Профілю ще немає — створюємо його ТУТ, а не при реєстрації.
@@ -88,7 +94,9 @@ class SocialState {
 			 */
 			this.privacy = { ...OPEN_PRIVACY };
 			this.profile = null;
-			await saveProfile(uid, email, { displayName: '', privacy: this.privacy }).catch(
+			const created = { displayName: '', privacy: this.privacy };
+			await saveProfile(uid, email, created).then(
+				() => (this.profile = { uid, ...created }),
 				(error: unknown) => logService.warn('[SocialState] Profile not created', error)
 			);
 		}
@@ -136,7 +144,7 @@ class SocialState {
 	async save(
 		uid: string,
 		email: string | null,
-		next: { displayName: string; avatar?: string; country?: string }
+		next: { displayName: string; avatar?: string | null; country?: string | null }
 	): Promise<boolean> {
 		return this.run('save-profile', async () => {
 			const { saveProfile, readProfile } = await import('#lib/services/social/profilesService.ts');
@@ -155,12 +163,8 @@ class SocialState {
 	async setPrivacy(uid: string, email: string | null, next: Privacy): Promise<boolean> {
 		const done = await this.run('privacy', async () => {
 			const { saveProfile } = await import('#lib/services/social/profilesService.ts');
-			await saveProfile(uid, email, {
-				displayName: this.profile?.displayName ?? '',
-				avatar: this.profile?.avatar,
-				country: this.profile?.country,
-				privacy: next
-			});
+			// Лише перемикачі: решта профілю лишається такою, як у базі.
+			await saveProfile(uid, email, { privacy: next });
 		});
 		if (!done) return false;
 

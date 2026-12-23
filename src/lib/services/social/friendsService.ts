@@ -1,5 +1,5 @@
 import type { Firestore } from 'firebase/firestore';
-import { collection, deleteDoc, doc, getDocs, limit, query, setDoc } from '../firebaseSdk';
+import { collection, doc, getDocs, limit, query, writeBatch } from '../firebaseSdk';
 import { getFirestoreDb } from '../firebaseService';
 import { logService } from '../logService.svelte';
 
@@ -24,12 +24,10 @@ import { logService } from '../logService.svelte';
  * відношення, у якому погодилися обидва. Перевірити взаємність можна рівно одним
  * способом — подивившись з обох боків, і саме тому дзеркало обовʼязкове.
  *
- * ## Порядок запису: СПЕРШУ ДЗЕРКАЛО
+ * ## Обидві половини — ОДНИМ записом
  *
- * `followers` пише сам підписник, і саме цю половину може відкинути правило —
- * якщо людина закрила підписки на себе. `following` після неї не відмовить
- * нікому. У зворотному порядку існував би стан «я підписаний, а він про це не
- * знає», і виправити його могла б лише та сторона, яка вже пішла.
+ * Два окремі записи рвалися посередині, і списки двох людей розходилися назавжди.
+ * Тепер відмова однієї половини (людина закрила підписки на себе) скасовує й другу.
  */
 
 /** Скільком підпискам читатися за раз. Правило вимагає межі. */
@@ -56,34 +54,41 @@ function db(): Firestore {
 export async function follow(me: string, target: string): Promise<void> {
 	if (me === target) throw new Error('self-follow');
 	const at = Date.now();
-	await setDoc(doc(db(), 'users', target, 'followers', me), { at });
-	await setDoc(doc(db(), 'users', me, 'following', target), { at });
+	const batch = writeBatch(db());
+	batch.set(doc(db(), 'users', target, 'followers', me), { at });
+	batch.set(doc(db(), 'users', me, 'following', target), { at });
+	await batch.commit();
 }
 
-/**
- * Відписатися. Прибираються ОБИДВІ половини.
- *
- * Спершу своя: право на неї безумовне. Дзеркало може не вийти лише через мережу,
- * і тоді лишається запис, який каже «він підписаний» про того, хто вже ні — це
- * сміття, а не дефект, і наступна спроба його приберає.
- */
+/** Прибрати обидві половини кожної пари «хто → на кого». */
+async function dropFollows(pairs: { from: string; to: string }[]): Promise<void> {
+	const batch = writeBatch(db());
+	for (const { from, to } of pairs) {
+		batch.delete(doc(db(), 'users', from, 'following', to));
+		batch.delete(doc(db(), 'users', to, 'followers', from));
+	}
+	await batch.commit();
+}
+
+/** Відписатися. */
 export async function unfollow(me: string, target: string): Promise<void> {
-	await deleteDoc(doc(db(), 'users', me, 'following', target));
-	await deleteDoc(doc(db(), 'users', target, 'followers', me));
+	await dropFollows([{ from: me, to: target }]);
 }
 
 /** Прибрати чужу підписку на себе — «прибери мене зі своїх підписок». */
 export async function removeFollower(me: string, who: string): Promise<void> {
-	await deleteDoc(doc(db(), 'users', me, 'followers', who));
-	await deleteDoc(doc(db(), 'users', who, 'following', me));
+	await dropFollows([{ from: who, to: me }]);
 }
 
-async function idsOf(uid: string, branch: 'following' | 'followers'): Promise<string[]> {
+type Branch = 'following' | 'followers';
+
+const readBranch = (uid: string, branch: Branch) =>
+	getDocs(query(collection(db(), 'users', uid, branch), limit(FOLLOW_LIMIT)));
+
+/** Для екрана: збій читання дає порожній список, а не зламану панель. */
+async function idsOf(uid: string, branch: Branch): Promise<string[]> {
 	try {
-		const found = await getDocs(
-			query(collection(db(), 'users', uid, branch), limit(FOLLOW_LIMIT))
-		);
-		return found.docs.map((entry) => entry.id);
+		return (await readBranch(uid, branch)).docs.map((entry) => entry.id);
 	} catch (error) {
 		logService.error(`[FriendsService] ${branch} not read`, error);
 		return [];
@@ -135,26 +140,22 @@ export async function listFollowers(uid: string): Promise<Follow[]> {
  *
  * Права рівно на це вже є: правило дозволяє видалити запис і тому, на кого
  * підписані («прибери мене зі своїх підписок»).
+ *
+ * КИДАЄ на збої: порожня відповідь замість помилки означала б «прибрано», і
+ * акаунт видалявся б, лишаючи все. Сторінками — бо зв'язків буває понад сотню.
  */
 export async function eraseFollows(uid: string): Promise<void> {
-	const [following, followers] = await Promise.all([
-		idsOf(uid, 'following'),
-		idsOf(uid, 'followers')
-	]);
-
-	const gone = (promise: Promise<void>) =>
-		promise.catch((error: unknown) => {
-			logService.warn('[FriendsService] Follow not erased', error);
-		});
-
-	await Promise.all([
-		...following.flatMap((target) => [
-			gone(deleteDoc(doc(db(), 'users', uid, 'following', target))),
-			gone(deleteDoc(doc(db(), 'users', target, 'followers', uid)))
-		]),
-		...followers.flatMap((who) => [
-			gone(deleteDoc(doc(db(), 'users', uid, 'followers', who))),
-			gone(deleteDoc(doc(db(), 'users', who, 'following', uid)))
-		])
-	]);
+	for (const branch of ['following', 'followers'] as const) {
+		for (;;) {
+			const page = await readBranch(uid, branch);
+			// Без мережі запит відповідає порожнім кешем, а не помилкою.
+			if (page.metadata.fromCache) throw new Error(`${branch}: no server answer`);
+			if (page.empty) break;
+			await dropFollows(
+				page.docs.map(({ id }) =>
+					branch === 'following' ? { from: uid, to: id } : { from: id, to: uid }
+				)
+			);
+		}
+	}
 }

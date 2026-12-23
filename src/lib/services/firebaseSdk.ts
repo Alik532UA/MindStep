@@ -115,10 +115,12 @@ export const limit = forward('limit');
 export const onSnapshot = forward('onSnapshot');
 export const orderBy = forward('orderBy');
 export const query = forward('query');
+export const runTransaction = forward('runTransaction');
 export const serverTimestamp = forward('serverTimestamp');
 export const setDoc = forward('setDoc');
 export const updateDoc = forward('updateDoc');
 export const where = forward('where');
+export const writeBatch = forward('writeBatch');
 
 export const onDisconnect = forward('onDisconnect');
 export const onValue = forward('onValue');

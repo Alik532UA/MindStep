@@ -24,6 +24,7 @@ import { currentUserStore } from '#lib/stores/authState.svelte.ts';
 import { NetworkError } from '#lib/errors/index.ts';
 import { logService } from "./logService.svelte";
 import { userProfileService } from './auth/userProfileService';
+import { withTimeout } from '#lib/utils/asyncUtils.ts';
 import { rewardsState } from '#lib/stores/rewardsState.svelte.ts';
 
 /*
@@ -35,6 +36,9 @@ import { rewardsState } from '#lib/stores/rewardsState.svelte.ts';
  * Ре-експорт лишається, щоб не переписувати шість місць імпорту.
  */
 export { currentUserStore, userStore } from '#lib/stores/authState.svelte.ts';
+
+/** Скільки вихід чекає на збереження нагород, перш ніж спитати людину. */
+const LOGOUT_SYNC_TIMEOUT_MS = 5000;
 
 class AuthService {
     /**
@@ -401,8 +405,22 @@ class AuthService {
      * `onAuthStateChanged` після виходу одразу входить анонімно й кличе
      * `syncUserProfile` вже під новим `uid`. Якби місцеве стиралося після, той
      * синк устиг би прочитати старий рекорд і записати його новому анонімові.
+     *
+     * ## `false` — нагород у хмарі немає
+     *
+     * Тоді НЕ зроблено нічого: стерте місцеве було б втрачене назавжди. Вирішує
+     * людина, і повторний виклик із `discardUnsaved` виходить без збереження.
      */
-    async logout() {
+    async logout(discardUnsaved = false): Promise<boolean> {
+        const user = this.getCurrentUser();
+        if (user && !user.isAnonymous && !discardUnsaved) {
+            const saved = await withTimeout(
+                rewardsState.syncWithCloud(user.uid),
+                LOGOUT_SYNC_TIMEOUT_MS,
+                'Timeout saving rewards'
+            ).catch(() => false);
+            if (!saved) return false;
+        }
         try {
             userProfileService.clearLocalUserData();
             userProfileService.resetLocalProfile();
@@ -411,6 +429,7 @@ class AuthService {
         } catch (error) {
             logService.error('[AuthService:Logout] Firebase:', error);
         }
+        return true;
     }
 
     /** Хто увійшов. Доки SDK не завантажено — «нікого», як і до відновлення сеансу. */

@@ -2,6 +2,7 @@ import type { Firestore } from 'firebase/firestore';
 import {
 	collection,
 	deleteDoc,
+	deleteField,
 	doc,
 	getDoc,
 	getDocs,
@@ -96,12 +97,21 @@ function sanitize(uid: string, raw: Record<string, unknown>): PublicProfile {
 	};
 }
 
+/**
+ * Те саме, але збій КИДАЄ, а `null` означає рівно «документа немає».
+ *
+ * Свій профіль читаємо так: інакше обрив зв'язку виглядав би як новий гравець, і
+ * поверх справжнього імені ліг би порожній профіль.
+ */
+export async function loadProfile(uid: string): Promise<PublicProfile | null> {
+	const snap = await getDoc(doc(db(), COLLECTION, uid));
+	return snap.exists() ? sanitize(uid, snap.data() as Record<string, unknown>) : null;
+}
+
 /** Публічний профіль за `uid`. `null` — його ще немає або читання не вдалося. */
 export async function readProfile(uid: string): Promise<PublicProfile | null> {
 	try {
-		const snap = await getDoc(doc(db(), COLLECTION, uid));
-		if (!snap.exists()) return null;
-		return sanitize(uid, snap.data() as Record<string, unknown>);
+		return await loadProfile(uid);
 	} catch (error) {
 		logService.error('[ProfilesService] Profile not read', error);
 		return null;
@@ -129,22 +139,32 @@ export async function readProfiles(uids: string[]): Promise<PublicProfile[]> {
  * Хеш пошти оновлюється разом із рештою: він потрібен для пошуку, і рахувати
  * його окремим записом означало б стан, у якому профіль уже є, а знайти людину
  * ще не можна.
+ *
+ * Поле, якого не передано, лишається як було; `null` його ПРИБИРАЄ. Запис зливає
+ * документ, тож пропущене порожнє поле означало б «прапор лишився назавжди».
  */
 export async function saveProfile(
 	uid: string,
 	email: string | null,
-	profile: { displayName: string; avatar?: string; country?: string; privacy: Privacy }
+	profile: {
+		displayName?: string;
+		avatar?: string | null;
+		country?: string | null;
+		privacy: Privacy;
+	}
 ): Promise<void> {
-	const emailHash = await hashEmail(email);
+	// Вимкнений пошук не лишає в публічному документі й хешу пошти.
+	const emailHash = profile.privacy.search ? await hashEmail(email) : null;
 	await setDoc(
 		doc(db(), COLLECTION, uid),
 		{
-			displayName: profile.displayName.slice(0, 32),
-			// Поле або є, або його немає: правило перевіряє перелік ключів, а
-			// `undefined` у `setDoc` кидає ще до мережі.
-			...(profile.avatar ? { avatar: profile.avatar } : {}),
-			...(profile.country ? { country: profile.country } : {}),
-			...(emailHash ? { searchableEmailHash: emailHash } : {}),
+			// `undefined` у `setDoc` кидає ще до мережі, тож такого поля тут не буде.
+			...(profile.displayName === undefined
+				? {}
+				: { displayName: profile.displayName.slice(0, 32) }),
+			...(profile.avatar === undefined ? {} : { avatar: profile.avatar || deleteField() }),
+			...(profile.country === undefined ? {} : { country: profile.country || deleteField() }),
+			searchableEmailHash: emailHash || deleteField(),
 			privacy: profile.privacy,
 			updatedAt: Date.now()
 		},

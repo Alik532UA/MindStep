@@ -71,7 +71,7 @@
 		saved = await socialState.save(uid, email, {
 			displayName: name.trim(),
 			avatar,
-			country: country || undefined
+			country: country || null
 		});
 	}
 

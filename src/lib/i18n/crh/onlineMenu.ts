@@ -68,7 +68,11 @@ export default {
     roomFull: "Oda endi toludır.",
     alreadyStarted: "Bu odada oyun endi başladı.",
     reconnectAborted: "Bütün raqipler oyunnı terk etti.",
-    retry: "Tektarlamaq"
+    retry: "Tektarlamaq",
+    roomFinished: "Bu odada neticelerge daa baqalar. Bir daqqadan soñ tekrarlañız.",
+    matchNotLoaded: "Oyunnı yüklep olmadı. O saqlanğan: bir daa tekrarlañız.",
+    leaveFailed: "Bağlantı yoq. O qaytqan soñ odadan çıqarsıñız.",
+    kickFailed: "Oyunçını çıqarıp olmadı. Bir daa tekrarlañız."
   },
   moveTaken: "Raqip daa tez etti",
   playerLeft: "Oyunçı oyunnı terk etti",
