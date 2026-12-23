@@ -9,6 +9,7 @@ import type { OnlineGameEventManager } from './OnlineGameEventManager';
 import type { Room } from '#lib/types/online.ts';
 import { uiState } from '#lib/stores/uiState.svelte.ts';
 import { createOnlinePlayers, orderOnlineSeats } from '#lib/utils/playerFactory.ts';
+import { syncServerClock } from '#lib/services/serverClock.ts';
 import { roomService } from '#lib/services/roomService.ts';
 import { navigationService } from '#lib/services/navigationService.ts';
 import { playerState } from '#lib/stores/playerState.svelte.ts';
@@ -85,6 +86,8 @@ export async function loadOnlineSessionAndRoom(optionRoomId?: string): Promise<{
     navigationService.goTo('/online');
     return null;
   }
+  // Відлік першого ж ходу вже мусить знати, котра година на сервері.
+  await syncServerClock();
   return { roomId, myPlayerId, roomData };
 }
 

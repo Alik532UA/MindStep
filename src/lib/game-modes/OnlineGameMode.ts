@@ -27,6 +27,7 @@ import {
   submitOnlinePlayerMove
 } from './online/onlineGameHelpers';
 import { timeService } from '#lib/services/timeService.ts';
+import { serverNow } from '#lib/services/serverClock.ts';
 import {
   dispatchOnlineSyncEvent,
   initializeOnlineMatchSync,
@@ -74,7 +75,7 @@ export class OnlineGameMode extends BaseGameMode {
     if (import.meta.env.DEV) networkStatsState.startSession();
 
     const loaded = await loadOnlineSessionAndRoom(options.roomId);
-    if (!loaded) return;
+    if (!loaded || this.isCleanedUp) return;
 
     this.roomId = loaded.roomId;
     this.myPlayerId = loaded.myPlayerId;
@@ -272,7 +273,7 @@ export class OnlineGameMode extends BaseGameMode {
     }
 
     playerState.update(s => s ? { ...s, currentPlayerIndex: nextPlayerIndex } : null);
-    this.lastTurnStartedAt = Date.now();
+    this.lastTurnStartedAt = serverNow();
     this.startTurn(this.lastTurnStartedAt);
   }
 

@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SyncableGameState } from '#lib/sync/gameStateSync.interface.ts';
 import type { MoveDirectionType } from '#lib/models/Piece.ts';
 
-const { appendMoveMock, sendHeartbeatMock, showNotificationMock } = vi.hoisted(() => ({
+const { clock, appendMoveMock, sendHeartbeatMock, showNotificationMock } = vi.hoisted(() => ({
+	clock: { offset: 0 },
 	appendMoveMock: vi.fn<() => Promise<boolean>>(),
 	sendHeartbeatMock: vi.fn(async () => {}),
 	showNotificationMock: vi.fn()
@@ -47,9 +48,14 @@ vi.mock('#lib/services/logService.svelte.ts', () => ({
 		state: vi.fn()
 	}
 }));
+vi.mock('#lib/services/serverClock.ts', () => ({
+	serverNow: () => Date.now() + clock.offset,
+	syncServerClock: vi.fn()
+}));
 vi.mock('#lib/components/modals/ReconnectionModal.svelte', () => ({ default: {} }));
 
 import { OnlineGameMode } from '../OnlineGameMode';
+import { computeRemainingTurnSeconds } from './onlineGameHelpers';
 import { playerState } from '#lib/stores/playerState.svelte.ts';
 import { uiState } from '#lib/stores/uiState.svelte.ts';
 import { boardState } from '#lib/stores/boardState.svelte.ts';
@@ -179,5 +185,14 @@ describe('OnlineGameMode guards', () => {
 		expect(mode.myPlayerIndex).toBe(-1);
 		await mode.handlePlayerMove('up', 1);
 		expect(appendMoveMock).not.toHaveBeenCalled();
+	});
+});
+
+describe('computeRemainingTurnSeconds', () => {
+	it('годинник, що поспішає на хід, не з’їдає часу на хід', () => {
+		clock.offset = -30_000;
+		const turnJustStarted = Date.now() - 30_000;
+		expect(computeRemainingTurnSeconds(30, turnJustStarted)).toBe(30);
+		clock.offset = 0;
 	});
 });

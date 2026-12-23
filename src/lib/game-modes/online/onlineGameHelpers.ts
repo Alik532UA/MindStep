@@ -12,6 +12,7 @@ import { uiState } from '#lib/stores/uiState.svelte.ts';
 import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 import { notificationService } from '#lib/services/notificationService.ts';
 import { roomPlayerService } from '#lib/services/room/roomPlayerService.ts';
+import { serverNow } from '#lib/services/serverClock.ts';
 import { classifyNetProblem } from '#lib/utils/netProblem.ts';
 import { BoardStateSchema, PlayerStateSchema, ScoreStateSchema } from '#lib/schemas/gameStateSchema.ts';
 import { createMatchLogGameStateSync, type MatchLogGameStateSync } from '#lib/sync/MatchLogGameStateSync.ts';
@@ -92,10 +93,11 @@ export function validateAndNormalizeRemoteState(remoteState: SyncableGameState):
   return true;
 }
 
+/** `turnStartedAt` поставив сервер, тож і «зараз» тут серверне. */
 export function computeRemainingTurnSeconds(
   turnDuration: number,
   turnStartedAt?: number,
-  nowMs: number = Date.now()
+  nowMs: number = serverNow()
 ): number {
   if (turnDuration <= 0) return 0;
   if (!turnStartedAt || turnStartedAt <= 0) return turnDuration;
