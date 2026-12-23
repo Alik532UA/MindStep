@@ -3,9 +3,7 @@
     import ChatWidget from "#lib/components/online/ChatWidget.svelte";
     import { userProfileStore } from "#lib/stores/authState.svelte.ts";
     import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
-
-    // Використовуємо фіксований ID для глобального чату
-    const GLOBAL_CHAT_ID = "global-chat";
+    import { GLOBAL_CHAT_ID } from "#lib/services/chatService.ts";
 
     function close() {
         modalStateRune.closeModal();

@@ -2,16 +2,23 @@ import type { Unsubscribe } from 'firebase/firestore';
 import {
     addDoc,
     collection,
+    deleteDoc,
+    getDocs,
     limit,
     onSnapshot,
     orderBy,
     query,
-    serverTimestamp
+    serverTimestamp,
+    where
 } from './firebaseSdk';
 import { getFirestoreDb } from './firebaseService';
 
 /** Скільки останніх повідомлень тримати в підписці. */
 const CHAT_WINDOW = 50;
+/** Спільний чат — «кімната» без складу: її не прибирає ніхто, тож і повідомлення живуть вічно. */
+export const GLOBAL_CHAT_ID = 'global-chat';
+/** Більше за раз не дозволяє правило `list`. */
+const ERASE_PAGE = 100;
 
 export interface ChatMessage {
     id?: string;
@@ -34,6 +41,25 @@ class ChatService {
             text,
             createdAt: serverTimestamp()
         });
+    }
+
+    /**
+     * Прибрати всі свої повідомлення зі спільного чату — частина видалення акаунта.
+     * КИДАЄ, якщо хоч одне лишилося: після `deleteUser()` дістатися до них нікому.
+     */
+    async eraseMyMessages(uid: string): Promise<void> {
+        const mine = query(
+            collection(this.db, 'rooms', GLOBAL_CHAT_ID, 'messages'),
+            where('senderId', '==', uid),
+            limit(ERASE_PAGE)
+        );
+        for (;;) {
+            const page = await getDocs(mine);
+            // Без мережі запит відповідає порожнім кешем, а не помилкою.
+            if (page.metadata.fromCache) throw new Error('Chat messages: no server answer');
+            if (page.empty) return;
+            await Promise.all(page.docs.map((message) => deleteDoc(message.ref)));
+        }
     }
 
     /**

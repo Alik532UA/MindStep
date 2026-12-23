@@ -220,7 +220,8 @@ class UserProfileService {
      * ## Що саме прибирається
      *
      * `users/{uid}` (рекорд і нікнейм), його підколекції підписок, `rewards/{uid}`,
-     * публічний профіль `profiles/{uid}` і РЯДКИ ТАБЛИЦІ ЛІДЕРІВ. Останнє тут
+     * публічний профіль `profiles/{uid}`, повідомлення у спільному чаті й РЯДКИ
+     * ТАБЛИЦІ ЛІДЕРІВ. Останнє тут
      * головне: таблиця публічна, і доти рекорд видаленого акаунта лишався в ній
      * назавжди — імʼя людини, якої вже немає, показувалося всім, і прибрати його
      * не міг уже ніхто.
@@ -228,7 +229,7 @@ class UserProfileService {
      * ## Чому кожне — своїм власником
      *
      * Рядки таблиці прибирає `leaderboardService`, підписки — `friendsService`,
-     * профіль — `profilesService`. Другий екземпляр того самого запиту тут
+     * профіль — `profilesService`, повідомлення — `chatService`. Другий екземпляр того самого запиту тут
      * розійшовся б із першим на наступній правці; а `import()` замість
      * статичного імпорту рятує від кола `authService → userProfileService →
      * leaderboardService → authService`.
@@ -238,15 +239,17 @@ class UserProfileService {
      * Документ, якого немає, — не помилка: `deleteDoc` на ньому проходить.
      */
     public async eraseCloudData(uid: string): Promise<void> {
-        const [{ leaderboardService }, { eraseFollows }, { removeProfile }] = await Promise.all([
+        const [{ leaderboardService }, { eraseFollows }, { removeProfile }, { chatService }] = await Promise.all([
             import('../leaderboardService'),
             import('../social/friendsService'),
-            import('../social/profilesService')
+            import('../social/profilesService'),
+            import('../chatService')
         ]);
 
         await leaderboardService.eraseEntries(uid);
         await eraseFollows(uid);
         await removeProfile(uid);
+        await chatService.eraseMyMessages(uid);
         await Promise.all([
             deleteDoc(doc(this.db, 'users', uid)),
             deleteDoc(doc(this.db, 'rewards', uid))

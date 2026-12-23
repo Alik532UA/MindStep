@@ -75,6 +75,7 @@ vi.mock('./authService', () => ({
 }));
 
 const { leaderboardService } = await import('./leaderboardService');
+const { chatService } = await import('./chatService');
 const { eraseFollows, follow, listFollowing, unfollow } = await import('./social/friendsService');
 const { findByEmail, loadProfile, readProfile, saveProfile } = await import('./social/profilesService');
 
@@ -136,6 +137,20 @@ describe('таблиця лідерів', () => {
 		net.offline = false;
 		await leaderboardService.eraseEntries('me');
 		expect([...store.keys()]).toEqual(['leaderboards/other_timed_4']);
+	});
+});
+
+describe('спільний чат', () => {
+	it('видалення акаунта прибирає всі свої повідомлення й жодного чужого', async () => {
+		const at = 'rooms/global-chat/messages';
+		for (let i = 0; i < 150; i++) store.set(`${at}/m${i}`, { senderId: 'me' });
+		store.set(`${at}/other`, { senderId: 'him' });
+
+		net.offline = true;
+		await expect(chatService.eraseMyMessages('me')).rejects.toThrow();
+		net.offline = false;
+		await chatService.eraseMyMessages('me');
+		expect([...store.keys()]).toEqual([`${at}/other`]);
 	});
 });
 

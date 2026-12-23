@@ -1081,6 +1081,22 @@ const CASES = [
 			)
 	},
 	{
+		name: 'автор знаходить свої повідомлення у спільному чаті',
+		allowed: true,
+		run: () =>
+			fsQuery('messages', [{ path: 'senderId', raw: outsider.uid }], 100, outsider.token, 'rooms/global-chat')
+	},
+	{
+		name: 'сторонній прибирає чуже повідомлення зі спільного чату',
+		allowed: false,
+		run: () => fsDelete('rooms/global-chat/messages/msg-global', host.token)
+	},
+	{
+		name: 'автор прибирає своє повідомлення зі спільного чату',
+		allowed: true,
+		run: () => fsDelete('rooms/global-chat/messages/msg-global', outsider.token)
+	},
+	{
 		name: 'лідерборд із відʼємним або захмарним рахунком',
 		allowed: false,
 		run: () =>
