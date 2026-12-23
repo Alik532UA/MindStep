@@ -9,6 +9,7 @@ import type { MatchLogGameStateSync } from '#lib/sync/MatchLogGameStateSync.ts';
 import type { ScoreChangesData } from '#lib/types/gameMove.ts';
 import type { MoveDirectionType } from '#lib/models/Piece.ts';
 import { notificationService } from '#lib/services/notificationService.ts';
+import { showMatchNotLoadedModal } from './online/matchNotLoadedModal';
 import type { Room } from '#lib/types/online.ts';
 import { endGameService } from '#lib/services/endGameService.ts';
 import { networkStatsState } from '#lib/stores/networkStatsState.svelte.ts';
@@ -57,6 +58,7 @@ export class OnlineGameMode extends BaseGameMode {
   private myPlayerIndex: number = -1;
   private isApplyingRemoteState: boolean = false;
   private isEndingGame: boolean = false;
+  private isCleanedUp: boolean = false;
   private isSubmittingMove: boolean = false;
   private roomData: Room | null = null;
   private lastTurnStartedAt: number = 0;
@@ -66,8 +68,9 @@ export class OnlineGameMode extends BaseGameMode {
     this.turnDuration = 30;
   }
 
-  async initialize(options: { newSize?: number; roomId?: string; isNewGame?: boolean } = {}): Promise<void> {
+  async initialize(options: { newSize?: number; roomId?: string } = {}): Promise<void> {
     this.isEndingGame = false;
+    this.isCleanedUp = false;
     if (import.meta.env.DEV) networkStatsState.startSession();
 
     const loaded = await loadOnlineSessionAndRoom(options.roomId);
@@ -81,7 +84,7 @@ export class OnlineGameMode extends BaseGameMode {
     this.initializeControllers();
     this.startPresence();
 
-    await this.syncInitialState(options.newSize, options.isNewGame);
+    await this.syncInitialState(options.newSize);
   }
 
   private determineRole() {
@@ -141,7 +144,7 @@ export class OnlineGameMode extends BaseGameMode {
     this.presenceManager?.start();
   }
 
-  private async syncInitialState(newSize?: number, isNewGame?: boolean) {
+  private async syncInitialState(newSize?: number): Promise<void> {
     try {
       this.unsubscribeSync = await initializeOnlineMatchSync({
         stateSync: this.stateSync!,
@@ -149,7 +152,6 @@ export class OnlineGameMode extends BaseGameMode {
         roomId: this.roomId!,
         amIHost: this.amIHost,
         newSize,
-        isNewGame,
         getPlayersConfiguration: () => this.getPlayersConfiguration(),
         getSeatIds: () => this.getSeatIds(),
         applyRemoteState: (s) => this.applyRemoteState(s),
@@ -158,11 +160,15 @@ export class OnlineGameMode extends BaseGameMode {
         onStartTurn: () => this.startTurn()
       });
     } catch (error) {
+      // Людина вже пішла зі сторінки: показувати нема кому й нема чого.
+      if (this.isCleanedUp) return;
       logService.error('[OnlineGameMode] Initialization failed:', error);
+      showMatchNotLoadedModal(() => void this.syncInitialState(newSize));
     }
   }
 
   cleanup(): void {
+    this.isCleanedUp = true;
     if (this.presenceManager) this.presenceManager.stop();
     if (this.unsubscribeSync) this.unsubscribeSync();
     if (this.unsubscribeRoom) this.unsubscribeRoom();

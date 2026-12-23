@@ -1,7 +1,10 @@
-import { deleteDoc, deleteField, doc, getDoc, loadFirebase, updateDoc } from '../firebaseSdk';
+import { deleteField, doc, loadFirebase, updateDoc } from '../firebaseSdk';
 import { getFirestoreDb } from '#lib/services/firebaseService.ts';
 import { logService } from "#lib/services/logService.svelte.ts";
-import type { OnlinePlayer, Room } from '#lib/types/online.ts';
+import type { OnlinePlayer } from '#lib/types/online.ts';
+import { authService } from '#lib/services/authService.ts';
+import { isHostGone } from './hostTakeover';
+import { roomFirestoreService } from './roomFirestoreService';
 import { roomSessionService } from './roomSessionService';
 import { networkStatsState } from '#lib/stores/networkStatsState.svelte.ts';
 import { presenceService } from '#lib/services/presenceService.ts';
@@ -67,70 +70,101 @@ export class RoomPlayerService {
         networkStatsState.recordWrite('RoomPlayer:Heartbeat', updates);
     }
 
-    async leaveRoom(roomId: string, playerId: string): Promise<void> {
+    /**
+     * Прибрати гравця з кімнати: себе або, якщо я господар, зниклого.
+     *
+     * `false` — база цього не прийняла. Свій вихід тоді записується як
+     * незавершений і повторюється, щойно з'явиться зв'язок: інакше людина пішла б,
+     * а решта чекала б на привида.
+     */
+    async leaveRoom(roomId: string, playerId: string): Promise<boolean> {
         logService.init(`[RoomPlayerService] leaveRoom CALLED for ${roomId} by ${playerId}`);
-        // Вийти можна й одразу після перезавантаження, коли SDK ще їде.
-        await loadFirebase();
-        const roomRef = doc(this.db, 'rooms', roomId);
-
-        // ВАЖЛИВО: Одразу позначаємо себе як offline для швидкого сповіщення інших гравців
-        await presenceService.setOffline(roomId, playerId).catch(e => {
-            logService.presence(`[RoomPlayerService] Failed to set offline: ${e}`);
-        });
-
-        // Очищуємо локальну сесію лише коли виходимо самі (інакше кік неактивного суперника стирає сесію хоста).
-        if (roomSessionService.getSession().playerId === playerId) {
+        const session = roomSessionService.getSession();
+        // Лише коли виходимо самі: виключення суперника не мусить стирати сесію господаря.
+        const isSelf = session.playerId === playerId && session.roomId === roomId;
+        if (isSelf) {
+            roomSessionService.savePendingLeave(roomId, playerId);
             roomSessionService.clearSession();
         }
 
+        const left = await this.removeFromRoom(roomId, playerId);
+        if (isSelf && left) roomSessionService.clearPendingLeave();
+        return left;
+    }
+
+    /** Довести до кінця вихід, який минулого разу не дійшов до бази. */
+    async flushPendingLeave(): Promise<void> {
+        const pending = roomSessionService.getPendingLeave();
+        if (!pending) return;
+        await loadFirebase();
+        const user = await authService.ensureUser();
+        // Інша людина за цим пристроєм: чужий рядок правила прибрати не дадуть.
+        if (user?.uid !== pending.playerId || (await this.removeFromRoom(pending.roomId, pending.playerId))) {
+            roomSessionService.clearPendingLeave();
+        }
+    }
+
+    private async removeFromRoom(roomId: string, playerId: string): Promise<boolean> {
         try {
-            const roomSnap = await getDoc(roomRef);
-            if (!roomSnap.exists()) {
-                logService.init(`[RoomPlayerService] Room ${roomId} does not exist.`);
-                return;
-            }
+            // Вийти можна й одразу після перезавантаження, коли SDK ще їде.
+            await loadFirebase();
 
-            const roomData = roomSnap.data() as Room;
-            const players = { ...roomData.players };
+            // Одразу позначаємо себе offline, щоб інші побачили це швидше. Не чекаємо:
+            // без мережі цей запис не завершується ніколи.
+            presenceService.setOffline(roomId, playerId).catch((e) => {
+                logService.presence(`[RoomPlayerService] Failed to set offline: ${e}`);
+            });
 
-            if (players[playerId]) {
-                delete players[playerId];
-                logService.init(`[RoomPlayerService] Removed player from map. Checking remaining...`);
+            await roomFirestoreService.transactRoom(roomId, (room) => {
+                if (!room.players[playerId]) return null;
 
-                const remainingPlayers = Object.values(players);
-                const activePlayers = remainingPlayers.filter(p => !p.isDisconnected);
+                const remaining = Object.values(room.players).filter((p) => p.id !== playerId);
+                if (remaining.length === 0) return 'delete';
 
-                logService.init(`[RoomPlayerService] Remaining: ${remainingPlayers.length}, Active: ${activePlayers.length}`);
-
-                if (remainingPlayers.length === 0) {
-                    logService.init(`[RoomPlayerService] Room empty, deleting room.`);
-                    await deleteDoc(roomRef);
-                } else {
-                    const updates: Record<string, unknown> = {
-                        [`players.${playerId}`]: deleteField(),
-                        ...activityStamp()
-                    };
-
-                    if (roomData.hostId === playerId) {
-                        // Шукаємо нового хоста серед активних гравців, або беремо будь-кого, хто залишився
-                        const nextHost = activePlayers[0] || remainingPlayers[0];
-                        if (nextHost) {
-                            updates.hostId = nextHost.id;
-                            logService.init(`[RoomPlayerService] Host migrated to ${nextHost.id}`);
-                        }
-                    }
-
-                    const allRemainingReady = remainingPlayers.length > 0 && remainingPlayers.every(p => p.isReady);
-
-                    if (allRemainingReady && roomData.status === 'finished') {
-                        updates.status = 'waiting';
-                    }
-
-                    await updateDoc(roomRef, updates);
+                const updates: Record<string, unknown> = {
+                    [`players.${playerId}`]: deleteField(),
+                    ...activityStamp()
+                };
+                if (room.hostId === playerId) {
+                    // Новий господар — серед активних, а як таких немає — будь-хто, хто лишився.
+                    const nextHost = remaining.find((p) => !p.isDisconnected) ?? remaining[0];
+                    updates.hostId = nextHost.id;
+                    logService.init(`[RoomPlayerService] Host migrated to ${nextHost.id}`);
                 }
-            }
+                if (room.status === 'finished' && remaining.every((p) => p.isReady)) {
+                    updates.status = 'waiting';
+                }
+                return updates;
+            });
+            return true;
         } catch (error) {
             logService.error('[RoomPlayerService] Failed to leave room:', error);
+            return false;
+        }
+    }
+
+    /**
+     * Стати господарем замість зниклого — під час партії.
+     *
+     * Наглядає за присутністю лише господар, тож без цього його власне зникнення
+     * не помічав ніхто, і партія стояла вічно. Право на це тримає правило
+     * `hostTakeover()`: воно звіряє останній пульс господаря з часом сервера.
+     */
+    async takeOverRoom(roomId: string, myId: string): Promise<boolean> {
+        try {
+            await roomFirestoreService.transactRoom(roomId, (room) => {
+                const host = room.players[room.hostId];
+                if (room.hostId === myId || !room.players[myId] || !isHostGone(room)) return null;
+                return {
+                    hostId: myId,
+                    ...(host ? { [`players.${host.id}`]: deleteField() } : {}),
+                    ...activityStamp()
+                };
+            });
+            return true;
+        } catch (error) {
+            logService.warn('[RoomPlayerService] Host takeover refused:', error);
+            return false;
         }
     }
 }

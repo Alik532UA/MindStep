@@ -4,6 +4,8 @@
 export interface DisconnectedPlayer {
     id: string;
     name: string;
+    /** Зник господар: замінити його може будь-хто з гравців. */
+    isHost?: boolean;
     disconnectStart: number;
     deadline: number;
 }
@@ -39,7 +41,7 @@ class ReconnectionStateRune {
         this.notifySubscribers();
     }
 
-    addPlayer(player: { id: string; name: string }, timeoutSeconds: number = 15) {
+    addPlayer(player: { id: string; name: string; isHost?: boolean }, timeoutSeconds: number = 15) {
         const exists = this._state.players.find(p => p.id === player.id);
         if (exists) return;
 
@@ -49,6 +51,7 @@ class ReconnectionStateRune {
             players: [...this._state.players, {
                 id: player.id,
                 name: player.name,
+                isHost: player.isHost,
                 disconnectStart: now,
                 deadline: now + (timeoutSeconds * 1000)
             }]

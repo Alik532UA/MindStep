@@ -2,7 +2,6 @@ import { doc, updateDoc } from '../firebaseSdk';
 import { getFirestoreDb } from '../firebaseService';
 import { COLLECTIONS } from '#lib/types/firebaseSchema.ts';
 import type { OnlinePlayer } from '#lib/schemas/onlineSchema.ts';
-import { activityStamp } from './roomLifetime';
 
 /**
  * Операції лобі над документом кімнати.
@@ -34,11 +33,6 @@ class RoomLobbyService {
 	/** Перемкнути власну готовність. Пише лише про себе. */
 	async setReady(roomId: string, playerId: string, ready: boolean): Promise<void> {
 		await updateDoc(this.roomRef(roomId), { [`players.${playerId}.isReady`]: ready });
-	}
-
-	/** Почати партію. Дозволено господареві. */
-	async setStatus(roomId: string, status: 'waiting' | 'playing' | 'finished'): Promise<void> {
-		await updateDoc(this.roomRef(roomId), { status, ...activityStamp() });
 	}
 
 	/** Змінити налаштування партії. Дозволено господареві. */

@@ -121,6 +121,23 @@ async function fsUpdate(path, data, token) {
 	return res.status;
 }
 
+/** Кілька записів одним `:commit` — так пише клієнтський `writeBatch`. */
+async function fsBatch(docs, token) {
+	const res = await fetch(`${FS}:commit`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json', ...auth(token) },
+		body: JSON.stringify({
+			writes: docs.map(([path, data]) => ({
+				update: {
+					name: `projects/${PROJECT}/databases/(default)/documents/${path}`,
+					fields: fields(data)
+				}
+			}))
+		})
+	});
+	return res.status;
+}
+
 async function fsDelete(path, token) {
 	return (await fetch(`${FS}/${path}`, { method: 'DELETE', headers: auth(token) })).status;
 }
@@ -184,6 +201,8 @@ const outsider = await signIn('сторонній');
 const ROOM = 'room-probe';
 /** Кімната для випадків про звуження `update` — своя, щоб не залежати від порядку. */
 const ROOM_FIELDS = 'room-fields';
+/** Кімната з господарем, який мовчить: заміна господаря під час партії. */
+const ROOM_GONE = 'room-gone';
 const SERVER_TIME = { '.sv': 'timestamp' };
 
 const room = (extra = {}) => ({
@@ -202,6 +221,22 @@ const bothPlayers = {
 	[host.uid]: { id: host.uid, name: 'Господар' },
 	[guest.uid]: { id: guest.uid, name: 'Гість' }
 };
+
+/** Партія, у якій господар мовчить `silentMs`. */
+const silentHostRoom = (silentMs, status = 'playing') =>
+	room({
+		status,
+		players: {
+			...bothPlayers,
+			[host.uid]: { ...bothPlayers[host.uid], lastSeen: Date.now() - silentMs }
+		}
+	});
+/** Та сама кімната після заміни: гість — господар, старого господаря немає. */
+const takenOver = room({
+	status: 'playing',
+	hostId: guest.uid,
+	players: { [guest.uid]: bothPlayers[guest.uid] }
+});
 
 const move = (by, seq, segment = 0) => ({ segment, seq, by, direction: 'up', distance: 1 });
 
@@ -236,6 +271,18 @@ const CASES = [
 		name: 'перелік кімнат БЕЗ межі',
 		allowed: false,
 		run: () => fsQuery('rooms', [{ path: 'isPrivate', raw: false }], null, host.token)
+	},
+	{
+		// Приватні кімнати доти ховав лише фільтр екрана: прямий запит віддавав їх
+		// разом із кодами входу.
+		name: 'перелік кімнат БЕЗ умови «не приватна»',
+		allowed: false,
+		run: () => fsQuery('rooms', [], 50, host.token)
+	},
+	{
+		name: 'перелік самих приватних кімнат',
+		allowed: false,
+		run: () => fsQuery('rooms', [{ path: 'isPrivate', raw: true }], 50, host.token)
 	},
 	{
 		name: 'перелік кімнат із завеликою межею',
@@ -424,7 +471,7 @@ const CASES = [
 	{
 		name: 'хід, підписаний ЧУЖИМ uid',
 		allowed: false,
-		run: () => fsCreate(`rooms/${ROOM}/moves`, '000002', move(host.uid, 2), guest.token)
+		run: () => fsCreate(`rooms/${ROOM}/moves`, '000-000002', move(host.uid, 2), guest.token)
 	},
 	{
 		name: 'хід без обовʼязкових полів',
@@ -1193,6 +1240,118 @@ const CASES = [
 				['createdAt'],
 				null
 			)
+	},
+
+	// --- журнал ходів: назва документа і є номером ходу ---
+	{
+		name: 'другий хід із тим самим номером під іншою назвою',
+		allowed: false,
+		run: () => fsCreate(`rooms/${ROOM}/moves`, '000-000003', move(host.uid, 1), host.token)
+	},
+	{
+		name: 'хід за межею номерів',
+		allowed: false,
+		run: () => fsCreate(`rooms/${ROOM}/moves`, '000-005001', move(host.uid, 5001), host.token)
+	},
+	{
+		name: 'хід на неможливу відстань',
+		allowed: false,
+		run: () =>
+			fsCreate(`rooms/${ROOM}/moves`, '000-000004', { ...move(host.uid, 4), distance: 21 }, host.token)
+	},
+	{
+		name: 'хід наступного відрізка під своєю назвою',
+		allowed: true,
+		run: () => fsCreate(`rooms/${ROOM}/moves`, '012-000001', move(host.uid, 1, 12), host.token)
+	},
+
+	// --- рекорд лише зростає ---
+	{
+		name: 'кращий рахунок замінює гірший',
+		allowed: true,
+		run: async () => {
+			await fsCreate('leaderboards', `${host.uid}_best_4`, { uid: host.uid, score: 100 }, host.token);
+			return fsUpdate(`leaderboards/${host.uid}_best_4`, { uid: host.uid, score: 500 }, host.token);
+		}
+	},
+	{
+		name: 'гірший рахунок стирає рекорд',
+		allowed: false,
+		run: () => fsUpdate(`leaderboards/${host.uid}_best_4`, { uid: host.uid, score: 100 }, host.token)
+	},
+
+	{
+		name: 'лічильник, якого застосунок не веде',
+		allowed: false,
+		run: () => fsUpdate('general/stats', { lastRoomCreatedAt: 2, totalGames: 999999 }, host.token)
+	},
+
+	// --- підписка: обидві половини одним записом ---
+	{
+		name: 'підписка одним записом',
+		allowed: true,
+		run: () =>
+			fsBatch(
+				[
+					[`users/${outsider.uid}/followers/${guest.uid}`, { at: 1 }],
+					[`users/${guest.uid}/following/${outsider.uid}`, { at: 1 }]
+				],
+				guest.token
+			)
+	},
+
+	/*
+	 * ЗАМІНА ЗНИКЛОГО ГОСПОДАРЯ. Дозвіл небезпечний за побудовою (учасник стає
+	 * господарем сам), тож негативних випадків тут більше, ніж позитивних.
+	 */
+	{
+		name: 'господар щойно подавав пульс — замінити його не можна',
+		allowed: false,
+		run: async () => {
+			await fsCreate('rooms', ROOM_GONE, room({ players: bothPlayers }), host.token);
+			await fsUpdate(`rooms/${ROOM_GONE}`, silentHostRoom(30_000), host.token);
+			return fsUpdate(`rooms/${ROOM_GONE}`, takenOver, guest.token);
+		}
+	},
+	{
+		name: 'у лобі пульсу немає — там господаря не замінити',
+		allowed: false,
+		run: async () => {
+			await fsUpdate(`rooms/${ROOM_GONE}`, silentHostRoom(600_000, 'waiting'), host.token);
+			return fsUpdate(`rooms/${ROOM_GONE}`, { ...takenOver, status: 'waiting' }, guest.token);
+		}
+	},
+	{
+		name: 'сторонній займає місце зниклого господаря',
+		allowed: false,
+		run: async () => {
+			await fsUpdate(`rooms/${ROOM_GONE}`, silentHostRoom(130_000), host.token);
+			return fsUpdate(
+				`rooms/${ROOM_GONE}`,
+				{ ...takenOver, hostId: outsider.uid, players: { [outsider.uid]: { id: outsider.uid } } },
+				outsider.token
+			);
+		}
+	},
+	{
+		name: 'разом із заміною переписати партію',
+		allowed: false,
+		run: () => fsUpdate(`rooms/${ROOM_GONE}`, { ...takenOver, match: { seed: 1 } }, guest.token)
+	},
+	{
+		name: 'замінити господаря, лишивши його у складі',
+		allowed: false,
+		run: () =>
+			fsUpdate(
+				`rooms/${ROOM_GONE}`,
+				{ ...silentHostRoom(130_000), hostId: guest.uid },
+				guest.token
+			)
+	},
+	{
+		name: 'УЧАСНИК займає місце господаря, що мовчить понад дві хвилини',
+		allowed: true,
+		run: () => fsUpdate(`rooms/${ROOM_GONE}`, takenOver, guest.token)
 	},
 
 	// --- знесення останнє: воно прибирає стан для решти ---

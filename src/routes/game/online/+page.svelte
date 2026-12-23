@@ -6,8 +6,6 @@
     import { goto, beforeNavigate } from "$app/navigation";
     import { resolve } from "$app/paths";
 
-    import { page } from "$app/state";
-
     function initOnlineGame() {
         const session = roomService.getSession();
         if (!session.roomId || !session.playerId) {
@@ -17,16 +15,10 @@
             return;
         }
 
-        // ПЕРЕВІРКА: чи ми щойно з лобі?
-        const fromLobby = page.url.searchParams.get("from") === "lobby";
-
-        logService.init(
-            `[OnlineGamePage] Initializing online game for room: ${session.roomId} (New Game: ${fromLobby})`,
-        );
+        logService.init(`[OnlineGamePage] Initializing online game for room: ${session.roomId}`);
 
         gameModeService.initializeGameMode("online", true, {
-            roomId: session.roomId,
-            isNewGame: fromLobby
+            roomId: session.roomId
         });
     }
 

@@ -1,4 +1,5 @@
 import { roomPlayerService } from "#lib/services/room/roomPlayerService.ts";
+import { isHostGone, nextHostId, secondsUntilHostGone } from "#lib/services/room/hostTakeover.ts";
 import { presenceService } from "#lib/services/presenceService.ts";
 import { logService } from "#lib/services/logService.svelte.ts";
 import type { OnlinePlayer, Room } from "#lib/types/online.ts";
@@ -39,6 +40,8 @@ export class OnlinePresenceManager {
     private unsubscribeFromBrowserRecovery: (() => void) | null = null;
     private rtStatuses: Record<string, { state: string, last_changed: number }> = {};
     private playerNamesCache: Record<string, string> = {};
+    private room: Room | null = null;
+    private takeoverInterval: ReturnType<typeof setInterval> | null = null;
 
     private readonly HEARTBEAT_MS = 5000;
     private readonly MONITOR_MS = 2000;
@@ -130,6 +133,8 @@ export class OnlinePresenceManager {
         if (this.monitorInterval) clearInterval(this.monitorInterval);
         this.heartbeatInterval = null;
         this.monitorInterval = null;
+        if (this.takeoverInterval) clearInterval(this.takeoverInterval);
+        this.takeoverInterval = null;
         [this.unsubscribeFromRtdb, this.unsubscribeFromConnection, this.unsubscribeFromStore, this.unsubscribeFromBrowserRecovery].forEach((fn) => fn?.());
         this.unsubscribeFromRtdb = null;
         this.unsubscribeFromConnection = null;
@@ -179,7 +184,11 @@ export class OnlinePresenceManager {
         }
 
         logService.presence(`[Presence] Player ${playerName} disconnected. Adding to reconnectionState.`);
-        reconnectionState.addPlayer({ id: playerId, name: playerName });
+        const isHost = this.room?.hostId === playerId;
+        // Господаря правила дають замінити лише після двох хвилин мовчання, тож і
+        // відлік на екрані показує саме цей час, а не п'ятнадцять секунд.
+        const wait = isHost && this.room ? secondsUntilHostGone(this.room) : 0;
+        reconnectionState.addPlayer({ id: playerId, name: playerName, isHost }, Math.max(15, wait));
     }
 
     private triggerReconnect(playerId: string): void {
@@ -187,6 +196,7 @@ export class OnlinePresenceManager {
     }
 
     public handleRoomUpdate(room: Room): void {
+        this.room = room;
         // Міграція хоста може статися між або під час матчів: оновлюємо сторож одразу.
         this.ensureMonitoringState();
         if (room.status !== 'playing') return;
@@ -249,9 +259,20 @@ export class OnlinePresenceManager {
             clearInterval(this.monitorInterval);
             this.monitorInterval = null;
         }
+        this.takeoverInterval ??= setInterval(() => void this.replaceGoneHost(), this.HEARTBEAT_MS);
     }
 
-    private async tryPresenceAction(label: string, action: () => Promise<void>): Promise<void> {
+    /** Господар зник посеред партії — його місце займає хтось один із решти. */
+    private async replaceGoneHost(): Promise<void> {
+        const { room } = this;
+        const me = this.config.myPlayerId;
+        if (!room || this.config.isHost() || !isHostGone(room)) return;
+        if (this.rtStatuses[room.hostId]?.state === 'online') return;
+        if (nextHostId(room, me, this.DISCONNECT_THRESHOLD_MS) !== me) return;
+        await roomPlayerService.takeOverRoom(this.config.roomId, me);
+    }
+
+    private async tryPresenceAction(label: string, action: () => Promise<unknown>): Promise<void> {
         try {
             await action();
         } catch (e) {

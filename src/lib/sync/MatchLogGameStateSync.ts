@@ -1,5 +1,6 @@
 import { logService } from '#lib/services/logService.svelte.ts';
 import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
+import { FirstSnapshotGate } from './firstSnapshotGate';
 import { FirestoreMatchLog } from './FirestoreMatchLog';
 import { replayMatch, initialState, rulesOf } from './matchReplay';
 import { segmentOf, toTimestampMs, type MatchLog, type MatchMove, type MatchSetup, type MatchSnapshot } from './matchLog';
@@ -51,7 +52,8 @@ export class MatchLogGameStateSync implements IGameStateSync {
 	#sideChannel: MatchLogSideChannel;
 	#subscribers = new Set<GameStateSyncCallback>();
 
-	#snapshot: MatchSnapshot = { setup: null, moves: [] };
+	#snapshot: MatchSnapshot = { setup: null, moves: [], lastSegment: 0 };
+	#gate: FirstSnapshotGate | null = null;
 	#lastScopeKey = '';
 	#connected = false;
 
@@ -84,10 +86,21 @@ export class MatchLogGameStateSync implements IGameStateSync {
 		return segmentOf(this.#snapshot.setup);
 	}
 
+	/**
+	 * Під'єднатися до кімнати й ДОЧЕКАТИСЯ першого серверного знімка.
+	 *
+	 * Доки він не прийшов, `pullState()` не має права відповідати «партії немає»:
+	 * господар за такою відповіддю починав нову, і F5 стирав живу партію всім.
+	 *
+	 * Кидає, якщо знімка немає. Почати партію «про всяк випадок» — це і є та вада.
+	 */
 	async initialize(sessionId?: string): Promise<void> {
 		if (!sessionId) throw new Error('MatchLogGameStateSync: потрібен roomId');
 		this.#roomId = sessionId;
 		this.#log = new FirestoreMatchLog(sessionId);
+
+		const gate = new FirstSnapshotGate();
+		this.#gate = gate;
 
 		this.#unwatch = this.#log.watch((snapshot) => {
 			this.#snapshot = snapshot;
@@ -100,7 +113,13 @@ export class MatchLogGameStateSync implements IGameStateSync {
 				}
 			}
 			this.#lastScopeKey = nextScope;
+			gate.open();
 			this.#emitState();
+		}, (error) => {
+			gate.fail(error);
+			if (!this.#connected) return;
+			this.#connected = false;
+			this.#notify({ type: 'connection_lost' });
 		});
 		this.#sideChannel.watch(
 			sessionId,
@@ -111,6 +130,12 @@ export class MatchLogGameStateSync implements IGameStateSync {
 				this.#notify({ type: 'connection_lost' });
 			}
 		);
+		try {
+			await gate.wait();
+		} catch (error) {
+			await this.cleanup();
+			throw error;
+		}
 		this.#connected = true;
 		logService.init(`[MatchLogGameStateSync] під'єднано до кімнати ${sessionId}`);
 	}
@@ -147,7 +172,7 @@ export class MatchLogGameStateSync implements IGameStateSync {
 			 * треба ні читати, ні видаляти, — а перепрогін бере лише ті, чий сегмент
 			 * збігається з цим числом (CLOUD-DATABASE-v8 § 8.7).
 			 */
-			segment: this.#segment + 1,
+			segment: this.#snapshot.lastSegment + 1,
 			boardSize,
 			/*
 			 * Рахунок обнуляється тут, а не в перепрогоні. Різниця важлива: свіжа
@@ -171,8 +196,7 @@ export class MatchLogGameStateSync implements IGameStateSync {
 			...(options.startCell ? { startCell: options.startCell } : {}),
 			...(options.startTurnIndex !== undefined ? { startTurnIndex: options.startTurnIndex } : {})
 		};
-		await this.#log.start(setup);
-		await this.#sideChannel.clearAll();
+		if (await this.#log.start(setup)) await this.#sideChannel.clearAll();
 	}
 
 	/**
@@ -212,7 +236,7 @@ export class MatchLogGameStateSync implements IGameStateSync {
 	 * немає навмисно — між перевіркою й записом лежить мережа.
 	 */
 	async appendMove(direction: MoveDirectionType, distance: number): Promise<boolean> {
-		if (!this.#log) return false;
+		if (!this.#log || !this.#snapshot.setup) return false;
 		const move: MatchMove = {
 			segment: this.#segment,
 			seq: this.nextSeq,
@@ -326,10 +350,6 @@ export class MatchLogGameStateSync implements IGameStateSync {
 		}
 	}
 
-	async resetState(): Promise<void> {
-		await this.#sideChannel.clearAll();
-	}
-
 	/** Голос гравця — його ВЛАСНИЙ документ, тож перетирати нема чого. */
 	async updateVote(playerId: string, vote: VoteType): Promise<void> {
 		await this.#sideChannel.writeMine({ vote }, this.#scope, playerId);
@@ -353,6 +373,8 @@ export class MatchLogGameStateSync implements IGameStateSync {
 	}
 
 	async cleanup(): Promise<void> {
+		// Сторінку покинули, не дочекавшись: очікування не мусить висіти.
+		this.#gate?.fail(new Error('MatchLogGameStateSync: під\'єднання скасовано'));
 		this.#unwatch?.();
 		this.#sideChannel.cleanup();
 		this.#log?.cleanup();
@@ -361,7 +383,7 @@ export class MatchLogGameStateSync implements IGameStateSync {
 		this.#subscribers.clear();
 		this.#connected = false;
 		this.#roomId = null;
-		this.#snapshot = { setup: null, moves: [] };
+		this.#snapshot = { setup: null, moves: [], lastSegment: 0 };
 		logService.init('[MatchLogGameStateSync] прибрано');
 	}
 

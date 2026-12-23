@@ -30,6 +30,9 @@ import { logService } from "./logService.svelte";
  * клієнт зник. У Firestore такого механізму немає (§ 5.1).
  */
 class PresenceService {
+    /** Звідки людина пішла сама: туди «я тут» більше не пишемо. */
+    private left = new Set<string>();
+
     private get rtdb(): Database {
         return getRealtimeDb();
     }
@@ -49,8 +52,27 @@ class PresenceService {
         const connectedRef = ref(this.rtdb, '.info/connected');
 
         logService.init(`[PresenceService] Setting up presence tracking for ${playerId} in ${roomId}`);
+        this.left.delete(`${roomId}/${playerId}`);
+        let connected = false;
 
-        return onValue(connectedRef, (snapshot) => {
+        /*
+         * ВУЗОЛ ОДИН НА ЛЮДИНУ, А ВКЛАДОК МОЖЕ БУТИ ДВІ.
+         *
+         * `onDisconnect` закритої вкладки пише «офлайн» за всіх, і господар виключав
+         * людину, яка грає в сусідній. Жива вкладка бачить це й відповідає «я тут».
+         * Свідомий вихід (`setOffline`) вона не перебиває.
+         */
+        const stopOwn = onValue(userStatusDatabaseRef, (snapshot) => {
+            const state = (snapshot.val() as { state?: string } | null)?.state;
+            if (!connected || state !== 'offline' || this.left.has(`${roomId}/${playerId}`)) return;
+            logService.presence(`[PresenceService] ${playerId}: інша вкладка пішла, ця лишається`);
+            set(userStatusDatabaseRef, { state: 'online', last_changed: rtdbServerTimestamp() }).catch((e) => {
+                logService.warn('[PresenceService] Не вдалося повернути «на звʼязку»', e);
+            });
+        });
+
+        const stopConnection = onValue(connectedRef, (snapshot) => {
+            connected = false;
             if (snapshot.val() === false) {
                 /*
                  * Звʼязок зник — і писати про це НІКУДИ не треба.
@@ -78,6 +100,8 @@ class PresenceService {
                 state: 'offline',
                 last_changed: rtdbServerTimestamp()
             }).then(() => {
+                if (this.left.has(`${roomId}/${playerId}`)) return;
+                connected = true;
                 set(userStatusDatabaseRef, {
                     state: 'online',
                     last_changed: rtdbServerTimestamp()
@@ -85,11 +109,17 @@ class PresenceService {
                 logService.presence(`[PresenceService] Presence tracking active for ${playerId}`);
             });
         });
+
+        return () => {
+            stopOwn();
+            stopConnection();
+        };
     }
 
     /** Встановити офлайн вручну — при явному виході з кімнати. */
     async setOffline(roomId: string, playerId: string) {
         const userStatusDatabaseRef = ref(this.rtdb, `/status/${roomId}/${playerId}`);
+        this.left.add(`${roomId}/${playerId}`);
         await set(userStatusDatabaseRef, {
             state: 'offline',
             last_changed: rtdbServerTimestamp()

@@ -3,6 +3,7 @@ import { navigationService } from './navigationService';
 import { gameEventBus } from './gameEventBus';
 import { roomService } from './roomService';
 import { roomPlayerService } from './room/roomPlayerService';
+import { notificationService } from './notificationService';
 import { get } from 'svelte/store';
 import { t as tStore } from '#lib/i18n/typedI18n.ts';
 import type { TranslationKey } from '#lib/types/i18n.ts';
@@ -22,6 +23,12 @@ interface GameOverModalContent {
   playerScores?: Array<PlayerScoreResult & { playerName: string; playerColor: string; isWinner: boolean; isLoser: boolean }>;
   winnerName?: string;
   winnerNumbers?: string;
+}
+
+/** Вийти з кімнати. Коли база мовчить — сказати, що вихід завершиться пізніше. */
+async function leaveRoomOrWarn(roomId: string, playerId: string) {
+  const left = await roomPlayerService.leaveRoom(roomId, playerId);
+  if (!left) notificationService.show({ type: 'warning', messageKey: 'onlineMenu.errors.leaveFailed' });
 }
 
 function showGameOverModal(payload: GameOverPayload) {
@@ -91,7 +98,7 @@ function showGameOverModal(payload: GameOverPayload) {
         if (gameType === 'online') {
           const session = roomService.getSession();
           if (session.roomId && session.playerId) {
-            await roomPlayerService.leaveRoom(session.roomId, session.playerId);
+            await leaveRoomOrWarn(session.roomId, session.playerId);
           }
         }
         navigationService.goToMainMenu();
@@ -99,7 +106,7 @@ function showGameOverModal(payload: GameOverPayload) {
       onLeaveLobby: gameType === 'online' ? async () => {
         const session = roomService.getSession();
         if (session.roomId && session.playerId) {
-          await roomPlayerService.leaveRoom(session.roomId, session.playerId);
+          await leaveRoomOrWarn(session.roomId, session.playerId);
         }
         navigationService.goTo('/online');
       } : undefined

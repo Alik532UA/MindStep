@@ -34,7 +34,7 @@ class GameModeService {
    * @param applyPresetSettings Чи застосовувати налаштування з пресету.
    * @param options Додаткові параметри ініціалізації (наприклад, roomId для онлайн гри).
    */
-  public initializeGameMode(modeName: string | null = null, applyPresetSettings: boolean = true, options: { newSize?: number; roomId?: string; isNewGame?: boolean } = {}) {
+  public initializeGameMode(modeName: string | null = null, applyPresetSettings: boolean = true, options: { newSize?: number; roomId?: string } = {}) {
     const currentSettings = gameSettingsState.state;
     let name = modeName || currentSettings.gameMode;
 

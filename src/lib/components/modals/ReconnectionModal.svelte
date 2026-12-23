@@ -4,10 +4,13 @@
     import { roomPlayerService } from "#lib/services/room/roomPlayerService.ts";
     import { navigationService } from "#lib/services/navigationService.ts";
     import { reconnectionState } from "#lib/stores/reconnectionState.svelte.ts";
+    import { uiState } from "#lib/stores/uiState.svelte.ts";
+    import { notificationService } from "#lib/services/notificationService.ts";
 
     const rState = $derived(reconnectionState.state);
     let players = $derived(rState.players);
     let timeRemaining = $state(0);
+    let isRemoving = $state(false);
     let interval: ReturnType<typeof setInterval>;
     let roomId = $derived(rState.roomId);
     let myPlayerId = $derived(rState.myPlayerId);
@@ -33,15 +36,28 @@
 
     async function leaveGame() {
         if (!roomId || !myPlayerId) return;
-        await roomPlayerService.leaveRoom(roomId, myPlayerId);
+        const left = await roomPlayerService.leaveRoom(roomId, myPlayerId);
+        if (!left) notificationService.show({ type: "warning", messageKey: "onlineMenu.errors.leaveFailed" });
         navigationService.goTo("/online");
     }
 
+    // Виключає господар. Решта може лише замінити самого господаря, коли зник він.
+    const removable = $derived(players.filter((p) => uiState.state.amIHost || p.isHost));
+
     async function kickPlayers() {
-        if (!roomId) return;
-        // Kick all disconnected players
-        for (const p of players) {
-            await roomPlayerService.leaveRoom(roomId, p.id);
+        if (!roomId || !myPlayerId || isRemoving) return;
+        isRemoving = true;
+        try {
+            for (const p of removable) {
+                const done = uiState.state.amIHost
+                    ? await roomPlayerService.leaveRoom(roomId, p.id)
+                    : await roomPlayerService.takeOverRoom(roomId, myPlayerId);
+                if (!done) {
+                    notificationService.show({ type: "error", messageKey: "onlineMenu.errors.kickFailed" });
+                }
+            }
+        } finally {
+            isRemoving = false;
         }
     }
 </script>
@@ -76,7 +92,7 @@
         <button
             class="action-btn kick-btn"
             onclick={kickPlayers}
-            disabled={timeRemaining > 0}
+            disabled={timeRemaining > 0 || isRemoving || removable.length === 0}
             data-testid="reconnection-kick-btn"
         >
             {$t("onlineMenu.kickPlayer")}

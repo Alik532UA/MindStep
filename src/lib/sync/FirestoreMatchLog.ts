@@ -5,6 +5,7 @@ import {
 	limit,
 	onSnapshot,
 	query,
+	runTransaction,
 	serverTimestamp,
 	setDoc,
 	where
@@ -12,6 +13,7 @@ import {
 import { getFirestoreDb } from '#lib/services/firebaseService.ts';
 import { logService } from '#lib/services/logService.svelte.ts';
 import {
+	liveSetup,
 	moveKey,
 	segmentOf,
 	type MatchLog,
@@ -110,18 +112,32 @@ export class FirestoreMatchLog implements MatchLog {
 	 * поле, тож проміжку «опис уже новий, а ходи ще старі» не існує в принципі
 	 * (CLOUD-DATABASE-v8 § 8.7).
 	 */
-	async start(setup: MatchSetup): Promise<void> {
+	async start(setup: MatchSetup): Promise<boolean> {
 		const db = getFirestoreDb();
 		const roomRef = doc(db, 'rooms', this.#roomId);
 		const segment = segmentOf(setup);
 
-		await setDoc(
-			roomRef,
-			{ match: { ...setup, segment, startedAt: serverTimestamp() } },
-			{ merge: true }
-		);
+		/*
+		 * ТРАНЗАКЦІЯ, бо «партії ще немає» — це твердження про базу, а не про мій
+		 * останній знімок: інакше запізнілий клієнт перероздав би живу дошку всім.
+		 *
+		 * `update`, а не `set` із `merge`: злиття мапи лишало в новій партії
+		 * `startCell` і `startTurnIndex` попередньої, і на меншій дошці перепрогін
+		 * падав у всіх гравців.
+		 */
+		const started = await runTransaction(db, async (tx) => {
+			const current = (await tx.get(roomRef)).data()?.match as MatchSetup | undefined;
+			if (current && segmentOf(current) >= segment) return false;
+			tx.update(roomRef, { match: { ...setup, segment, startedAt: serverTimestamp() } });
+			return true;
+		});
+		if (!started) {
+			logService.GAME_MODE(`[FirestoreMatchLog] відрізок ${segment} уже почато — лишаємо його`);
+			return false;
+		}
 
 		logService.GAME_MODE(`[FirestoreMatchLog] відрізок ${segment} почато: seed ${setup.seed}`);
+		return true;
 	}
 
 	cleanup(): void {
@@ -147,9 +163,17 @@ export class FirestoreMatchLog implements MatchLog {
 		const db = getFirestoreDb();
 		const roomRef = doc(db, 'rooms', this.#roomId);
 
+		/*
+		 * ПЕРШИЙ знімок мусить бути СЕРВЕРНИЙ. З кешу кімната приходить застарілою
+		 * або порожньою, і господар прочитав би це як «партії ще немає».
+		 * `includeMetadataChanges` потрібен, щоб після кешу прийшов серверний знімок,
+		 * навіть якщо вміст той самий.
+		 */
 		this.#unsubscribeRoom = onSnapshot(
 			roomRef,
+			{ includeMetadataChanges: true },
 			(snapshot) => {
+				if (!this.#gotRoom && snapshot.metadata.fromCache) return;
 				const data = snapshot.data();
 				this.#setup = (data?.match as MatchSetup | undefined) ?? null;
 				const activeSegment = segmentOf(this.#setup);
@@ -171,6 +195,7 @@ export class FirestoreMatchLog implements MatchLog {
 
 		this.#unsubscribeMoves = onSnapshot(
 			query(collection(roomRef, 'moves'), where('segment', '==', segment), limit(1000)),
+			{ includeMetadataChanges: true },
 			(snapshot) => {
 				/*
 				 * Читаємо ЗМІНИ й лише ПОТОЧНИЙ сегмент: `where('segment', '==', segment)`
@@ -181,9 +206,19 @@ export class FirestoreMatchLog implements MatchLog {
 				 * `Number('001-000002')` дало б `NaN`, і всі ходи склалися б в один ключ.
 				 */
 				for (const change of snapshot.docChanges()) {
-					if (change.type === 'removed') this.#moves.delete(change.doc.id);
-					else this.#moves.set(change.doc.id, change.doc.data() as MatchMove);
+					if (change.type === 'removed') {
+						this.#moves.delete(change.doc.id);
+						continue;
+					}
+					const move = change.doc.data() as MatchMove;
+					// Один номер — один хід. Другий документ із тим самим номером під іншою
+					// назвою розвів би партію в різних гравців.
+					if (change.doc.id === moveKey(move.segment ?? 0, move.seq)) {
+						this.#moves.set(change.doc.id, move);
+					}
 				}
+				// Зміни з кешу збираємо, але знімком вони стають лише після сервера.
+				if (!this.#gotMoves && snapshot.metadata.fromCache) return;
 				this.#gotMoves = true;
 				this.#emit();
 			},
@@ -193,7 +228,8 @@ export class FirestoreMatchLog implements MatchLog {
 
 	#snapshot(): MatchSnapshot {
 		return {
-			setup: this.#setup,
+			setup: liveSetup(this.#setup),
+			lastSegment: segmentOf(this.#setup),
 			// Порядок ЗАДАЄМО самі: покладатися на порядок, у якому приїхали
 			// документи, означало б грати ту саму партію в різній послідовності на
 			// різних пристроях.

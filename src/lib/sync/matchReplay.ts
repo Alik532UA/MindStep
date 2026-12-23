@@ -88,7 +88,11 @@ export function initialState(setup: MatchSetup): ReplayedState {
 	 * коли це ПРОДОВЖЕННЯ партії: фігура лишається де стояла, а обнуляються
 	 * тільки лічильники відвідувань (див. `MatchSetup.startCell`).
 	 */
-	const { row, col } = setup.startCell ?? initialCellFromSeed(setup.seed, setup.boardSize);
+	// Клітинка поза дошкою — слід партії іншого розміру, збереженої старою збіркою.
+	const given = setup.startCell;
+	const onBoard =
+		given && Math.max(given.row, given.col) < setup.boardSize && Math.min(given.row, given.col) >= 0;
+	const { row, col } = onBoard ? given : initialCellFromSeed(setup.seed, setup.boardSize);
 	const board = createEmptyBoard(setup.boardSize);
 	board[row][col] = 1;
 

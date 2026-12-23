@@ -81,6 +81,10 @@ export function classifyNetProblem(err: unknown, options: ClassifyOptions = {}):
 		return { kind: 'already-started', code: 'ALREADY_STARTED', messageKey: 'onlineMenu.errors.alreadyStarted', retryable: false };
 	}
 
+	if (lowerCode === 'room_finished') {
+		return { kind: 'already-started', code: 'ROOM_FINISHED', messageKey: 'onlineMenu.errors.roomFinished', retryable: true };
+	}
+
 	if (lowerCode === 'reconnect_aborted') {
 		return { kind: 'reconnect-aborted', code: 'RECONNECT_ABORTED', messageKey: 'onlineMenu.errors.reconnectAborted', retryable: false };
 	}

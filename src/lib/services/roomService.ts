@@ -127,6 +127,8 @@ class RoomService {
         }
         const playerId = currentUser.uid;
         try {
+            // Незавершений вихід прибрав би людину з кімнати вже ПІСЛЯ нового входу.
+            await roomPlayerService.flushPendingLeave();
             const roomData = await withRetry(() => roomFirestoreService.getRoomDoc(roomId), { attempts: 2, baseDelayMs: 300 });
 
             if (!roomData) throw new RoomError('Room not found', 'NOT_FOUND', { roomId });
@@ -155,6 +157,8 @@ class RoomService {
 
             if (Object.keys(roomData.players).length >= MAX_PLAYERS) throw new RoomError('Room is full', 'FULL');
             if (roomData.status === 'playing') throw new RoomError('Game already started', 'ALREADY_STARTED');
+            // Правила пускають лише в кімнату, що чекає: решта — не «немає доступу».
+            if (roomData.status !== 'waiting') throw new RoomError('Room is showing results', 'ROOM_FINISHED');
 
             const usedColors = Object.values(roomData.players).map(p => p.color);
             const playerColor = getRandomUnusedColor(usedColors);
@@ -259,7 +263,7 @@ class RoomService {
         return roomPlayerService.setWatchingReplay(roomId, playerId, isWatching);
     }
 
-    async leaveRoom(roomId: string, playerId: string): Promise<void> {
+    async leaveRoom(roomId: string, playerId: string): Promise<boolean> {
         return roomPlayerService.leaveRoom(roomId, playerId);
     }
 

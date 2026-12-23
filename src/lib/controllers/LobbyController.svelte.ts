@@ -98,7 +98,7 @@ export class LobbyController {
                         // АВТОМАТИЧНИЙ ПЕРЕХІД: Якщо статус змінився на 'playing', йдемо в гру
                         if (room.status === 'playing' && oldStatus !== 'playing') {
                             logService.init(`[LobbyController] Game started! Redirecting...`);
-                            goto(resolve(`game/online?roomId=${roomId}&from=lobby`));
+                            goto(resolve(`game/online?roomId=${roomId}`));
                         }
                     } else {
                         this.errorKey = 'onlineMenu.errors.roomNotFound';
@@ -132,9 +132,9 @@ export class LobbyController {
         if (!this.room || !this.amIHost || this.isStarting) return;
         this.isStarting = true;
         try {
-            await roomLobbyService.setStatus(this.room.id, 'playing');
+            await roomService.startGame(this.room.id);
             // Навігація до гри відбудеться через onSnapshot або вручну
-            goto(resolve(`game/online?roomId=${this.room.id}&from=lobby`));
+            goto(resolve(`game/online?roomId=${this.room.id}`));
         } finally {
             this.isStarting = false;
         }

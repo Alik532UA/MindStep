@@ -154,7 +154,6 @@ export async function initializeOnlineMatchSync(params: {
   roomId: string;
   amIHost: boolean;
   newSize?: number;
-  isNewGame?: boolean;
   getPlayersConfiguration: () => Player[];
   getSeatIds: () => string[] | undefined;
   applyRemoteState: (state: SyncableGameState) => void;
@@ -163,7 +162,6 @@ export async function initializeOnlineMatchSync(params: {
   onStartTurn: () => void;
 }): Promise<() => void> {
   await params.stateSync.initialize(params.roomId);
-  if (params.isNewGame && params.amIHost) await params.stateSync.resetState();
   const unsubscribeSync = params.stateSync.subscribe(params.onSyncEvent);
 
   const remoteState = await params.stateSync.pullState();

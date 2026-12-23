@@ -127,14 +127,29 @@ export interface MatchSetup {
 	startCell?: { row: number; col: number };
 	/** Чия черга на початку відрізка. Без значення — перший у складі. */
 	startTurnIndex?: number;
+
+	/**
+	 * Партію закрито: господар уже натиснув «Почати», а опису нової ще немає.
+	 *
+	 * Без позначки кімната між цими двома записами показує СТАРУ партію, і
+	 * відрізнити її від живої нема чим: «друга гра» відкривала б минулу дошку, а
+	 * вгадування за адресою сторінки стирало б живу партію після F5.
+	 */
+	closed?: boolean;
 }
 
 /** Знімок партії з транспорту: опис і впорядкований журнал. */
 export interface MatchSnapshot {
-	/** `null` — партія ще не почалася: господар не написав опис. */
+	/** `null` — партії немає: опису ще не написано або попередню закрито. */
 	setup: MatchSetup | null;
 	moves: MatchMove[];
+	/** Останній зайнятий відрізок. Живе й тоді, коли партії немає: наступна бере номер після нього. */
+	lastSegment: number;
 }
+
+/** Опис живої партії: закрита — це вже не партія. */
+export const liveSetup = (setup: MatchSetup | null): MatchSetup | null =>
+	setup?.closed ? null : setup;
 
 /**
  * Транспорт партії. Дві реалізації: справжня база й підставна для тестів.
@@ -165,8 +180,11 @@ export interface MatchLog {
 	 * прочитати журнал, щоб його знищити, впиралася в межу батча 500 і тягла
 	 * `get()` у правило видалення. Тепер старі ходи просто лишаються поза
 	 * поточним сегментом (CLOUD-DATABASE-v8 § 8.6, § 8.7).
+	 *
+	 * `false` — цей номер відрізка вже зайнятий, тобто партію почав хтось інший
+	 * (друга вкладка, запізнілий знімок). Чужа жива партія лишається цілою.
 	 */
-	start(setup: MatchSetup): Promise<void>;
+	start(setup: MatchSetup): Promise<boolean>;
 
 	/** Відписатися й відпустити ресурси. */
 	cleanup(): void;
@@ -246,7 +264,8 @@ export class MemoryMatchLog implements MatchLog {
 		return true;
 	}
 
-	async start(setup: MatchSetup): Promise<void> {
+	async start(setup: MatchSetup): Promise<boolean> {
+		if (this.#setup && segmentOf(this.#setup) >= segmentOf(setup)) return false;
 		/*
 		 * Журнал НЕ стирається — так само, як у справжній базі: новий відрізок
 		 * отримує наступний номер сегмента, а старі ходи лишаються назавжди. Раніше
@@ -255,6 +274,7 @@ export class MemoryMatchLog implements MatchLog {
 		 */
 		this.#setup = { ...setup, segment: segmentOf(setup), startedAt: this.#now };
 		this.#emit();
+		return true;
 	}
 
 	cleanup(): void {
@@ -270,6 +290,7 @@ export class MemoryMatchLog implements MatchLog {
 		// місці» — у справжній базі це неможливо.
 		const segment = segmentOf(this.#setup);
 		return {
+			lastSegment: segment,
 			setup: this.#setup ? { ...this.#setup, players: this.#setup.players.map((p) => ({ ...p })) } : null,
 			// Лише поточний відрізок: ходи попередніх лежать у журналі, але до стану
 			// цієї партії не належать.

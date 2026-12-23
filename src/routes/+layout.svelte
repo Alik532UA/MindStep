@@ -34,6 +34,7 @@
 	import NetworkMonitorWidget from "#lib/components/widgets/test-mode/NetworkMonitorWidget.svelte";
 
 	import { roomSessionService } from "#lib/services/room/roomSessionService.ts";
+	import { bindOnlineRecovery } from "#lib/utils/netProblem.ts";
 	// Решта ігрових команд і вікон — у `game/+layout.svelte`: меню вони не потрібні.
 	import "#lib/services/closeModalCommand.ts";
 	import ToastContainer from "#lib/components/ui/ToastContainer.svelte";
@@ -168,7 +169,19 @@
 			}
 		});
 
+		// Вихід із кімнати, якого не прийняла база, доводиться до кінця тут: сама
+		// кімната вже закрита, і більше про нього не згадає ніхто.
+		const finishLeaving = () => {
+			if (!roomSessionService.getPendingLeave()) return;
+			void import("#lib/services/room/roomPlayerService.ts")
+				.then(({ roomPlayerService }) => roomPlayerService.flushPendingLeave())
+				.catch((error: unknown) => logService.warn("[Layout] Pending leave not finished", error));
+		};
+		finishLeaving();
+		const unbindRecovery = bindOnlineRecovery(finishLeaving);
+
 		return () => {
+			unbindRecovery();
 			window.removeEventListener("unhandledrejection", onRejection);
 			window.removeEventListener("error", onWindowError);
 			appInitializationService.cleanup();

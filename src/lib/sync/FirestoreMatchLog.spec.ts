@@ -9,6 +9,28 @@ interface SnapshotCall {
 
 const subscriptions: SnapshotCall[] = [];
 
+/** База на один документ: що лежить у кімнаті й що в неї пишуть. */
+let stored: Record<string, unknown> | undefined;
+const tx = {
+	get: vi.fn(async () => ({ data: () => stored })),
+	update: vi.fn((_ref: unknown, data: Record<string, unknown>) => {
+		stored = { ...stored, ...data };
+	})
+};
+
+const roomSnap = (match: unknown, fromCache = false) => ({
+	metadata: { fromCache },
+	data: () => (match ? { match } : {})
+});
+const movesSnap = (ids: Array<[string, number, number]>, fromCache = false) => ({
+	metadata: { fromCache },
+	docChanges: () =>
+		ids.map(([id, segment, seq]) => ({
+			type: 'added',
+			doc: { id, data: () => ({ segment, seq, by: 'u1', direction: 'up', distance: 1 }) }
+		}))
+});
+
 vi.mock('firebase/firestore', () => ({
 	doc: vi.fn((_db, col, id) => ({ type: 'doc', path: `${col}/${id}` })),
 	collection: vi.fn((parent, sub) => ({ type: 'collection', path: `${parent.path}/${sub}` })),
@@ -20,8 +42,9 @@ vi.mock('firebase/firestore', () => ({
 		filters: constraints
 	})),
 	setDoc: vi.fn(async () => {}),
+	runTransaction: vi.fn(async (_db, run) => run(tx)),
 	serverTimestamp: vi.fn(() => ({ '.sv': 'timestamp' })),
-	onSnapshot: vi.fn((target, onNext) => {
+	onSnapshot: vi.fn((target, _options, onNext) => {
 		const unsub = vi.fn();
 		subscriptions.push({ target, onNext, unsub });
 		return unsub;
@@ -61,11 +84,7 @@ describe('FirestoreMatchLog', () => {
 		const roomSub = subscriptions[0];
 		expect(roomSub.target.path).toBe('rooms/room-1');
 
-		roomSub.onNext({
-			data: () => ({
-				match: { seed: 1, segment: 0, boardSize: 4, players: [] }
-			})
-		});
+		roomSub.onNext(roomSnap({ seed: 1, segment: 0, boardSize: 4, players: [] }));
 
 		expect(subscriptions).toHaveLength(2);
 		const seg0Sub = subscriptions[1];
@@ -75,21 +94,10 @@ describe('FirestoreMatchLog', () => {
 			{ kind: 'limit', count: 1000 }
 		]);
 
-		seg0Sub.onNext({
-			docChanges: () => [
-				{
-					type: 'added',
-					doc: { id: '000-000001', data: () => ({ segment: 0, seq: 1, by: 'u1', direction: 'up', distance: 1 }) }
-				}
-			]
-		});
+		seg0Sub.onNext(movesSnap([['000-000001', 0, 1]]));
 
 		// Переходимо до сегмента 1 — стара підписка має знятися
-		roomSub.onNext({
-			data: () => ({
-				match: { seed: 2, segment: 1, boardSize: 4, players: [] }
-			})
-		});
+		roomSub.onNext(roomSnap({ seed: 2, segment: 1, boardSize: 4, players: [] }));
 
 		expect(seg0Sub.unsub).toHaveBeenCalledTimes(1);
 		expect(subscriptions).toHaveLength(3);
@@ -99,14 +107,7 @@ describe('FirestoreMatchLog', () => {
 			{ kind: 'limit', count: 1000 }
 		]);
 
-		seg1Sub.onNext({
-			docChanges: () => [
-				{
-					type: 'added',
-					doc: { id: '001-000001', data: () => ({ segment: 1, seq: 1, by: 'u2', direction: 'down', distance: 1 }) }
-				}
-			]
-		});
+		seg1Sub.onNext(movesSnap([['001-000001', 1, 1]]));
 
 		expect(snapshots).toEqual([
 			{ segment: 0, seqs: [1] },
@@ -116,5 +117,50 @@ describe('FirestoreMatchLog', () => {
 		stop();
 		expect(roomSub.unsub).toHaveBeenCalledTimes(1);
 		expect(seg1Sub.unsub).toHaveBeenCalledTimes(1);
+	});
+
+	it('знімок із кешу не видає за «партії немає»', () => {
+		const seen: unknown[] = [];
+		new FirestoreMatchLog('room-1').watch((snap) => seen.push(snap.setup?.seed ?? null));
+
+		subscriptions[0].onNext(roomSnap(null, true));
+		expect(seen, 'кеш порожній, сервер ще не відповів').toEqual([]);
+
+		subscriptions[0].onNext(roomSnap({ seed: 7, segment: 0, boardSize: 4, players: [] }));
+		subscriptions[1].onNext(movesSnap([['000-000001', 0, 1]], true));
+		expect(seen, 'ходи поки що лише з кешу').toEqual([]);
+
+		subscriptions[1].onNext(movesSnap([]));
+		expect(seen).toEqual([7]);
+	});
+
+	it('закрита партія читається як «партії немає», а номер відрізка лишається', () => {
+		const seen: unknown[] = [];
+		new FirestoreMatchLog('room-1').watch((snap) => seen.push([snap.setup, snap.lastSegment]));
+		subscriptions[0].onNext(roomSnap({ seed: 7, segment: 4, boardSize: 4, players: [], closed: true }));
+		subscriptions[1].onNext(movesSnap([]));
+		expect(seen).toEqual([[null, 4]]);
+	});
+
+	it('хід під чужою назвою документа не потрапляє в партію', () => {
+		let seqs: number[] = [];
+		new FirestoreMatchLog('room-1').watch((snap) => (seqs = snap.moves.map((m) => m.seq)));
+		subscriptions[0].onNext(roomSnap({ seed: 7, segment: 0, boardSize: 4, players: [] }));
+		subscriptions[1].onNext(movesSnap([['000-000001', 0, 1], ['0000-000001', 0, 1], ['zzz', 0, 2]]));
+		expect(seqs).toEqual([1]);
+	});
+
+	it('start() не чіпає живої партії й не лишає полів минулої', async () => {
+		const log = new FirestoreMatchLog('room-1');
+		const next = { seed: 9, segment: 1, boardSize: 3, players: [], settings: {} } as never;
+
+		stored = { match: { seed: 7, segment: 1, boardSize: 6 } };
+		expect(await log.start(next), 'відрізок 1 уже зайнятий').toBe(false);
+		expect(tx.update).not.toHaveBeenCalled();
+
+		stored = { match: { seed: 7, segment: 0, boardSize: 6, startCell: { row: 5, col: 5 }, closed: true } };
+		expect(await log.start(next)).toBe(true);
+		expect(stored.match).not.toHaveProperty('startCell');
+		expect(stored.match).not.toHaveProperty('closed');
 	});
 });

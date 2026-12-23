@@ -9,6 +9,7 @@ import {
     onSnapshot,
     orderBy,
     query,
+    runTransaction,
     setDoc,
     updateDoc,
     where
@@ -22,6 +23,8 @@ import { logService } from "#lib/services/logService.svelte.ts";
 import { COLLECTIONS } from '#lib/types/firebaseSchema.ts';
 
 const OPERATION_TIMEOUT_MS = 30000;
+/** Дії, яких людина чекає перед екраном: вихід, старт, повернення в лобі. */
+const TRANSACTION_TIMEOUT_MS = 10000;
 
 /**
  * Скільки публічних кімнат показувати в лобі.
@@ -158,6 +161,38 @@ class RoomFirestoreService {
         } else {
             await promise;
         }
+    }
+
+    /**
+     * Прочитати кімнату й записати рішення про неї ОДНІЄЮ дією.
+     *
+     * Окремі читання й запис вирішують за станом, якого вже може не бути. База
+     * повторить `decide`, якщо кімнату змінили посередині.
+     *
+     * `decide` повертає поля для запису, `'delete'` — знести кімнату, `null` —
+     * нічого не робити. `false` у відповідь — кімнати немає.
+     */
+    async transactRoom(
+        roomId: string,
+        decide: (room: Room, raw: DocumentData) => Record<string, unknown> | 'delete' | null
+    ): Promise<boolean> {
+        const ref = this.getRoomRef(roomId);
+        return withTimeout(
+            runTransaction(this.db, async (tx) => {
+                const snap = await tx.get(ref);
+                if (!snap.exists()) return false;
+                // Без звірки зі схемою: кімнату з одним кривим налаштуванням інакше не
+                // можна було б ні покинути, ні знести. Рішенню досить складу.
+                const room = { ...snap.data(), id: snap.id } as Room;
+                if (!room.players) throw new Error(`Room ${roomId} has no players`);
+                const decision = decide(room, snap.data());
+                if (decision === 'delete') tx.delete(ref);
+                else if (decision) tx.update(ref, decision);
+                return true;
+            }),
+            TRANSACTION_TIMEOUT_MS,
+            'Timeout updating room'
+        );
     }
 
     subscribeToRoom(roomId: string, callback: (room: Room | null) => void, errorCallback: (error: Error) => void): Unsubscribe {

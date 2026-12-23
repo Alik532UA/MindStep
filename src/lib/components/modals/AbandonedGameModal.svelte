@@ -2,6 +2,7 @@
     import { t } from "#lib/i18n/typedI18n.ts";
     import StyledButton from "#lib/components/ui/StyledButton.svelte";
     import { roomService } from "#lib/services/roomService.ts";
+    import { notificationService } from "#lib/services/notificationService.ts";
     import { navigationService } from "#lib/services/navigationService.ts";
     import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
 
@@ -44,7 +45,8 @@
     }
 
     async function leaveGame() {
-        await roomService.leaveRoom(roomId, playerId);
+        const left = await roomService.leaveRoom(roomId, playerId);
+        if (!left) notificationService.show({ type: "warning", messageKey: "onlineMenu.errors.leaveFailed" });
         modalStateRune.closeModal();
     }
 </script>
