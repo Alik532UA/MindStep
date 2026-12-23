@@ -1,5 +1,31 @@
 import { test, expect, blockAnalytics } from '../fixtures';
+import type { Page } from '@playwright/test';
 import { clearFirestore, createOnlineRoom, joinOnlineRoom, setupTestEnvironment } from '../../utils';
+
+/**
+ * Онлайн-партія починається з випадкової клітинки, тож «вгору на 1» на дошці 2×2
+ * у половині партій — дозволений хід. Напрямок беремо від того, де стоїть фігура.
+ */
+async function moveByOne(page: Page, where: 'inside' | 'outside') {
+  const board = page.locator('[data-testid="game-board-container"]');
+  const isTop = async () => {
+    const [b, piece] = [await board.boundingBox(), await board.locator('.pieces-layer > *').first().boundingBox()];
+    if (!b || !piece) throw new Error('Не видно дошки або фігури');
+    return piece.y + piece.height / 2 < b.y + b.height / 2;
+  };
+  // Фігура може ще їхати після попереднього ходу: чекаємо однакової відповіді двічі.
+  let top = await isTop();
+  await expect(async () => {
+    const before = top;
+    await page.waitForTimeout(700);
+    top = await isTop();
+    expect(top).toBe(before);
+  }).toPass({ timeout: 8000 });
+
+  await page.click(`[data-testid="dir-btn-${(where === 'outside') === top ? 'up' : 'down'}"]`);
+  await page.click('[data-testid="dist-btn-1"]');
+  await page.click('[data-testid="confirm-move-btn"]');
+}
 
 test.describe('Онлайн мультиплеєр: Вихід за межі (OOB)', { tag: '@OM' }, () => {
   
@@ -59,9 +85,7 @@ test.describe('Онлайн мультиплеєр: Вихід за межі (OO
     });
 
     await test.step('Хост робить хід за межі дошки', async () => {
-        await p1.click('[data-testid="dir-btn-up"]');
-        await p1.click('[data-testid="dist-btn-1"]');
-        await p1.click('[data-testid="confirm-move-btn"]');
+        await moveByOne(p1, 'outside');
     });
 
     await test.step('Перевірка результатів', async () => {
@@ -118,16 +142,12 @@ test.describe('Онлайн мультиплеєр: Вихід за межі (OO
     });
 
     await test.step('Хост робить валідний хід', async () => {
-        await p1.click('[data-testid="dir-btn-right"]');
-        await p1.click('[data-testid="dist-btn-1"]');
-        await p1.click('[data-testid="confirm-move-btn"]');
+        await moveByOne(p1, 'inside');
         await expect(p2.locator('[data-testid="direction-controls-panel"]')).toBeVisible({ timeout: 10000 });
     });
 
     await test.step('Гість робить хід за межі', async () => {
-        await p2.click('[data-testid="dir-btn-up"]');
-        await p2.click('[data-testid="dist-btn-1"]');
-        await p2.click('[data-testid="confirm-move-btn"]');
+        await moveByOne(p2, 'outside');
     });
 
     await test.step('Перевірка результатів', async () => {
