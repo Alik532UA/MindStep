@@ -13,11 +13,11 @@ import {
     query,
     runTransaction,
     serverTimestamp,
-    setDoc,
     where
 } from './firebaseSdk';
 import { getFirestoreDb } from './firebaseService';
 import { authService } from './authService';
+import { profileRef, showsOnBoard } from './social/profilesService';
 
 const LOCAL_BEST_SCORE_KEY_PREFIX = 'best_score_';
 /** Рівно стільки рядків за раз дозволяє правило `list`. */
@@ -97,13 +97,17 @@ export const leaderboardService = {
 
     /**
      * Надсилає результат у хмарну таблицю лідерів (Firebase).
+     *
+     * Лише того, хто увійшов і не вимкнув `privacy.board`: правило бази цієї згоди
+     * навмисно не перевіряє, тож тримає її цей клієнт. Згода читається в тій самій
+     * транзакції, що й запис, — не прочиталася, то й рядка немає.
      */
     async submitScore(score: number, options: { mode: string; size: number; lastPlayed?: unknown }) {
         // Зберігаємо локально завжди
         this.saveLocalBest(options.mode, score);
 
         const user = authService.getCurrentUser();
-        if (!user) return;
+        if (!user || user.isAnonymous) return;
 
         const db = getFirestoreDb();
         const leaderboardRef = collection(db, 'leaderboards');
@@ -124,19 +128,18 @@ export const leaderboardService = {
         try {
             // Таблиця показує НАЙКРАЩЕ, тож гірша партія рядка не чіпає.
             const written = await runTransaction(db, async (tx) => {
+                if (!showsOnBoard((await tx.get(profileRef(user.uid))).data())) return false;
                 const best: unknown = (await tx.get(entryRef)).data()?.score;
                 if (typeof best === 'number' && best > score) return false;
                 tx.set(entryRef, entry, { merge: true });
                 return true;
             });
-            logService.score(`[Leaderboard] ${written ? 'Score submitted to Firebase' : 'Best score kept'}`);
+            logService.score(`[Leaderboard] ${written ? 'Score submitted to Firebase' : 'Row left as is'}`);
         } catch (e) {
             if ((e as { code?: string }).code === 'unavailable') {
-                // Транзакція без мережі неможлива, а звичайний запис чекає на неї в черзі.
-                // Гірший рахунок відкине правило `leaderboards`.
-                setDoc(entryRef, entry, { merge: true }).catch((error: unknown) => {
-                    logService.warn('[Leaderboard] Queued score rejected', error);
-                });
+                // Запис у чергу SDK пішов би без згоди, тож чекаємо на мережу самі.
+                logService.warn('[Leaderboard] Offline — score waits for the network', e);
+                window.addEventListener('online', () => void this.submitScore(score, options), { once: true });
                 return;
             }
             logService.error('[Leaderboard] Failed to submit score', e);

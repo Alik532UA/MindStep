@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  */
 const store = new Map<string, Record<string, unknown>>();
 const net = { offline: false, denied: '' };
+const me = { uid: 'me', displayName: 'Я', isAnonymous: false };
 const DELETE = Symbol('deleteField');
 
 interface Ref {
@@ -56,16 +57,21 @@ vi.mock('./firebaseSdk', () => ({
 			}
 		};
 	},
-	runTransaction: async (_db: unknown, run: (tx: object) => Promise<unknown>) =>
-		run({
-			get: async ({ path }: Ref) => ({ data: () => store.get(path) }),
+	runTransaction: async (_db: unknown, run: (tx: object) => Promise<unknown>) => {
+		if (net.offline) throw Object.assign(new Error('offline'), { code: 'unavailable' });
+		return run({
+			get: async ({ path }: Ref) => {
+				if (path === net.denied) throw new Error('permission-denied');
+				return { data: () => store.get(path) };
+			},
 			set: ({ path }: Ref, data: Record<string, unknown>) => write(path, data, true)
-		})
+		});
+	}
 }));
 vi.mock('./firebaseService', () => ({ getFirestoreDb: () => ({}) }));
 vi.mock('./logService.svelte', () => ({ logService: new Proxy({}, { get: () => () => {} }) }));
 vi.mock('./authService', () => ({
-	authService: { getCurrentUser: () => ({ uid: 'me', displayName: 'Я' }) }
+	authService: { getCurrentUser: () => me }
 }));
 
 const { leaderboardService } = await import('./leaderboardService');
@@ -76,6 +82,7 @@ beforeEach(() => {
 	store.clear();
 	net.offline = false;
 	net.denied = '';
+	me.isAnonymous = false;
 });
 
 describe('таблиця лідерів', () => {
@@ -88,6 +95,37 @@ describe('таблиця лідерів', () => {
 		expect(store.get(at)?.score).toBe(500);
 		await submit(700);
 		expect(store.get(at)?.score).toBe(700);
+	});
+
+	it('схований гравець не повертається після наступної партії', async () => {
+		store.set('profiles/me', { privacy: { search: true, follow: true, board: false } });
+		await submit(500);
+		expect(store.has(at)).toBe(false);
+	});
+
+	it('згода не прочиталася — рядка немає', async () => {
+		net.denied = 'profiles/me';
+		await submit(500);
+		expect(store.has(at)).toBe(false);
+	});
+
+	it('анонімного гравця в таблиці немає', async () => {
+		me.isAnonymous = true;
+		await submit(500);
+		expect(store.has(at)).toBe(false);
+	});
+
+	it('без мережі рекорд чекає на неї і звіряє згоду вже тоді', async () => {
+		const page = new EventTarget();
+		vi.stubGlobal('window', page);
+		net.offline = true;
+		await submit(500);
+		expect(store.has(at)).toBe(false);
+
+		net.offline = false;
+		page.dispatchEvent(new Event('online'));
+		await vi.waitFor(() => expect(store.get(at)?.score).toBe(500));
+		vi.unstubAllGlobals();
 	});
 
 	it('стирає всі свої рядки, а не першу сотню; без мережі — помилка', async () => {

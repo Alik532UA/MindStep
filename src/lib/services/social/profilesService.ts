@@ -108,6 +108,16 @@ export async function loadProfile(uid: string): Promise<PublicProfile | null> {
 	return snap.exists() ? sanitize(uid, snap.data() as Record<string, unknown>) : null;
 }
 
+/** Документ профілю — для транзакції, яка звіряє згоду разом зі своїм записом. */
+export function profileRef(uid: string) {
+	return doc(db(), COLLECTION, uid);
+}
+
+/** Чи дозволено показ у таблиці лідерів. Немає документа — перемикачів не торкалися. */
+export function showsOnBoard(raw: Record<string, unknown> | undefined): boolean {
+	return raw ? sanitize('', raw).privacy.board : OPEN_PRIVACY.board;
+}
+
 /** Публічний профіль за `uid`. `null` — його ще немає або читання не вдалося. */
 export async function readProfile(uid: string): Promise<PublicProfile | null> {
 	try {
