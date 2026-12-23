@@ -897,6 +897,29 @@ for (const shellName of ["index.html", "404.html"]) {
 }
 
 // ---------------------------------------------------------------------------
+// Адреса реєстрації воркера — абсолютна.
+//
+// `./service-worker.js` браузер рахує від СТОРІНКИ: з головної воркер ставився, а з
+// прямого посилання на `/game/…` приходив 404, і помилку видно було лише в консолі.
+{
+  const dir = join(BUILD, "_app", "immutable");
+  const registrations = readdirSync(dir, { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith(".js"))
+    .flatMap((file) =>
+      [...readFileSync(join(dir, file), "utf8").matchAll(/["'`]([^"'`\s]*service-worker\.js)["'`]/g)].map(
+        (match) => ({ file: norm(file), url: match[1] }),
+      ),
+    );
+  if (registrations.length === 0)
+    fail("service-worker.js", "адреси реєстрації воркера не знайдено — перевірка дивиться не туди");
+  for (const { file, url } of registrations) {
+    if (!url.startsWith("/"))
+      fail(file, `воркер реєструється за відносною адресою ${url} — з вкладеного маршруту це 404`);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // SEO-v8 § 7.5 — артефакти AI-пошуку (llms.txt і групи robots.txt).
 //
 // Розбір живе в `check-geo`, бо він робить власний парсер `robots.txt`:

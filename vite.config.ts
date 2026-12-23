@@ -18,6 +18,14 @@ const basePath = (process.env.BASE_PATH ?? (process.argv.includes('dev') ? '' : 
 	| ''
 	| `/${string}`;
 
+/*
+ * Абсолютна адреса для service worker. Без неї плагін бере `base` із Vite, а SvelteKit
+ * підставляє туди `./`: воркер реєструвався як `./service-worker.js` відносно СТОРІНКИ, і
+ * той, хто зайшов одразу на `/game/…`, отримував 404 замість воркера — без офлайну й без
+ * пропозиції оновитися. Зібраний результат стереже `scripts/check-build.mjs`.
+ */
+const pwaBase = `${base}/`.replace(/\/+/g, '/');
+
 function inlineScriptHashes(templatePath: string): `sha256-${string}`[] {
 	const template = readFileSync(templatePath, 'utf8');
 	const inline = [...template.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)];
@@ -155,6 +163,9 @@ export default defineConfig(({ mode }) => {
 			VitePWA({
 				outDir: '.svelte-kit/output/client',
 				filename: 'service-worker.js',
+				base: pwaBase,
+				buildBase: pwaBase,
+				scope: pwaBase,
 				/*
 				 * `prompt`, а не `autoUpdate` (VERSIONING-v9 § 4.4, § 4.5
 				 * `VER-OPEN-TAB-SURVIVES`, HIGH).
