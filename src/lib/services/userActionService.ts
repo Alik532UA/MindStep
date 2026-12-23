@@ -53,10 +53,6 @@ export const userActionService = {
     if (uState?.isGameOver || uState?.isComputerMoveInProgress) return;
 
     logService.logicMove(`[userActionService] setDirection called with: ${direction}`);
-    // DIAGNOSTIC: Log stack trace to find source of call
-    console.groupCollapsed(`[userActionService] setDirection trace for ${direction}`);
-    console.trace();
-    console.groupEnd();
 
     const bState = boardState.state;
     if (!uState || !bState) return;
@@ -109,11 +105,6 @@ export const userActionService = {
       return;
     }
     lastMoveTimestamp = now;
-
-    // DIAGNOSTIC: Log stack trace to find source of call
-    console.groupCollapsed(`[userActionService] executeMove trace for ${direction} ${distance}`);
-    console.trace();
-    console.groupEnd();
 
     // FIX: Скидання вибору прибрано звідси — воно відбувається атомарно
     // всередині handlePlayerMove. Подвійне скидання викликало зайвий рендер
