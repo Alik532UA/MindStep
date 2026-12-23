@@ -90,6 +90,7 @@
       class="settings-expander__summary"
       role="button"
       aria-label={$t("gameControls.settings")}
+      aria-expanded={isOpen}
       onclick={toggleExpander}
       onkeydown={(e) =>
         (e.key === "Enter" || e.key === " ") && toggleExpander()}
@@ -114,6 +115,7 @@
       class="settings-expander__content"
       bind:this={contentRef}
       style="max-height: {contentHeight}px; opacity: {isOpen ? 1 : 0};"
+      inert={!isOpen}
       data-testid="settings-expander-panel"
     >
       <SettingsBoardSize />

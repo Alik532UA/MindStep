@@ -101,6 +101,17 @@ export async function startNewGame(page: Page, mode: GameMode = GameMode.Beginne
 
   await page.waitForURL(/\/game\/virtual-player/, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.direction-controls-panel')).toBeVisible();
+  await openSettingsPanel(page);
+}
+
+/**
+ * Розгортає панель налаштувань: у режимі розробки вона відкрита, у збірці — ні,
+ * а тести ходять саме по збірці.
+ */
+export async function openSettingsPanel(page: Page) {
+  const toggle = page.getByTestId('settings-expander-toggle');
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 }
 
 /**

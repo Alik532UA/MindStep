@@ -11,6 +11,8 @@ const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'));
 // ВАЖЛИВО: у vite.config.ts треба використовувати process.env
 // Синхронізуємо з svelte.config.js: для prod використовуємо /MindStep
 const isProd = process.env.NODE_ENV === 'production';
+// Збірка для браузерних тестів ходить до емулятора: без цього CSP тихо відрізала його, і всі онлайн-тести падали.
+const usesEmulator = process.env.VITE_USE_FIREBASE_EMULATOR === 'true';
 const base = process.env.BASE_PATH ?? (isProd ? '/MindStep' : '/');
 const basePath = (process.env.BASE_PATH ?? (process.argv.includes('dev') ? '' : '/MindStep')) as
 	| ''
@@ -43,7 +45,7 @@ export const kitCsp = {
 		'font-src': ['self', 'https://fonts.gstatic.com'],
 		'connect-src': [
 			'self',
-			...(isProd
+			...(isProd && !usesEmulator
 				? ([] as const)
 				: (['http://localhost:*', 'ws://localhost:*', 'http://127.0.0.1:*', 'ws://127.0.0.1:*'] as const)),
 			'https://*.googleapis.com',
