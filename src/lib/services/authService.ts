@@ -24,6 +24,7 @@ import { currentUserStore } from '#lib/stores/authState.svelte.ts';
 import { NetworkError } from '#lib/errors/index.ts';
 import { logService } from "./logService.svelte";
 import { userProfileService } from './auth/userProfileService';
+import { roomSessionService } from './room/roomSessionService';
 import { withTimeout } from '#lib/utils/asyncUtils.ts';
 import { rewardsState } from '#lib/stores/rewardsState.svelte.ts';
 
@@ -107,6 +108,7 @@ class AuthService {
             if (user) {
                 logService.init(`[AuthService] User logged in: ${user.uid} (Anon: ${user.isAnonymous})`);
                 currentUserStore.user = user;
+                roomSessionService.dropForeignSession(user.uid);
                 await userProfileService.syncUserProfile(user);
                 /*
                  * ЖИВА ПІДПИСКА — після першого злиття, і на КОЖНУ зміну

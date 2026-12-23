@@ -135,7 +135,7 @@ class RoomService {
 
             const existingSession = roomSessionService.getSession();
 
-            if (existingSession.roomId === roomId && existingSession.playerId && roomData.players[existingSession.playerId]) {
+            if (existingSession.roomId === roomId && existingSession.playerId === playerId && roomData.players[existingSession.playerId]) {
                 const otherPlayers = Object.values(roomData.players).filter(p => p.id !== existingSession.playerId);
                 
                 if (roomData.status !== 'waiting' && otherPlayers.length === 0) {

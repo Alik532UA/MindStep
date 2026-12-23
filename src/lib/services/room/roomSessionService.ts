@@ -41,6 +41,15 @@ export class RoomSessionService {
         storageService.remove(STORAGE_KEYS.PLAYER_ID);
     }
 
+    /**
+     * Забути кімнату, у якій сидів ІНШИЙ `uid`: вхід в акаунт його міняє, а місце
+     * лишається за попереднім, і правила не дали б зробити з нього жодного ходу.
+     */
+    dropForeignSession(uid: string) {
+        const { playerId } = this.getSession();
+        if (playerId && playerId !== uid) this.clearSession();
+    }
+
     /** Вихід, якого база ще не підтвердила. Переживає перезавантаження. */
     savePendingLeave(roomId: string, playerId: string) {
         storageService.set(STORAGE_KEYS.PENDING_LEAVE, `${roomId}/${playerId}`);

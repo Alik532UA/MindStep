@@ -69,6 +69,7 @@ vi.mock('#lib/stores/authState.svelte.ts', () => ({
 }));
 
 const { authService } = await import('./authService');
+const { roomSessionService } = await import('./room/roomSessionService');
 const { loadFirebase } = await import('./firebaseSdk');
 await loadFirebase();
 
@@ -188,6 +189,21 @@ describe('слухач автентифікації', () => {
 		authListener?.(null);
 		await vi.waitFor(() => expect(signInAnonymously).toHaveBeenCalledTimes(1));
 		await new Promise((resolve) => setTimeout(resolve, 0));
+	});
+
+	it('вхід в інший акаунт забуває кімнату попереднього, а свою лишає', async () => {
+		let saved: { roomId: string | null; playerId: string | null } = { roomId: 'r1', playerId: 'uid-anon' };
+		vi.spyOn(roomSessionService, 'getSession').mockImplementation(() => saved);
+		const clear = vi
+			.spyOn(roomSessionService, 'clearSession')
+			.mockImplementation(() => void (saved = { roomId: null, playerId: null }));
+
+		await authService.init();
+		await authListener?.({ uid: 'uid-anon', isAnonymous: true });
+		expect(clear).not.toHaveBeenCalled();
+		await authListener?.({ uid: 'uid-google', isAnonymous: false });
+		expect(saved.roomId).toBeNull();
+		vi.restoreAllMocks();
 	});
 
 	it('слухач і сторонній виклик входять РАЗ, а не двічі', async () => {
