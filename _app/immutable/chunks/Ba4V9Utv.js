@@ -1,0 +1,2 @@
+import{o as e}from"./CHKGw4OC.js";import{t}from"./BaLsrOpt.js";import{t as n}from"./X0YjSZ0d.js";e.subscribe(`CloseModal`,()=>{t.logicMove(`[closeModalCommand] Handling CloseModal event`),n.closeModal()});
+//# sourceMappingURL=Ba4V9Utv.js.map

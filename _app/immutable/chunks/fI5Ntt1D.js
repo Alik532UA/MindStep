@@ -1,0 +1,2 @@
+function e(e){if(typeof window>`u`)return()=>{};let t=()=>{(typeof document>`u`||document.visibilityState!==`hidden`)&&e()};return window.addEventListener(`online`,t),typeof document<`u`&&document.addEventListener(`visibilitychange`,t),()=>{window.removeEventListener(`online`,t),typeof document<`u`&&document.removeEventListener(`visibilitychange`,t)}}export{e as t};
+//# sourceMappingURL=fI5Ntt1D.js.map
