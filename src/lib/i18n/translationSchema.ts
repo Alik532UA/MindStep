@@ -1,6 +1,7 @@
 export interface TranslationSchema {
   common: {
     loading: string;
+    skipToContent: string;
     save: string;
     errorOccurred: string;
   };

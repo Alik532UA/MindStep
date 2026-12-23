@@ -25,6 +25,7 @@
 	import { appSettingsState } from "#lib/stores/appSettingsState.svelte.ts";
 	import { locale } from "svelte-i18n";
 	import { i18nReady } from "#lib/i18n/init.svelte.ts";
+	import { t } from "#lib/i18n/typedI18n.ts";
 	import ErrorBoundary from "#lib/components/ErrorBoundary.svelte";
 
 	// Imports for Menus
@@ -378,6 +379,9 @@
 
 
 <ErrorBoundary>
+	{#if i18nReady.ready}
+		<a class="skip-link" href="#main-content" data-testid="skip-content-link">{$t("common.skipToContent")}</a>
+	{/if}
 	<div class="app">
 		<!--
 			`i18nReady.ready` тут обов'язковий — з тієї самої причини, що й у
@@ -403,7 +407,7 @@
 			{/await}
 		{/if}
 
-		<main class:tab-hidden={!uiState.state.isTabVisible}>
+		<main id="main-content" class:tab-hidden={!uiState.state.isTabVisible}>
 			{#if i18nReady.ready}
 				{@render children?.()}
 			{:else}

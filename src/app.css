@@ -227,6 +227,26 @@ h1 {
     }
 }
 
+/* До фокуса посилання над краєм екрана, а не `display: none`: такий елемент Tab оминає. */
+.skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 10000;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 8px;
+    background: var(--control-bg);
+    color: var(--text-primary);
+    transform: translateY(-200%);
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
 .visually-hidden {
     border: 0;
     clip: rect(0 0 0 0);
