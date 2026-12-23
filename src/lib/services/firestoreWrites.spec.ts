@@ -76,7 +76,7 @@ vi.mock('./authService', () => ({
 
 const { leaderboardService } = await import('./leaderboardService');
 const { eraseFollows, follow, listFollowing, unfollow } = await import('./social/friendsService');
-const { loadProfile, readProfile, saveProfile } = await import('./social/profilesService');
+const { findByEmail, loadProfile, readProfile, saveProfile } = await import('./social/profilesService');
 
 beforeEach(() => {
 	store.clear();
@@ -159,11 +159,11 @@ describe('підписки', () => {
 		expect(store.size).toBe(0);
 	});
 
-	it('без мережі видалення зупиняється, а список на екрані просто порожній', async () => {
+	it('без мережі ні видалення, ні список не вдають, що підписок немає', async () => {
 		await follow('me', 'him');
 		net.offline = true;
 		await expect(eraseFollows('me')).rejects.toThrow();
-		expect(await listFollowing('me')).toEqual([]);
+		await expect(listFollowing('me')).rejects.toThrow();
 		expect(store.size).toBe(2);
 	});
 });
@@ -185,6 +185,12 @@ describe('публічний профіль', () => {
 		expect(store.get('profiles/me')).toHaveProperty('searchableEmailHash');
 		await saveProfile('me', 'me@example.com', { privacy: { ...open, search: false } });
 		expect(store.get('profiles/me')).not.toHaveProperty('searchableEmailHash');
+	});
+
+	it('пошук і таблиця без мережі — помилка, а не порожньо', async () => {
+		net.offline = true;
+		await expect(findByEmail('me@example.com')).rejects.toThrow();
+		await expect(leaderboardService.getTopPlayers('timed', 'all')).rejects.toThrow();
 	});
 
 	it('збій читання свого профілю — помилка, а не «профілю немає»', async () => {

@@ -60,12 +60,16 @@
 	$effect(() => {
 		if (!uid || loaded) return;
 		loaded = true;
+		load();
+	});
+
+	function load() {
 		void socialState.load(uid, email).then(() => {
 			name = socialState.profile?.displayName ?? '';
 			avatar = socialState.profile?.avatar ?? 'user:teal';
 			country = socialState.profile?.country ?? '';
 		});
-	});
+	}
 
 	async function saveProfile() {
 		saved = await socialState.save(uid, email, {
@@ -151,7 +155,7 @@
 	<StyledButton
 		variant="primary"
 		onclick={saveProfile}
-		disabled={socialState.busy || name.trim().length === 0}
+		disabled={socialState.busy || socialState.loadFailed || name.trim().length === 0}
 		dataTestId="friends-save-btn"
 	>
 		{$t('social.save')}
@@ -171,6 +175,7 @@
 			class="friends__toggle"
 			class:friends__toggle--on={socialState.privacy[key]}
 			aria-pressed={socialState.privacy[key]}
+			disabled={socialState.loadFailed}
 			data-testid="friends-privacy-{key}-btn"
 			onclick={() => togglePrivacy(key)}
 		>
@@ -183,6 +188,12 @@
 
 	<SocialEmailSearch {uid} />
 
+	{#if socialState.loadFailed}
+		<p class="friends__hint" role="alert" data-testid="friends-load-error">{$t('social.errorOther')}</p>
+		<StyledButton variant="default" onclick={load} disabled={socialState.busy} dataTestId="friends-retry-btn">
+			{$t('onlineMenu.errors.retry')}
+		</StyledButton>
+	{:else}
 	<SocialFollowList
 		title={$t('social.followingTitle')}
 		emptyHint={$t('social.followingNone')}
@@ -207,6 +218,7 @@
 		entries={socialState.followers}
 		onAction={(targetUid) => void socialState.drop(uid, targetUid)}
 	/>
+	{/if}
 </section>
 
 <style>
@@ -298,6 +310,11 @@
 		font-size: 0.9em;
 		text-align: left;
 		cursor: pointer;
+	}
+
+	.friends__toggle:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
 	}
 
 	.friends__toggle--on {

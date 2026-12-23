@@ -7,9 +7,11 @@
     import { userProfileStore } from "#lib/stores/authState.svelte.ts";
     import NotoEmoji from "#lib/components/NotoEmoji.svelte";
     import { t } from "#lib/i18n/typedI18n.ts";
+    import { logService } from "#lib/services/logService.svelte.ts";
 
     let leaders: LeaderboardEntry[] = [];
     let isLoadingLeaders = true;
+    let loadFailed = false;
     let selectedBoardSize: number | "all" = "all";
 
     // `label: null` для «усіх розмірів», а підпис — у шаблоні. Якби рядок зі
@@ -30,11 +32,17 @@
 
     async function loadLeaderboard() {
         isLoadingLeaders = true;
-        leaders = await leaderboardService.getTopPlayers(
-            "timed",
-            selectedBoardSize,
-            10,
-        );
+        loadFailed = false;
+        try {
+            leaders = await leaderboardService.getTopPlayers(
+                "timed",
+                selectedBoardSize,
+                10,
+            );
+        } catch (error) {
+            logService.warn("[Leaderboard] Failed to fetch top players", error);
+            loadFailed = true;
+        }
         isLoadingLeaders = false;
     }
 
@@ -67,6 +75,13 @@
     <div class="leaderboard-table-wrapper">
         {#if isLoadingLeaders}
             <div class="loading">{$t("rewards.leaderboardLoading")}</div>
+        {:else if loadFailed}
+            <div class="empty" role="alert" data-testid="leaderboard-error">
+                <p>{$t("social.errorOther")}</p>
+                <button class="chip" onclick={loadLeaderboard} data-testid="leaderboard-retry-btn">
+                    {$t("onlineMenu.errors.retry")}
+                </button>
+            </div>
         {:else if leaders.length === 0}
             <div class="empty">{$t("rewards.leaderboardEmpty")}</div>
         {:else}

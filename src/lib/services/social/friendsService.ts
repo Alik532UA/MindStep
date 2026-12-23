@@ -1,7 +1,6 @@
 import type { Firestore } from 'firebase/firestore';
 import { collection, doc, getDocs, limit, query, writeBatch } from '../firebaseSdk';
 import { getFirestoreDb } from '../firebaseService';
-import { logService } from '../logService.svelte';
 
 /**
  * ПІДПИСКИ, і друзі як їхня взаємність.
@@ -82,17 +81,16 @@ export async function removeFollower(me: string, who: string): Promise<void> {
 
 type Branch = 'following' | 'followers';
 
-const readBranch = (uid: string, branch: Branch) =>
-	getDocs(query(collection(db(), 'users', uid, branch), limit(FOLLOW_LIMIT)));
+/** КИДАЄ на збої: порожня відповідь означає «нікого немає», і плутати їх не можна. */
+async function readBranch(uid: string, branch: Branch) {
+	const page = await getDocs(query(collection(db(), 'users', uid, branch), limit(FOLLOW_LIMIT)));
+	// Без мережі запит відповідає порожнім кешем, а не помилкою.
+	if (page.metadata.fromCache) throw new Error(`${branch}: no server answer`);
+	return page;
+}
 
-/** Для екрана: збій читання дає порожній список, а не зламану панель. */
 async function idsOf(uid: string, branch: Branch): Promise<string[]> {
-	try {
-		return (await readBranch(uid, branch)).docs.map((entry) => entry.id);
-	} catch (error) {
-		logService.error(`[FriendsService] ${branch} not read`, error);
-		return [];
-	}
+	return (await readBranch(uid, branch)).docs.map((entry) => entry.id);
 }
 
 /**
@@ -148,8 +146,6 @@ export async function eraseFollows(uid: string): Promise<void> {
 	for (const branch of ['following', 'followers'] as const) {
 		for (;;) {
 			const page = await readBranch(uid, branch);
-			// Без мережі запит відповідає порожнім кешем, а не помилкою.
-			if (page.metadata.fromCache) throw new Error(`${branch}: no server answer`);
 			if (page.empty) break;
 			await dropFollows(
 				page.docs.map(({ id }) =>

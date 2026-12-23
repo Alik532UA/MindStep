@@ -32,7 +32,9 @@
 	</StyledButton>
 </div>
 
-{#if socialState.found.length === 0}
+{#if socialState.searchFailed}
+	<p class="search-section__hint" role="alert" data-testid="friends-search-error">{$t('social.errorOther')}</p>
+{:else if socialState.found.length === 0}
 	<p class="search-section__hint" data-testid="friends-nobody-hint">{$t('social.nobody')}</p>
 {:else}
 	<ul class="search-section__list" data-testid="friends-found-list">

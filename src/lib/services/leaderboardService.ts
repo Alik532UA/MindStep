@@ -149,14 +149,11 @@ export const leaderboardService = {
 
     /**
      * Отримує топ гравців з Firebase.
+     *
+     * КИДАЄ, якщо сервер не відповів: порожня таблиця означає «рекордів немає».
      */
     async getTopPlayers(mode: string, size: number | 'all', limitCount: number = 10): Promise<LeaderboardEntry[]> {
-        try {
-            await loadFirebase();
-        } catch (e) {
-            logService.warn('[Leaderboard] SDK бази недоступний — таблиця порожня', e);
-            return [];
-        }
+        await loadFirebase();
         const db = getFirestoreDb();
         const leaderboardRef = collection(db, 'leaderboards');
         
@@ -178,12 +175,8 @@ export const leaderboardService = {
             );
         }
 
-        try {
-            const snap = await getDocs(q);
-            return snap.docs.map(d => ({ ...d.data() } as LeaderboardEntry));
-        } catch (e) {
-            logService.error('[Leaderboard] Failed to fetch top players', e);
-            return [];
-        }
+        const snap = await getDocs(q);
+        if (snap.metadata.fromCache) throw new Error('Leaderboard: no server answer');
+        return snap.docs.map(d => ({ ...d.data() } as LeaderboardEntry));
     }
 };

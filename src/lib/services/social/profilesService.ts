@@ -133,10 +133,10 @@ export async function readProfile(uid: string): Promise<PublicProfile | null> {
  *
  * По одному читанню на людину, а не запитом: `documentId() in [...]` обмежений
  * тридцятьма значеннями й вимагає окремого індексу, а список підписок і так
- * короткий. Кого немає — той просто зникає зі списку.
+ * короткий. Кого немає — той просто зникає зі списку. Збій читання КИДАЄ.
  */
 export async function readProfiles(uids: string[]): Promise<PublicProfile[]> {
-	const found = await Promise.all(uids.map((uid) => readProfile(uid)));
+	const found = await Promise.all(uids.map((uid) => loadProfile(uid)));
 	return found.filter((profile): profile is PublicProfile => profile !== null);
 }
 
@@ -203,25 +203,21 @@ export async function removeProfile(uid: string): Promise<void> {
  * колекції саму адресу при цьому неможливо — тобто пошук лишається, а перелік
  * пошт зникає.
  *
- * НЕ КИДАЄ: пошук, що впав, лишає порожній список, а не зламаний екран.
+ * КИДАЄ на збої: порожній список означає «такої людини немає».
  */
 export async function findByEmail(email: string): Promise<PublicProfile[]> {
 	const emailHash = await hashEmail(email);
 	if (!emailHash) return [];
 
-	try {
-		const found = await getDocs(
-			query(
-				collection(db(), COLLECTION),
-				where('searchableEmailHash', '==', emailHash),
-				// Умова згоди — не фільтр, а вимога правила: без неї запит відкидається.
-				where('privacy.search', '==', true),
-				limit(SEARCH_LIMIT)
-			)
-		);
-		return found.docs.map((entry) => sanitize(entry.id, entry.data() as Record<string, unknown>));
-	} catch (error) {
-		logService.error('[ProfilesService] Search failed', error);
-		return [];
-	}
+	const found = await getDocs(
+		query(
+			collection(db(), COLLECTION),
+			where('searchableEmailHash', '==', emailHash),
+			// Умова згоди — не фільтр, а вимога правила: без неї запит відкидається.
+			where('privacy.search', '==', true),
+			limit(SEARCH_LIMIT)
+		)
+	);
+	if (found.metadata.fromCache) throw new Error('Search: no server answer');
+	return found.docs.map((entry) => sanitize(entry.id, entry.data() as Record<string, unknown>));
 }

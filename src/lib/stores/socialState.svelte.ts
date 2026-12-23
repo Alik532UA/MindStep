@@ -32,6 +32,10 @@ class SocialState {
 	followers = $state<Array<{ profile: PublicProfile; mutual: boolean }>>([]);
 	/** Знахідки пошуку за поштою. */
 	found = $state<PublicProfile[]>([]);
+	/** Профіль чи підписки не прочиталися: порожньо на екрані тоді нічого не означає. */
+	loadFailed = $state(false);
+	/** Пошук не відбувся — це не «нікого не знайдено». */
+	searchFailed = $state(false);
 	/** Триває мережева дія: кнопки не приймають повторних натискань. */
 	busy = $state(false);
 	/** Код останньої невдачі — щоб екран міг сказати причину, а не «не вдалося». */
@@ -102,10 +106,22 @@ class SocialState {
 		}
 
 		await this.loadFollows(uid);
+		if (!read) this.loadFailed = true;
 	}
 
-	/** Перечитати підписки — обидва боки, разом із профілями. */
+	/** Перечитати підписки. Не кидає: невдачу показує `loadFailed`. */
 	async loadFollows(uid: string): Promise<void> {
+		try {
+			await this.readFollows(uid);
+			this.loadFailed = false;
+		} catch (error) {
+			logService.warn('[SocialState] Follows not read', error);
+			this.loadFailed = true;
+		}
+	}
+
+	/** Обидва боки підписок, разом із профілями. */
+	private async readFollows(uid: string): Promise<void> {
 		const [{ listFollowing, listFollowers }, { readProfiles }] = await Promise.all([
 			import('#lib/services/social/friendsService.ts'),
 			import('#lib/services/social/profilesService.ts')
@@ -130,14 +146,21 @@ class SocialState {
 		this.followers = join(followers);
 	}
 
-	/** Пошук людини за поштою. Не кидає: порожньо — це відповідь. */
+	/** Пошук людини за поштою. Не кидає: невдачу показує `searchFailed`. */
 	async search(email: string): Promise<void> {
+		this.searchFailed = false;
 		if (!email.includes('@')) {
 			this.found = [];
 			return;
 		}
-		const { findByEmail } = await import('#lib/services/social/profilesService.ts');
-		this.found = await findByEmail(email);
+		try {
+			const { findByEmail } = await import('#lib/services/social/profilesService.ts');
+			this.found = await findByEmail(email);
+		} catch (error) {
+			logService.warn('[SocialState] Search failed', error);
+			this.found = [];
+			this.searchFailed = true;
+		}
 	}
 
 	/** Зберегти свій профіль: імʼя, аватар, країна. */
@@ -214,6 +237,8 @@ class SocialState {
 		this.followers = [];
 		this.found = [];
 		this.error = '';
+		this.loadFailed = false;
+		this.searchFailed = false;
 	}
 }
 
