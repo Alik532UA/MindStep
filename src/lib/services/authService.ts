@@ -292,7 +292,7 @@ class AuthService {
         }
     }
 
-    /** Код останньої невдачі входу — щоб екран міг назвати причину. */
+    /** Код останньої невдачі — щоб екран міг назвати причину. */
     lastError = '';
 
     async loginEmailPassword(email: string, pass: string) {
@@ -347,10 +347,13 @@ class AuthService {
      * прибрано ДО, лишається в базі назавжди — і прибрати це не зможе вже ніхто,
      * включно з самою людиною. Доти прибирання не було жодного: рекорд у публічній
      * таблиці лідерів переживав видалення акаунта й далі показувався всім.
+     *
+     * Без пароля підтверджує вікно Google — у того, хто входив лише ним, пароля немає.
      */
     async deleteAccount(password?: string) {
         const user = this.getCurrentUser();
         if (!user) return false;
+        this.lastError = '';
         try {
             await this.reauthenticate(user, password);
             await userProfileService.eraseCloudData(user.uid);
@@ -361,6 +364,7 @@ class AuthService {
             return true;
         } catch (e) {
             logService.error('[AuthService] Delete error', e);
+            this.lastError = (e as { code?: string }).code ?? '';
             return false;
         }
     }
@@ -369,12 +373,14 @@ class AuthService {
     async changePassword(newPass: string, current?: string) {
         const user = this.getCurrentUser();
         if (!user) return false;
+        this.lastError = '';
         try {
             await this.reauthenticate(user, current);
             await updatePassword(user, newPass);
             return true;
         } catch (e) {
             logService.error('[AuthService] Change password error', e);
+            this.lastError = (e as { code?: string }).code ?? '';
             return false;
         }
     }

@@ -36,8 +36,6 @@ export default {
     rewardPlaceholder: 'Наприклад: «Майстер захисту» — виграти гру, не втративши жодного очка...'
   },
   auth: {
-    titleSave: "Зберегти прогрес",
-    titleLogin: "Вхід",
     titleReset: "Відновлення паролю",
     titleProfile: "Мій профіль",
     nicknameLabel: "Нікнейм:",
@@ -48,7 +46,6 @@ export default {
     googleBtn: "Увійти через Google",
     googleOff: "Вхід через Google ще не ввімкнений. Скористайтеся поштою.",
     newPasswordLabel: "Новий пароль", // New
-    saveBtn: "Зареєструватися та зберегти",
     loginBtn: "Увійти",
     resetBtn: "Надіслати лист",
     logoutBtn: "Вийти з акаунту",
@@ -60,11 +57,12 @@ export default {
     confirmDeleteBtn: "Підтвердити видалення",
     cancelDeleteBtn: "Скасувати",
     deleteWarning: "Увага! Це дію неможливо скасувати. Всі ваші дані та рекорди будуть видалені назавжди. Введіть пароль для підтвердження.",
-    switchLogin: "Вже є акаунт? Увійти",
-    switchRegister: "Немає акаунту? Зареєструватися",
+    deleteWarningGoogle: "Увага! Це дію неможливо скасувати. Всі ваші дані та рекорди будуть видалені назавжди. Google попросить підтвердити вхід.",
+    confirmDeleteGoogleBtn: "Підтвердити через Google",
+    deleteFailed: "Акаунт не видалено. Спробуйте ще раз.",
+    wrongPassword: "Неправильний пароль.",
     forgotPassword: "Відновити пароль",
     backToLogin: "Повернутися до входу",
-    saveDescription: "Створіть акаунт, щоб не втратити свої рекорди та нагороди при зміні пристрою або очищенні кешу.",
     showPassword: "Показати пароль",
     hidePassword: "Приховати пароль",
     capsLockOn: "Увімкнено Caps Lock",

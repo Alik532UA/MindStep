@@ -1,0 +1,67 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { confirmProblemKey } from '#lib/utils/authProblem.ts';
+
+/** ВИДАЛЕННЯ АКАУНТА: чим підтверджує вхід той, хто не має пароля, і що чує після відмови. */
+const user = { uid: 'u1', email: 'me@example.com', providerData: [{ providerId: 'google.com' }] };
+const order: string[] = [];
+const byPopup = vi.fn();
+const byPassword = vi.fn();
+
+vi.mock('./firebaseSdk', () => ({
+	isFirebaseLoaded: () => true,
+	firebaseSdk: () => ({
+		GoogleAuthProvider: class {},
+		EmailAuthProvider: { credential: () => ({}) }
+	}),
+	reauthenticateWithPopup: (...args: unknown[]) => byPopup(...args),
+	reauthenticateWithCredential: (...args: unknown[]) => byPassword(...args),
+	deleteUser: async () => void order.push('user')
+}));
+vi.mock('./firebaseService', () => ({ getFirebaseAuth: () => ({ currentUser: user }) }));
+vi.mock('./logService.svelte', () => ({
+	logService: { init: vi.fn(), error: vi.fn(), info: vi.fn(), warn: vi.fn() }
+}));
+vi.mock('./auth/userProfileService', () => ({
+	userProfileService: {
+		eraseCloudData: async () => void order.push('cloud'),
+		clearLocalUserData: () => void order.push('local')
+	}
+}));
+
+const { authService } = await import('./authService');
+
+describe('authService.deleteAccount', () => {
+	beforeEach(() => {
+		order.length = 0;
+		byPopup.mockReset().mockResolvedValue({});
+		byPassword.mockReset().mockResolvedValue({});
+	});
+
+	it('без пароля підтверджує вікно Google', async () => {
+		expect(await authService.deleteAccount()).toBe(true);
+		expect(byPopup).toHaveBeenCalledTimes(1);
+		expect(byPassword).not.toHaveBeenCalled();
+		expect(order).toEqual(['cloud', 'user', 'local']);
+	});
+
+	it('закрите вікно нічого не стирає, а причина лишається для екрана', async () => {
+		byPopup.mockRejectedValue({ code: 'auth/popup-closed-by-user' });
+		expect(await authService.deleteAccount()).toBe(false);
+		expect(order).toEqual([]);
+		expect(authService.lastError).toBe('auth/popup-closed-by-user');
+	});
+
+	it('з паролем вікна не показує', async () => {
+		expect(await authService.deleteAccount('secret')).toBe(true);
+		expect(byPopup).not.toHaveBeenCalled();
+	});
+});
+
+describe('confirmProblemKey', () => {
+	it('розрізняє пароль, мережу й решту', () => {
+		const key = (code: string) => confirmProblemKey(code, 'ui.auth.deleteFailed');
+		expect(key('auth/invalid-credential')).toBe('ui.auth.wrongPassword');
+		expect(key('auth/network-request-failed')).toBe('onlineMenu.errors.offline');
+		expect(key('auth/popup-closed-by-user')).toBe('ui.auth.deleteFailed');
+	});
+});

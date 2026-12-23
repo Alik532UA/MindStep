@@ -12,6 +12,8 @@
         isDeleteMode?: boolean;
         isChangePasswordMode?: boolean;
         isLoading?: boolean;
+        /** `false` — вхід лише через Google: видалення підтверджує його вікно. */
+        hasPassword?: boolean;
         deletePassword?: string;
         newPassword?: string;
         /**
@@ -34,6 +36,7 @@
         isDeleteMode = false,
         isChangePasswordMode = false,
         isLoading = false,
+        hasPassword = true,
         deletePassword = $bindable(""),
         newPassword = $bindable(""),
         currentPassword = $bindable(""),
@@ -123,24 +126,29 @@
 {:else if isDeleteMode}
     <!-- DELETE ACCOUNT CONFIRMATION -->
     <div class="delete-zone">
-        <p class="warning-text">{$t("ui.auth.deleteWarning")}</p>
-        <PasswordInput
-            id="delete-password"
-            label={$t("ui.auth.passwordLabel")}
-            testId="profile-delete-password"
-            autocomplete="current-password"
-            variant="danger"
-            bind:value={deletePassword}
-        />
+        <p class="warning-text">
+            {$t(hasPassword ? "ui.auth.deleteWarning" : "ui.auth.deleteWarningGoogle")}
+        </p>
+        {#if hasPassword}
+            <PasswordInput
+                id="delete-password"
+                label={$t("ui.auth.passwordLabel")}
+                testId="profile-delete-password"
+                autocomplete="current-password"
+                variant="danger"
+                bind:value={deletePassword}
+            />
+        {/if}
         <div class="actions">
             <StyledButton
                 variant="danger"
                 onclick={ondeleteAccount}
-                disabled={isLoading || !deletePassword}
+                disabled={isLoading || (hasPassword && !deletePassword)}
+                dataTestId="profile-delete-confirm"
             >
                 {isLoading
                     ? $t("common.loading")
-                    : $t("ui.auth.confirmDeleteBtn")}
+                    : $t(hasPassword ? "ui.auth.confirmDeleteBtn" : "ui.auth.confirmDeleteGoogleBtn")}
             </StyledButton>
             <button class="link-btn" onclick={oncancelMode}>
                 {$t("ui.auth.cancelDeleteBtn")}

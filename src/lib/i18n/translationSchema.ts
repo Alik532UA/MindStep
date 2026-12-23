@@ -716,8 +716,6 @@ export interface TranslationSchema {
       rewardPlaceholder: string;
     };
     auth: {
-      titleSave: string;
-      titleLogin: string;
       titleReset: string;
       titleProfile: string;
       nicknameLabel: string;
@@ -731,7 +729,6 @@ export interface TranslationSchema {
       /** Провайдер Google ще не ввімкнений у консолі Firebase. */
       googleOff: string;
       newPasswordLabel: string;
-      saveBtn: string;
       loginBtn: string;
       resetBtn: string;
       logoutBtn: string;
@@ -744,11 +741,13 @@ export interface TranslationSchema {
       confirmDeleteBtn: string;
       cancelDeleteBtn: string;
       deleteWarning: string;
-      switchLogin: string;
-      switchRegister: string;
+      /** Те саме попередження, коли пароля в людини немає. */
+      deleteWarningGoogle: string;
+      confirmDeleteGoogleBtn: string;
+      deleteFailed: string;
+      wrongPassword: string;
       forgotPassword: string;
       backToLogin: string;
-      saveDescription: string;
       showPassword: string;
       hidePassword: string;
       capsLockOn: string;

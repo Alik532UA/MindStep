@@ -3,6 +3,7 @@
     import { userStore } from "#lib/stores/authState.svelte.ts";
     import { modalStateRune } from "#lib/stores/modalState.svelte.ts";
     import { t } from "#lib/i18n/typedI18n.ts";
+    import { confirmProblemKey } from "#lib/utils/authProblem.ts";
     import UserProfile from "#lib/components/auth/UserProfile.svelte";
     import AuthForms from "#lib/components/auth/AuthForms.svelte";
     import FriendsPanel from "#lib/components/social/FriendsPanel.svelte";
@@ -50,6 +51,10 @@
     let showFriends = $state(false);
 
     const isAuthorized = $derived(userStore.user && !userStore.user.isAnonymous);
+    /** Хто входив лише через Google, пароля не має — питати його нема про що. */
+    const hasPassword = $derived(
+        !!userStore.user?.providerData.some((p) => p.providerId === "password"),
+    );
 
     async function handleLogin(email: string, password: string) {
         if (!email || !password) return;
@@ -131,12 +136,19 @@
     }
 
     async function handleDeleteAccount() {
-        if (!deletePassword) return;
+        if (hasPassword && !deletePassword) return;
         isLoading = true;
-        const success = await authService.deleteAccount(deletePassword);
+        authError = "";
+        const success = await authService.deleteAccount(
+            hasPassword ? deletePassword : undefined,
+        );
         isLoading = false;
         if (success) {
             modalStateRune.closeModal();
+        } else {
+            authError = $t(
+                confirmProblemKey(authService.lastError, "ui.auth.deleteFailed"),
+            );
         }
     }
 
@@ -158,7 +170,9 @@
         } else {
             // Найчастіша причина — не той поточний пароль. Мовчазна невдача тут
             // виглядала б як кнопка, що нічого не робить.
-            authError = $t("ui.auth.authFailed");
+            authError = $t(
+                confirmProblemKey(authService.lastError, "ui.auth.authFailed"),
+            );
         }
     }
 </script>
@@ -169,6 +183,7 @@
         <UserProfile
             {isDeleteMode}
             {isChangePasswordMode}
+            {hasPassword}
             bind:deletePassword
             bind:newPassword
             bind:currentPassword
@@ -184,8 +199,15 @@
                 isChangePasswordMode = false;
                 deletePassword = "";
                 newPassword = "";
+                authError = "";
             }}
         />
+
+        {#if authError}
+            <p class="action-error" role="alert" data-testid="profile-action-error">
+                {authError}
+            </p>
+        {/if}
 
         {#if isLogoutUnsaved}
             <p class="logout-unsaved" role="alert" data-testid="logout-unsaved-text">
@@ -228,6 +250,12 @@
     .logout-unsaved {
         margin: 0;
         text-align: center;
+    }
+
+    .action-error {
+        margin: 0;
+        text-align: center;
+        color: var(--error-color);
     }
 
     .auth-modal-content {
