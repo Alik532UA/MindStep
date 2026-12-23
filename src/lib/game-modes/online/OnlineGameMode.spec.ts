@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Room } from '#lib/types/online.ts';
 import type { SyncableGameState } from '#lib/sync/gameStateSync.interface.ts';
 import type { MoveDirectionType } from '#lib/models/Piece.ts';
 
@@ -55,7 +56,7 @@ vi.mock('#lib/services/serverClock.ts', () => ({
 vi.mock('#lib/components/modals/ReconnectionModal.svelte', () => ({ default: {} }));
 
 import { OnlineGameMode } from '../OnlineGameMode';
-import { computeRemainingTurnSeconds } from './onlineGameHelpers';
+import { computeRemainingTurnSeconds, resolveInitiatorPlayerIndex } from './onlineGameHelpers';
 import { playerState } from '#lib/stores/playerState.svelte.ts';
 import { uiState } from '#lib/stores/uiState.svelte.ts';
 import { boardState } from '#lib/stores/boardState.svelte.ts';
@@ -185,6 +186,25 @@ describe('OnlineGameMode guards', () => {
 		expect(mode.myPlayerIndex).toBe(-1);
 		await mode.handlePlayerMove('up', 1);
 		expect(appendMoveMock).not.toHaveBeenCalled();
+	});
+});
+
+describe('resolveInitiatorPlayerIndex', () => {
+	const room = {
+		hostId: 'b',
+		players: { a: { id: 'a' }, b: { id: 'b' }, c: { id: 'c' } }
+	} as unknown as Room;
+
+	it('кожен із трьох має своє місце, а не «господар або перший»', () => {
+		const seats = ['b', 'a', 'c'].map((uid) => resolveInitiatorPlayerIndex(room, uid));
+		expect(seats).toEqual([0, 1, 2]);
+		expect(resolveInitiatorPlayerIndex(room, 'stranger')).toBeUndefined();
+	});
+
+	it('опис партії головніший за склад кімнати, який міг змінитися', () => {
+		const match = { getPlayerSeatIndex: (uid: string) => ['x', 'a', 'c', 'b'].indexOf(uid) };
+		expect(resolveInitiatorPlayerIndex(room, 'b', match)).toBe(3);
+		expect(resolveInitiatorPlayerIndex(room, 'stranger', match)).toBeUndefined();
 	});
 });
 

@@ -123,7 +123,7 @@ export class OnlineGameMode extends BaseGameMode {
       return;
     }
 
-    const specificPlayerIndex = resolveInitiatorPlayerIndex(this.roomData, initiatorId);
+    const specificPlayerIndex = resolveInitiatorPlayerIndex(this.roomData, initiatorId, this.stateSync);
     logService.GAME_MODE(`[OnlineGameMode] Ending game. Reason: ${reason}, Initiator: ${initiatorId}, Mapped Index: ${specificPlayerIndex}`);
     this.isEndingGame = true;
     gameEventBus.dispatch('GAME_RESET');

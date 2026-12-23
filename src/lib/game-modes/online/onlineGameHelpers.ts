@@ -13,6 +13,7 @@ import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 import { notificationService } from '#lib/services/notificationService.ts';
 import { roomPlayerService } from '#lib/services/room/roomPlayerService.ts';
 import { serverNow } from '#lib/services/serverClock.ts';
+import { orderOnlineSeats } from '#lib/utils/playerFactory.ts';
 import { classifyNetProblem } from '#lib/utils/netProblem.ts';
 import { BoardStateSchema, PlayerStateSchema, ScoreStateSchema } from '#lib/schemas/gameStateSchema.ts';
 import { createMatchLogGameStateSync, type MatchLogGameStateSync } from '#lib/sync/MatchLogGameStateSync.ts';
@@ -142,10 +143,19 @@ export function applyValidatedRemoteState(params: {
   params.setApplying(false);
 }
 
-export function resolveInitiatorPlayerIndex(roomData: Room | null, initiatorId?: string): number | undefined {
-  if (!initiatorId || !roomData) return undefined;
-  if (initiatorId === roomData.hostId) return 0;
-  return Object.values(roomData.players).some(p => p.id === initiatorId) ? 1 : undefined;
+/**
+ * Місце гравця за його `uid`. Головний тут опис партії: склад кімнати змінюється,
+ * щойно хтось вийшов або став господарем, а місця в партії — ні.
+ */
+export function resolveInitiatorPlayerIndex(
+  roomData: Room | null,
+  initiatorId?: string,
+  match?: Pick<MatchLogGameStateSync, 'getPlayerSeatIndex'> | null
+): number | undefined {
+  if (!initiatorId) return undefined;
+  const roomSeats = roomData ? orderOnlineSeats(Object.values(roomData.players), roomData.hostId) : [];
+  const seat = match?.getPlayerSeatIndex(initiatorId) ?? roomSeats.findIndex((p) => p.id === initiatorId);
+  return seat >= 0 ? seat : undefined;
 }
 
 export function flushOnlineRoundScores(): void {
