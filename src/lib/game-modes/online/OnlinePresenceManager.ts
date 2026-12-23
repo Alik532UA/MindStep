@@ -11,7 +11,7 @@ import { uiState } from '#lib/stores/uiState.svelte.ts';
 import { gameOverState } from '#lib/stores/gameOverState.svelte.ts';
 import { isMatchFinished } from './matchFinished';
 import { ensureNumber } from "#lib/utils/timeUtils.ts";
-import { bindOnlineRecovery } from "#lib/utils/netProblem.ts";
+import { bindOnlineRecovery } from "#lib/utils/onlineRecovery.ts";
 
 type DisconnectHandler = (playerId: string, disconnectStartedAt: number) => void;
 type ReconnectHandler = (playerId: string) => void;

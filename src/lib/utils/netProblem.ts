@@ -123,20 +123,6 @@ export function classifyNetProblem(err: unknown, options: ClassifyOptions = {}):
 	return { kind: 'unknown', code: code || 'UNKNOWN', messageKey: fallbackKey, retryable: true };
 }
 
-export function bindOnlineRecovery(onRecover: () => void): () => void {
-	if (typeof window === 'undefined') return () => {};
-	const handle = () => {
-		if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-		onRecover();
-	};
-	window.addEventListener('online', handle);
-	if (typeof document !== 'undefined') document.addEventListener('visibilitychange', handle);
-	return () => {
-		window.removeEventListener('online', handle);
-		if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', handle);
-	};
-}
-
 export function isTransientNetProblem(errOrProblem: unknown): boolean {
 	if (errOrProblem && typeof errOrProblem === 'object' && 'kind' in errOrProblem) {
 		return TRANSIENT_KINDS.has((errOrProblem as NetProblem).kind);
