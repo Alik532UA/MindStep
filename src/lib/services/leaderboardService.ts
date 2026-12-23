@@ -140,7 +140,11 @@ export const leaderboardService = {
             if ((e as { code?: string }).code === 'unavailable') {
                 // Запис у чергу SDK пішов би без згоди, тож чекаємо на мережу самі.
                 logService.warn('[Leaderboard] Offline — score waits for the network', e);
-                window.addEventListener('online', () => void this.submitScore(score, options), { once: true });
+                const retry = () => {
+                    window.removeEventListener('online', retry);
+                    void this.submitScore(score, options);
+                };
+                window.addEventListener('online', retry);
                 return;
             }
             logService.error('[Leaderboard] Failed to submit score', e);
