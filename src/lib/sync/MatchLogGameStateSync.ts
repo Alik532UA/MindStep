@@ -1,4 +1,5 @@
 import { logService } from '#lib/services/logService.svelte.ts';
+import { serverNow } from '#lib/services/serverClock.ts';
 import { gameSettingsState } from '#lib/stores/gameSettingsState.svelte.ts';
 import { FirstSnapshotGate } from './firstSnapshotGate';
 import { FirestoreMatchLog } from './FirestoreMatchLog';
@@ -301,7 +302,9 @@ export class MatchLogGameStateSync implements IGameStateSync {
 		for (let i = this.#snapshot.moves.length - 1; i >= 0; i--) {
 			const move = this.#snapshot.moves[i];
 			if (!rejectedSet.has(move)) {
-				lastAppliedAt = toTimestampMs(move.at);
+				// `null` — свій хід, якому сервер ще не проставив час: він щойно зроблений.
+				// Без цього відлік суперника починався б від ПОПЕРЕДНЬОГО ходу.
+				lastAppliedAt = move.at === null ? serverNow() : toTimestampMs(move.at);
 				if (lastAppliedAt > 0) break;
 			}
 		}
