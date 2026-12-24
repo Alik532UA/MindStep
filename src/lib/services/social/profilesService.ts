@@ -1,15 +1,14 @@
 import type { Firestore } from 'firebase/firestore';
 import {
 	collection,
-	deleteDoc,
 	deleteField,
 	doc,
 	getDoc,
 	getDocs,
 	limit,
 	query,
-	setDoc,
-	where
+	where,
+	writeBatch
 } from '../firebaseSdk';
 import { getFirestoreDb } from '../firebaseService';
 import { logService } from '../logService.svelte';
@@ -74,6 +73,15 @@ export const OPEN_PRIVACY: Privacy = { search: true, follow: true, board: true }
 const SEARCH_LIMIT = 20;
 
 const COLLECTION = 'profiles';
+
+/**
+ * Покажчик «хеш пошти → `uid`». Читається лише по одному документу, тобто тим, хто
+ * вже знає адресу; дізнатися з нього пошту людини за її `uid` не можна.
+ *
+ * Перехідний стан: хеш поки що пишеться і в профіль, бо попередня версія сайту
+ * шукає там. Порядок завершення — у `scripts/migrate-email-lookup.mjs`.
+ */
+const LOOKUP = 'emailLookup';
 
 function db(): Firestore {
 	return getFirestoreDb();
@@ -146,9 +154,8 @@ export async function readProfiles(uids: string[]): Promise<PublicProfile[]> {
  * КИДАЄ: це дія, яку людина щойно натиснула, і мовчазна невдача виглядала б як
  * збережений профіль, якого немає.
  *
- * Хеш пошти оновлюється разом із рештою: він потрібен для пошуку, і рахувати
- * його окремим записом означало б стан, у якому профіль уже є, а знайти людину
- * ще не можна.
+ * Хеш пошти оновлюється разом із рештою, однією дією: інакше профіль уже був би, а
+ * знайти людину ще не можна — або пошук вимкнено, а покажчик лишився.
  *
  * Поле, якого не передано, лишається як було; `null` його ПРИБИРАЄ. Запис зливає
  * документ, тож пропущене порожнє поле означало б «прапор лишився назавжди».
@@ -164,8 +171,10 @@ export async function saveProfile(
 	}
 ): Promise<void> {
 	// Вимкнений пошук не лишає в публічному документі й хешу пошти.
-	const emailHash = profile.privacy.search ? await hashEmail(email) : null;
-	await setDoc(
+	const ownHash = await hashEmail(email);
+	const emailHash = profile.privacy.search ? ownHash : null;
+	const batch = writeBatch(db());
+	batch.set(
 		doc(db(), COLLECTION, uid),
 		{
 			// `undefined` у `setDoc` кидає ще до мережі, тож такого поля тут не буде.
@@ -180,11 +189,27 @@ export async function saveProfile(
 		},
 		{ merge: true }
 	);
+	if (emailHash) batch.set(doc(db(), LOOKUP, emailHash), { uid });
+	else if (ownHash) batch.delete(doc(db(), LOOKUP, ownHash));
+	await batch.commit();
 }
 
-/** Прибрати свій публічний профіль — частина видалення акаунта. */
-export async function removeProfile(uid: string): Promise<void> {
-	await deleteDoc(doc(db(), COLLECTION, uid));
+/** Прибрати свій публічний профіль і покажчик на нього — частина видалення акаунта. */
+export async function removeProfile(uid: string, email: string | null): Promise<void> {
+	const ownHash = await hashEmail(email);
+	const batch = writeBatch(db());
+	batch.delete(doc(db(), COLLECTION, uid));
+	if (ownHash) batch.delete(doc(db(), LOOKUP, ownHash));
+	await batch.commit();
+}
+
+/** Кого називає покажчик. Згоду звіряємо ще раз: попередня версія сайту його не прибирає. */
+async function findByLookup(emailHash: string): Promise<PublicProfile | null> {
+	const entry = await getDoc(doc(db(), LOOKUP, emailHash));
+	if (entry.metadata.fromCache) throw new Error('Search: no server answer');
+	const uid: unknown = entry.data()?.uid;
+	const profile = typeof uid === 'string' ? await loadProfile(uid) : null;
+	return profile?.privacy.search ? profile : null;
 }
 
 /**
@@ -209,6 +234,10 @@ export async function findByEmail(email: string): Promise<PublicProfile[]> {
 	const emailHash = await hashEmail(email);
 	if (!emailHash) return [];
 
+	const known = await findByLookup(emailHash);
+	if (known) return [known];
+
+	// Хто не відкривав профіль від появи покажчика, той є лише в самих профілях.
 	const found = await getDocs(
 		query(
 			collection(db(), COLLECTION),

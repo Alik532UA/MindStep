@@ -19,6 +19,8 @@
  * неможливий випадково (CLOUD-DATABASE-v8 § 3.1).
  */
 
+import { createHash } from 'node:crypto';
+
 const FS_HOST = process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8080';
 const DB_HOST = process.env.FIREBASE_DATABASE_EMULATOR_HOST ?? '127.0.0.1:9000';
 const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099';
@@ -39,6 +41,22 @@ async function signIn(label) {
 	if (!res.ok) throw new Error(`емулятор Auth не дав токен для ${label}: ${res.status}`);
 	const body = await res.json();
 	return { uid: body.localId, token: body.idToken };
+}
+
+/** Користувач із поштою: лише в нього в токені є `email`. Існує тільки в емуляторі. */
+async function signUpWithEmail(email) {
+	const res = await fetch(
+		`http://${AUTH_HOST}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=emulator`,
+		{
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ email, password: 'emulator-only', returnSecureToken: true })
+		}
+	);
+	if (!res.ok) throw new Error(`емулятор Auth не дав токен для ${email}: ${res.status}`);
+	const body = await res.json();
+	const hash = createHash('sha256').update(email.toLowerCase()).digest('hex');
+	return { uid: body.localId, token: body.idToken, hash };
 }
 
 const auth = (token) => (token ? { Authorization: `Bearer ${token}` } : {});
@@ -198,6 +216,8 @@ async function dbRead(path, token) {
 const host = await signIn('господар');
 const guest = await signIn('гість');
 const outsider = await signIn('сторонній');
+const anna = await signUpWithEmail('Anna@example.com');
+const boris = await signUpWithEmail('boris@example.com');
 const ROOM = 'room-probe';
 /** Кімната для випадків про звуження `update` — своя, щоб не залежати від порядку. */
 const ROOM_FIELDS = 'room-fields';
@@ -986,6 +1006,65 @@ const CASES = [
 		name: 'гість прибирає СВІЙ публічний профіль (видалення акаунта)',
 		allowed: true,
 		run: () => fsDelete(`profiles/${guest.uid}`, guest.token)
+	},
+
+	/* ПОШУК ЗА ПОШТОЮ: покажчик читає той, хто знає адресу, а пише лише її власник. */
+	{
+		name: 'людина пише покажчик на СВОЮ пошту',
+		allowed: true,
+		run: () => fsUpdate(`emailLookup/${anna.hash}`, { uid: anna.uid }, anna.token)
+	},
+	{
+		name: 'знайти людину за хешем відомої адреси',
+		allowed: true,
+		run: () => fsRead(`emailLookup/${anna.hash}`, boris.token)
+	},
+	{
+		name: 'знайти людину без входу',
+		allowed: false,
+		run: () => fsRead(`emailLookup/${anna.hash}`, null)
+	},
+	{
+		// Головний випадок: саме так за `uid` дізнавалися б, чия це пошта.
+		name: 'дізнатися хеш пошти за uid людини',
+		allowed: false,
+		run: () => fsQuery('emailLookup', [{ path: 'uid', raw: anna.uid }], 1, boris.token)
+	},
+	{
+		name: 'зайняти ЧУЖУ пошту',
+		allowed: false,
+		run: () => fsUpdate(`emailLookup/${anna.hash}`, { uid: boris.uid }, boris.token)
+	},
+	{
+		name: 'показати своєю поштою на чужий акаунт',
+		allowed: false,
+		run: () => fsUpdate(`emailLookup/${boris.hash}`, { uid: anna.uid }, boris.token)
+	},
+	{
+		name: 'зайве поле в покажчику',
+		allowed: false,
+		run: () => fsUpdate(`emailLookup/${boris.hash}`, { uid: boris.uid, email: 'b' }, boris.token)
+	},
+	{
+		name: 'анонім без пошти пише покажчик',
+		allowed: false,
+		run: () => fsUpdate(`emailLookup/${boris.hash}`, { uid: guest.uid }, guest.token)
+	},
+	{
+		name: 'прибрати чужий покажчик',
+		allowed: false,
+		run: () => fsDelete(`emailLookup/${anna.hash}`, boris.token)
+	},
+	{
+		name: 'прибрати СВІЙ покажчик',
+		allowed: true,
+		run: () => fsDelete(`emailLookup/${anna.hash}`, anna.token)
+	},
+	{
+		// Вимкнений пошук прибирає покажчик, якого могло ще й не бути.
+		name: 'прибрати свій покажчик, якого немає',
+		allowed: true,
+		run: () => fsDelete(`emailLookup/${boris.hash}`, boris.token)
 	},
 
 	{

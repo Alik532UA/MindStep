@@ -238,7 +238,7 @@ class UserProfileService {
      * можна повторити; після `deleteUser()` дістатися до залишку вже не зможе ніхто.
      * Документ, якого немає, — не помилка: `deleteDoc` на ньому проходить.
      */
-    public async eraseCloudData(uid: string): Promise<void> {
+    public async eraseCloudData(uid: string, email: string | null): Promise<void> {
         const [{ leaderboardService }, { eraseFollows }, { removeProfile }, { chatService }] = await Promise.all([
             import('../leaderboardService'),
             import('../social/friendsService'),
@@ -248,7 +248,7 @@ class UserProfileService {
 
         await leaderboardService.eraseEntries(uid);
         await eraseFollows(uid);
-        await removeProfile(uid);
+        await removeProfile(uid, email);
         await chatService.eraseMyMessages(uid);
         await Promise.all([
             deleteDoc(doc(this.db, 'users', uid)),

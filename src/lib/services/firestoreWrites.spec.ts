@@ -31,7 +31,7 @@ vi.mock('./firebaseSdk', () => ({
 	deleteField: () => DELETE,
 	getDoc: async ({ path }: Ref) => {
 		if (net.offline) throw new Error('offline');
-		return { exists: () => store.has(path), data: () => store.get(path) };
+		return { exists: () => store.has(path), data: () => store.get(path), metadata: { fromCache: false } };
 	},
 	getDocs: async ({ path, rules }: Ref & { rules: Array<{ count?: number; field?: string; value?: unknown }> }) => {
 		const max = rules.find((rule) => rule.count)?.count ?? 0;
@@ -40,7 +40,7 @@ vi.mock('./firebaseSdk', () => ({
 			.filter((key) => key.startsWith(`${path}/`) && !key.slice(path.length + 1).includes('/'))
 			.filter((key) => !by || store.get(key)?.[by.field!] === by.value)
 			.slice(0, net.offline ? 0 : max)
-			.map((key) => ({ id: key.split('/').pop(), ref: { path: key } }));
+			.map((key) => ({ id: key.split('/').pop(), ref: { path: key }, data: () => store.get(key) }));
 		return { docs, empty: docs.length === 0, metadata: { fromCache: net.offline } };
 	},
 	setDoc: async ({ path }: Ref, data: Record<string, unknown>, options?: { merge: boolean }) =>
@@ -49,7 +49,8 @@ vi.mock('./firebaseSdk', () => ({
 	writeBatch: () => {
 		const steps: Array<[string, (() => void)]> = [];
 		return {
-			set: ({ path }: Ref, data: Record<string, unknown>) => steps.push([path, () => write(path, data, false)]),
+			set: ({ path }: Ref, data: Record<string, unknown>, options?: { merge: boolean }) =>
+				steps.push([path, () => write(path, data, !!options?.merge)]),
 			delete: ({ path }: Ref) => steps.push([path, () => void store.delete(path)]),
 			commit: async () => {
 				if (steps.some(([path]) => path === net.denied)) throw new Error('permission-denied');
@@ -77,7 +78,7 @@ vi.mock('./authService', () => ({
 const { leaderboardService } = await import('./leaderboardService');
 const { chatService } = await import('./chatService');
 const { eraseFollows, follow, listFollowing, unfollow } = await import('./social/friendsService');
-const { findByEmail, loadProfile, readProfile, saveProfile } = await import('./social/profilesService');
+const { findByEmail, loadProfile, readProfile, removeProfile, saveProfile } = await import('./social/profilesService');
 
 beforeEach(() => {
 	store.clear();
@@ -200,6 +201,38 @@ describe('публічний профіль', () => {
 		expect(store.get('profiles/me')).toHaveProperty('searchableEmailHash');
 		await saveProfile('me', 'me@example.com', { privacy: { ...open, search: false } });
 		expect(store.get('profiles/me')).not.toHaveProperty('searchableEmailHash');
+	});
+
+	it('покажчик пошти живе рівно доти, доки людина дозволяє себе шукати', async () => {
+		const lookups = () => [...store.keys()].filter((key) => key.startsWith('emailLookup/'));
+		await saveProfile('me', 'me@example.com', { displayName: 'Я', privacy: open });
+		expect(lookups()).toHaveLength(1);
+		await saveProfile('me', 'me@example.com', { privacy: { ...open, search: false } });
+		expect(lookups()).toHaveLength(0);
+
+		await saveProfile('me', 'me@example.com', { privacy: open });
+		await removeProfile('me', 'me@example.com');
+		expect(store.size).toBe(0);
+	});
+
+	it('пошук знаходить і за покажчиком, і профіль, записаний попередньою версією', async () => {
+		await saveProfile('me', 'me@example.com', { displayName: 'Я', privacy: open });
+		const [lookup] = [...store.keys()].filter((key) => key.startsWith('emailLookup/'));
+		const names = async () => (await findByEmail(' Me@example.com')).map((found) => found.displayName);
+
+		const { searchableEmailHash, ...moved } = store.get('profiles/me')!;
+		store.set('profiles/me', moved);
+		expect(await names()).toEqual(['Я']);
+
+		store.set('profiles/me', { ...moved, searchableEmailHash });
+		store.delete(lookup);
+		expect(await names()).toEqual(['Я']);
+	});
+
+	it('попередня версія вимкнула пошук, а покажчик лишила — людини не видно', async () => {
+		await saveProfile('me', 'me@example.com', { displayName: 'Я', privacy: open });
+		store.set('profiles/me', { displayName: 'Я', privacy: { ...open, search: false } });
+		expect(await findByEmail('me@example.com')).toEqual([]);
 	});
 
 	it('пошук і таблиця без мережі — помилка, а не порожньо', async () => {

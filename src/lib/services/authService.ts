@@ -363,7 +363,7 @@ class AuthService {
         this.lastError = '';
         try {
             await this.reauthenticate(user, password);
-            await userProfileService.eraseCloudData(user.uid);
+            await userProfileService.eraseCloudData(user.uid, user.email);
             await deleteUser(user);
             // Місцеве стирається ПІСЛЯ успіху: інакше невдале видалення лишало б
             // людину з акаунтом, але без рекорду на цьому пристрої.

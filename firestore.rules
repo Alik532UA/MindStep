@@ -285,6 +285,31 @@ service cloud.firestore {
                    && request.resource.data.privacy.board is bool;
     }
 
+    /*
+     * ПОШУК ЗА ПОШТОЮ: `emailLookup/{SHA-256 пошти}` → `{ uid }`.
+     *
+     * Лише `get`: щоб прочитати документ, треба вже знати адресу. Перелік дав би
+     * зворотне — чия пошта за `uid`, тому `list` закритий навіть із межею.
+     *
+     * Ключ звіряється з поштою самого токена: інакше чужу адресу можна було б
+     * зайняти й показуватися в пошуку замість її власника. Пошта в Firebase належить
+     * одному акаунтові, тож документ попереднього власника переписати дозволено.
+     *
+     * `toHexString()` віддає ВЕЛИКІ літери, а клієнт пише малі.
+     */
+    match /emailLookup/{hash} {
+      function isMyEmail() {
+        return signedIn()
+               && hash == hashing.sha256(request.auth.token.email.lower()).toHexString().lower();
+      }
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, update: if isMyEmail()
+                            && request.resource.data.keys().hasOnly(['uid'])
+                            && request.resource.data.uid == request.auth.uid;
+      allow delete: if isMyEmail();
+    }
+
     match /rewards/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
