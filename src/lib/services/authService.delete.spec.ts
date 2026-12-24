@@ -1,20 +1,25 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { confirmProblemKey, signInProblemKey, signUpProblemKey } from '#lib/utils/authProblem.ts';
 
-/** ВИДАЛЕННЯ АКАУНТА: чим підтверджує вхід той, хто не має пароля, і що чує після відмови. */
-const user = { uid: 'u1', email: 'me@example.com', providerData: [{ providerId: 'google.com' }] };
+/** НЕЗВОРОТНІ ДІЇ: чим підтверджує вхід той, хто не має пароля, і що чує після відмови. */
+const byGoogle = [{ providerId: 'google.com' }];
+const user = { uid: 'u1', email: 'me@example.com', providerData: byGoogle };
 const order: string[] = [];
 const byPopup = vi.fn();
 const byPassword = vi.fn();
+const link = vi.fn();
+const update = vi.fn();
 
 vi.mock('./firebaseSdk', () => ({
 	isFirebaseLoaded: () => true,
 	firebaseSdk: () => ({
 		GoogleAuthProvider: class {},
-		EmailAuthProvider: { credential: () => ({}) }
+		EmailAuthProvider: { credential: (email: string, pass: string) => ({ email, pass }) }
 	}),
 	reauthenticateWithPopup: (...args: unknown[]) => byPopup(...args),
 	reauthenticateWithCredential: (...args: unknown[]) => byPassword(...args),
+	linkWithCredential: (...args: unknown[]) => link(...args),
+	updatePassword: (...args: unknown[]) => update(...args),
 	deleteUser: async () => void order.push('user')
 }));
 vi.mock('./firebaseService', () => ({ getFirebaseAuth: () => ({ currentUser: user }) }));
@@ -54,6 +59,34 @@ describe('authService.deleteAccount', () => {
 	it('з паролем вікна не показує', async () => {
 		expect(await authService.deleteAccount('secret')).toBe(true);
 		expect(byPopup).not.toHaveBeenCalled();
+	});
+});
+
+describe('authService.changePassword', () => {
+	beforeEach(() => {
+		user.providerData = byGoogle;
+		for (const mock of [byPopup, byPassword, link, update]) mock.mockReset().mockResolvedValue({});
+	});
+
+	it('хто входить лише через Google, той СТВОРЮЄ пароль після вікна Google', async () => {
+		expect(await authService.changePassword('new-secret')).toBe(true);
+		expect(byPopup).toHaveBeenCalledTimes(1);
+		expect(link).toHaveBeenCalledWith(user, { email: 'me@example.com', pass: 'new-secret' });
+		expect(update).not.toHaveBeenCalled();
+	});
+
+	it('закрите вікно Google пароля не створює', async () => {
+		byPopup.mockRejectedValue({ code: 'auth/popup-closed-by-user' });
+		expect(await authService.changePassword('new-secret')).toBe(false);
+		expect(link).not.toHaveBeenCalled();
+	});
+
+	it('наявний пароль міняється за поточним', async () => {
+		user.providerData = [...byGoogle, { providerId: 'password' }];
+		expect(await authService.changePassword('new-secret', 'old')).toBe(true);
+		expect(byPassword).toHaveBeenCalledWith(user, { email: 'me@example.com', pass: 'old' });
+		expect(update).toHaveBeenCalledWith(user, 'new-secret');
+		expect(link).not.toHaveBeenCalled();
 	});
 });
 

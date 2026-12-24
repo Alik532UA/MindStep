@@ -51,8 +51,11 @@
     let showFriends = $state(false);
 
     const isAuthorized = $derived(userStore.user && !userStore.user.isAnonymous);
+    /** Firebase дописує новий спосіб входу в той самий об'єкт, і руни цього не бачать. */
+    let isPasswordCreated = $state(false);
     /** Хто входив лише через Google, пароля не має — питати його нема про що. */
     const hasPassword = $derived(
+        isPasswordCreated ||
         !!userStore.user?.providerData.some((p) => p.providerId === "password"),
     );
 
@@ -156,17 +159,20 @@
     }
 
     async function handleChangePassword() {
-        if (!newPassword || newPassword.length < 6 || !currentPassword) {
+        if (!newPassword || (hasPassword && !currentPassword)) return;
+        if (newPassword.length < 6) {
+            authError = $t("ui.auth.weakPassword");
             return;
         }
         isLoading = true;
         authError = "";
         const success = await authService.changePassword(
             newPassword,
-            currentPassword,
+            hasPassword ? currentPassword : undefined,
         );
         isLoading = false;
         if (success) {
+            isPasswordCreated = true;
             isChangePasswordMode = false;
             newPassword = "";
             currentPassword = "";
@@ -174,7 +180,10 @@
             // Найчастіша причина — не той поточний пароль. Мовчазна невдача тут
             // виглядала б як кнопка, що нічого не робить.
             authError = $t(
-                confirmProblemKey(authService.lastError, "ui.auth.authFailed"),
+                confirmProblemKey(
+                    authService.lastError,
+                    hasPassword ? "ui.auth.authFailed" : "ui.auth.setPasswordFailed",
+                ),
             );
         }
     }

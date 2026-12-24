@@ -51,6 +51,9 @@ export default {
     logoutBtn: "Вийти з акаунту",
     logoutUnsaved: "Не вдалося зберегти нагороди в хмарі. Якщо вийти зараз, нові нагороди зникнуть. Щоб усе одно вийти, натисніть «Вийти» ще раз.",
     changePasswordBtn: "Змінити пароль", // New
+    setPasswordBtn: "Створити пароль",
+    setPasswordHint: "Ви входите через Google, тож пароля ще немає. Створіть його, щоб входити й поштою. Потрібно щонайменше 6 символів. Google попросить підтвердити вхід.",
+    setPasswordFailed: "Пароль не створено. Підтвердьте вхід у вікні Google і спробуйте ще раз.",
     savePasswordBtn: "Зберегти новий пароль", // New
     cancelChangePasswordBtn: "Скасувати зміну", // New
     deleteAccountBtn: "Видалити акаунт",
@@ -67,7 +70,6 @@ export default {
     hidePassword: "Приховати пароль",
     capsLockOn: "Увімкнено Caps Lock",
     checkLayout: "Перевірте розкладку клавіатури (введено нелатинські символи)",
-    keyboardLayout: "Розкладка",
     authTitle: "Вхід або реєстрація",
     registerBtn: "Зареєструватись",
     authFailed: "Не вдалося. Перевірте email і пароль та спробуйте ще раз.",

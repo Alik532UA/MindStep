@@ -736,6 +736,10 @@ export interface TranslationSchema {
       /** Нагороди не дійшли до хмари, і вихід їх зітре. */
       logoutUnsaved: string;
       changePasswordBtn: string;
+      /** Для того, хто входить лише через Google: пароля ще немає, тож його створюють. */
+      setPasswordBtn: string;
+      setPasswordHint: string;
+      setPasswordFailed: string;
       savePasswordBtn: string;
       cancelChangePasswordBtn: string;
       deleteAccountBtn: string;
@@ -753,7 +757,6 @@ export interface TranslationSchema {
       hidePassword: string;
       capsLockOn: string;
       checkLayout: string;
-      keyboardLayout: string;
       authTitle: string;
       registerBtn: string;
       authFailed: string;

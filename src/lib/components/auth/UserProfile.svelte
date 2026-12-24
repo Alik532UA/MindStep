@@ -12,7 +12,7 @@
         isDeleteMode?: boolean;
         isChangePasswordMode?: boolean;
         isLoading?: boolean;
-        /** `false` — вхід лише через Google: видалення підтверджує його вікно. */
+        /** `false` — вхід лише через Google: пароля ще немає, а дії підтверджує його вікно. */
         hasPassword?: boolean;
         deletePassword?: string;
         newPassword?: string;
@@ -75,8 +75,12 @@
 {#if !isDeleteMode && !isChangePasswordMode}
     <!-- MAIN PROFILE ACTIONS -->
     <div class="actions">
-        <StyledButton variant="default" onclick={ontoggleChangePassword}>
-            {$t("ui.auth.changePasswordBtn")}
+        <StyledButton
+            variant="default"
+            onclick={ontoggleChangePassword}
+            dataTestId="profile-change-password-btn"
+        >
+            {$t(hasPassword ? "ui.auth.changePasswordBtn" : "ui.auth.setPasswordBtn")}
         </StyledButton>
 
         <StyledButton variant="default" onclick={onlogout}>
@@ -94,13 +98,19 @@
 {:else if isChangePasswordMode}
     <!-- CHANGE PASSWORD VIEW -->
     <div class="change-password-zone">
-        <PasswordInput
-            id="current-password"
-            label={$t("ui.auth.currentPasswordLabel")}
-            testId="profile-current-password"
-            autocomplete="current-password"
-            bind:value={currentPassword}
-        />
+        {#if hasPassword}
+            <PasswordInput
+                id="current-password"
+                label={$t("ui.auth.currentPasswordLabel")}
+                testId="profile-current-password"
+                autocomplete="current-password"
+                bind:value={currentPassword}
+            />
+        {:else}
+            <p class="hint-text" data-testid="profile-set-password-hint">
+                {$t("ui.auth.setPasswordHint")}
+            </p>
+        {/if}
         <PasswordInput
             id="new-password"
             label={$t("ui.auth.newPasswordLabel")}
@@ -112,7 +122,7 @@
             <StyledButton
                 variant="primary"
                 onclick={onchangePassword}
-                disabled={isLoading || !newPassword || !currentPassword}
+                disabled={isLoading || !newPassword || (hasPassword && !currentPassword)}
             >
                 {isLoading
                     ? $t("common.loading")
@@ -219,6 +229,12 @@
         color: var(--error-color);
         font-size: 0.9em;
         margin: 0 0 12px 0;
+        text-align: center;
+    }
+
+    .hint-text {
+        margin: 0;
+        font-size: 0.9em;
         text-align: center;
     }
 

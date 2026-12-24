@@ -376,14 +376,24 @@ class AuthService {
         }
     }
 
-    /** Змінити пароль. `current` потрібен для повторної автентифікації. */
+    /**
+     * Змінити пароль; `current` потрібен для повторної автентифікації.
+     *
+     * Хто входив лише через Google, пароля не має, і міняти йому нічого: пароль
+     * тоді СТВОРЮЄТЬСЯ — другим способом входу в той самий акаунт.
+     */
     async changePassword(newPass: string, current?: string) {
         const user = this.getCurrentUser();
         if (!user) return false;
         this.lastError = '';
         try {
             await this.reauthenticate(user, current);
-            await updatePassword(user, newPass);
+            const hasPassword = user.providerData.some((p) => p.providerId === 'password');
+            if (hasPassword || !user.email) {
+                await updatePassword(user, newPass);
+            } else {
+                await linkWithCredential(user, firebaseSdk().EmailAuthProvider.credential(user.email, newPass));
+            }
             return true;
         } catch (e) {
             logService.error('[AuthService] Change password error', e);
