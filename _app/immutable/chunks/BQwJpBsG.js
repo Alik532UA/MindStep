@@ -1,0 +1,2 @@
+import"./uJ96x486.js";import"./DBEgyZgj.js";import{G as e,H as r,h as n,t}from"./M3pMbbYw.js";var i=e(`<svg><path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`);function a(e,a){let o=t(a,[`children`,`$$slots`,`$$events`,`$$legacy`]),s=t(o,[]);var c=i();n(c,()=>({xmlns:`http://www.w3.org/2000/svg`,viewBox:`0 0 24 24`,fill:`none`,...s})),r(e,c)}export{a as t};
+//# sourceMappingURL=BQwJpBsG.js.map

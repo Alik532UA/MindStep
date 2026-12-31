@@ -1,0 +1,2 @@
+import{n}from"../chunks/BLXQ4ufn.js";import"../chunks/uJ96x486.js";import"../chunks/DBEgyZgj.js";import"../chunks/M3pMbbYw.js";import{t}from"../chunks/1oO7YVws.js";var e=n({prerender:()=>!0});function r(n){t(n,{})}export{r as component,e as universal};
+//# sourceMappingURL=3.DdlDoPop.js.map

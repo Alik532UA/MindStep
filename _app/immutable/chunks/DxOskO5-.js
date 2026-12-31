@@ -1,0 +1,2 @@
+import{o as e}from"./BM8r3pPP.js";import{t}from"./B7uumryZ.js";import{t as n}from"./COL5QD7p.js";e.subscribe(`CloseModal`,()=>{t.logicMove(`[closeModalCommand] Handling CloseModal event`),n.closeModal()});
+//# sourceMappingURL=DxOskO5-.js.map

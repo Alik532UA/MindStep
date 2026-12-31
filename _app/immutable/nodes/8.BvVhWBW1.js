@@ -1,0 +1,2 @@
+import"../chunks/uJ96x486.js";import"../chunks/DBEgyZgj.js";import{Et as e,Tt as r,u as n}from"../chunks/M3pMbbYw.js";import{t}from"../chunks/D26jDx0H.js";import{t as i}from"../chunks/C66eXfYY.js";var a=new class extends i{init(e=`TimedGamePage`){let r=this.settings.gameMode||`timed`;[`timed`,`virtual-player-timed`].includes(r)||(r=`timed`),this.baseInit(e,r,!0)}};function o(i,o){e(o,!1),n(),t(i,{initLogic:function(){a.init(`TimedGamePage`)},widgetFilter:e=>a.shouldShowWidget(e)}),r()}export{o as component};
+//# sourceMappingURL=8.BvVhWBW1.js.map

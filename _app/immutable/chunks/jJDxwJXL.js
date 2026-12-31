@@ -1,0 +1,3 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./CApsd8O5.js","./BLXQ4ufn.js","./BJJ92qNs.js","./Tajvzt7p.js","./M3pMbbYw.js","./B7uumryZ.js","./B8GYdsFR.js","./Dmtb0pCd.js","./CG1ZwC0b.js"])))=>i.map(i=>d[i]);
+import{t}from"./B7uumryZ.js";import{t as e}from"./fI5Ntt1D.js";import{n}from"./BJJ92qNs.js";import{t as r}from"./Tajvzt7p.js";function i(){let i=()=>{n.getPendingLeave()&&r(async()=>{let{roomPlayerService:t}=await import(`./CApsd8O5.js`).then(t=>t.n);return{roomPlayerService:t}},__vite__mapDeps([0,1,2,3,4,5,6,7,8]),import.meta.url).then(({roomPlayerService:t})=>t.flushPendingLeave()).catch(e=>t.warn(`[pendingLeave] Pending leave not finished`,e))};return i(),e(i)}export{i as watchPendingLeave};
+//# sourceMappingURL=jJDxwJXL.js.map
