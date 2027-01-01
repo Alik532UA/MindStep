@@ -10,6 +10,7 @@
   import StyledButton from "#lib/components/ui/StyledButton.svelte";
   import ToggleButton from "#lib/components/ToggleButton.svelte";
   import ThemePicker from "#lib/components/ui/ThemePicker.svelte";
+  import FontPicker from "#lib/components/ui/FontPicker.svelte";
 
   const settings = $derived(appSettingsState.state);
   const gameSettings = $derived(gameSettingsState.state);
@@ -69,6 +70,7 @@
           {/each}
         </div>
       </div>
+      <FontPicker />
       <hr class="settings-divider" />
       <!--
         Рядки пікера — у `ui/ThemePicker.svelte`. Доти ця розмітка була

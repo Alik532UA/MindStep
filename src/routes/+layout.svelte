@@ -23,6 +23,7 @@
 	import hotkeyService from "#lib/services/hotkeyService.ts";
 	// Тема й мова — для глобальних клавіш `T` і `L` (див. onMount нижче).
 	import { appSettingsState } from "#lib/stores/appSettingsState.svelte.ts";
+	import { fontState } from "#lib/stores/fontState.svelte.ts";
 	import { locale } from "svelte-i18n";
 	import { i18nReady } from "#lib/i18n/init.svelte.ts";
 	import { t } from "#lib/i18n/typedI18n.ts";
@@ -59,6 +60,7 @@
 	const APP_VERSION_KEY = "app_version";
 
 	onMount(() => {
+		fontState.init();
 		const onRejection = (e: PromiseRejectionEvent) =>
 			logService.error(`[UnhandledRejection] ${String(e.reason)}`);
 		const onWindowError = (e: ErrorEvent) => {

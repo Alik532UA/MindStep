@@ -576,12 +576,9 @@ export interface TranslationSchema {
     showGameModeModal: string;
     showDifficultyWarningModal: string;
     singleKeyShortcuts: string;
-    lang: {
-      uk: string;
-      en: string;
-      crh: string;
-      nl: string;
-    };
+    font: string;
+    fontPrevious: string;
+    lang: { uk: string; en: string; crh: string; nl: string };
     theme: string;
     themeDark: string;
     themeLight: string;

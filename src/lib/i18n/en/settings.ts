@@ -5,6 +5,8 @@ export default {
   showGameModeModal: "Show \"Select Game Mode\"",
   showDifficultyWarningModal: "Show \"Game Difficulty Warning\"",
   singleKeyShortcuts: "Global shortcuts T (theme) & L (language)",
+  font: "Font",
+  fontPrevious: "Previous",
   lang: {
     uk: "Ukrainian",
     en: "English",

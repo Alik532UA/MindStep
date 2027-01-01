@@ -5,6 +5,8 @@ export default {
   showGameModeModal: "\"Oyun rejimini sayla\" köster",
   showDifficultyWarningModal: "\"Oyun zorluq tenbiyesi\" köster",
   singleKeyShortcuts: "Umumiy T (tema) ve L (til) qısqa yolları",
+  font: "Urufat",
+  fontPrevious: "Evelki",
   lang: {
     uk: "Ukrain tili",
     en: "İnglizce",

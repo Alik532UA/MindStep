@@ -117,8 +117,8 @@ AI-агент читає його **перед** застосуванням па
 
 | Ключ                 | Число  | Що це і чим міряється                                                    |
 | -------------------- | ------ | ------------------------------------------------------------------------ |
-| `svelte-files`       | 189    | компонентів і сторінок: `find src -name '*.svelte' \| wc -l`             |
-| `ts-files`           | 428    | модулів TypeScript: `find src -name '*.ts' \| wc -l`                     |
+| `svelte-files`       | 190    | компонентів і сторінок: `find src -name '*.svelte' \| wc -l`             |
+| `ts-files`           | 429    | модулів TypeScript: `find src -name '*.ts' \| wc -l`                     |
 | `routes`             | 21     | маршрутів: `find src/routes -name '+page.svelte' \| wc -l`               |
 | `unit-spec-files`    | 76     | файлів юніт-перевірок — маска `test.include` у `vite.config.ts`          |
 | `e2e-spec-files`     | 19     | файлів e2e: `find tests/e2e -name '*.spec.ts' \| wc -l`                  |

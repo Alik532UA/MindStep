@@ -17,6 +17,7 @@ export function clearCache(options: ClearCacheOptions = {}): void {
     keysToKeep.add('theme');
     keysToKeep.add('style');
     keysToKeep.add('lang');
+    keysToKeep.add('font');
     keysToKeep.add('app-settings'); // Новий формат налаштувань застосунку
   }
 
