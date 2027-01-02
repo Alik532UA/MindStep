@@ -266,7 +266,7 @@ describe('версія пакета інструкцій названа одна
 	// `[^\s`)]*` навмисно забороняє пробіли: інакше вираз перестрибнув би цілий
 	// абзац від випадкової дужки до згадки в прозі — і саме це й сталося на
 	// першому прогоні.
-	const LIVE_REFERENCE = /[`(][^\s`)]*selection_criteria\/(v\d+)/g;
+	const LIVE_REFERENCE = /[`(][^\s`)]*selection_criteria\/(?:archive\/)?(v\d+)/g;
 
 	const versions = new Map<string, Set<string>>();
 	for (const doc of present) {

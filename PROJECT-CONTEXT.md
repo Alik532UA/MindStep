@@ -229,12 +229,12 @@ AI-агент читає його **перед** застосуванням па
 
 - [x] I18N-v9.md — чотири мови
 - [x] ANALYTICS-v9.md — GA4, без банера
-- [x] AUTH-FORM (product_criteria/v1) — Firebase Auth, є вхід і онлайн-режим; у v9 переїхав із інженерного пакета в продуктовий
+- [x] AUTH-FORM (product_criteria/archive/v1) — Firebase Auth, є вхід і онлайн-режим; у v9 переїхав із інженерного пакета в продуктовий
 - [x] VERSIONING-v9.md — версія в `static/version.json`; її читає `appInitializationService` для виявлення оновлення
 - [x] DEBUGGING-v9.md — `logService` + кнопка копіювання логів
 - [x] DEPLOY-ENVIRONMENTS-v9.md — окремий dev-прев'ю (`deploy-dev.yml`)
 - [x] DOCUMENTATION-v9.md — ведеться `.private/docs/`
-- [ ] SCROLLBAR (product_criteria/v1) — власної смуги немає й не потрібна
+- [ ] SCROLLBAR (product_criteria/archive/v1) — власної смуги немає й не потрібна
 - [ ] AI-PROVIDERS-v9.md — проєкт не звертається до LLM
 - [ ] OBSERVABILITY-v9.md — зовнішнього трекера помилок немає (див. борги)
 
@@ -523,7 +523,7 @@ layout, тобто ДО того, як `svelte-i18n` отримає початк
    `request.time` немає» — наступний коміт того самого дня додав дві й гейт до
    них); `AGENTS.md` тричі вів на logService.ts замість
    `logService.svelte.ts`; `README.md` називав `npm run test:unit`, якого не
-   існувало, і вів у selection_criteria/v8 при шапці на v9;
+   існувало, і вів у selection_criteria/archive/v8 при шапці на v9;
    `countries.generated.ts` починався з «ГЕНЕРОВАНО `npm run sync:flags`» —
    скрипта, якого в цьому проєкті немає, — і називав 265 назв при 262 файлах.
 

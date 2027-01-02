@@ -10,7 +10,7 @@
 > пастки й перелік того, що тут **не** перевіряється автоматично. Цей файл —
 > коротка витримка для щоденної роботи.
 >
-> Загальні стандарти живуть у `sveltekit-canon/selection_criteria/v10`. Тут — лише
+> Загальні стандарти живуть у `sveltekit-canon/selection_criteria/archive/v10`. Тут — лише
 > те, що специфічне для цього репозиторію.
 >
 > `STACK-RULES-svelte.md` у корені — легасі: він датований 2026-03-24 і дублює
@@ -101,7 +101,7 @@ RTDB /status/{roomId}/{id}     присутність (onDisconnect)
 `MatchLogGameStateSync.ts`. Тести — `matchReplay.spec.ts`: двоє учасників в
 одному процесі, без мережі й ключів.
 
-Повний стандарт — `sveltekit-canon/selection_criteria/v10/platform/CLOUD-DATABASE-v10.md`.
+Повний стандарт — `sveltekit-canon/selection_criteria/archive/v10/platform/CLOUD-DATABASE-v10.md`.
 
 ## Локальні пастки
 
