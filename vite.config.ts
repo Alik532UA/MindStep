@@ -9,7 +9,7 @@ import { VitePWA, type ManifestOptions, type Display } from 'vite-plugin-pwa';
 const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'));
 
 // ВАЖЛИВО: у vite.config.ts треба використовувати process.env
-// Синхронізуємо з svelte.config.js: для prod використовуємо /MindStep
+// Для prod використовуємо /MindStep
 const isProd = process.env.NODE_ENV === 'production';
 // Збірка для браузерних тестів ходить до емулятора: без цього CSP тихо відрізала його, і всі онлайн-тести падали.
 const usesEmulator = process.env.VITE_USE_FIREBASE_EMULATOR === 'true';
@@ -36,6 +36,9 @@ function inlineScriptHashes(templatePath: string): `sha256-${string}`[] {
 }
 
 const appHtmlHashes = inlineScriptHashes('src/app.html');
+if (appHtmlHashes.length === 0) {
+	throw new Error('src/app.html: не знайдено жодного інлайн-скрипту для CSP SHA-256 хешу.');
+}
 
 export const kitCsp = {
 	mode: 'hash',
@@ -57,6 +60,7 @@ export const kitCsp = {
 				? ([] as const)
 				: (['http://localhost:*', 'ws://localhost:*', 'http://127.0.0.1:*', 'ws://127.0.0.1:*'] as const)),
 			'https://*.googleapis.com',
+			'https://securetoken.google.com',
 			'https://*.firebaseio.com',
 			'https://*.firebasedatabase.app',
 			'wss://*.firebasedatabase.app',

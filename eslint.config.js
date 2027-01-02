@@ -60,6 +60,11 @@ export default ts.config(
 							name: '$app/stores',
 							message:
 								'Deprecated із SvelteKit 2.12: `import { page } from "$app/state"`. SVELTE-CORE-v8 § 1.8.'
+						},
+						{
+							name: 'svelte',
+							importNames: ['createEventDispatcher'],
+							message: 'Колбек-пропси замість подій компонента (SVELTE-UI).'
 						}
 					]
 				}
@@ -87,6 +92,8 @@ export default ts.config(
 			// ACCESSIBILITY-v8 § 10.5: a11y-попередження компілятора Svelte.
 			// Нуль знахідок.
 			'svelte/valid-compile': 'error',
+			'svelte/no-unused-svelte-ignore': 'error',
+			'svelte/no-inspect': 'error',
 
 			// 121 знахідка (було 140 → 123; заміряно `npx eslint . -f json` 2026-08-20).
 			// Було `off` — тобто борг не мав розміру й міг рости непоміченим.
@@ -220,7 +227,9 @@ export default ts.config(
 			'no-restricted-properties': [
 				'error',
 				{ object: 'window', property: 'localStorage', message: 'STORAGE-NAMESPACE-v8: лише через фасад storage.' },
-				{ object: 'window', property: 'sessionStorage', message: 'STORAGE-NAMESPACE-v8: лише через фасад storage.' }
+				{ object: 'window', property: 'sessionStorage', message: 'STORAGE-NAMESPACE-v8: лише через фасад storage.' },
+				{ object: 'globalThis', property: 'localStorage', message: 'STORAGE-NAMESPACE-v8: лише через фасад storage.' },
+				{ object: 'globalThis', property: 'sessionStorage', message: 'STORAGE-NAMESPACE-v8: лише через фасад storage.' }
 			]
 		}
 	},

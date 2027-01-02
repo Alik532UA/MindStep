@@ -19,6 +19,6 @@
     "ui": {
       "enabled": true
     },
-    "single_project_mode": true
+    "singleProjectMode": true
   }
 }
