@@ -577,7 +577,6 @@ export interface TranslationSchema {
     showDifficultyWarningModal: string;
     singleKeyShortcuts: string;
     font: string;
-    fontPrevious: string;
     lang: { uk: string; en: string; crh: string; nl: string };
     theme: string;
     themeDark: string;

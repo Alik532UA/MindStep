@@ -1,11 +1,25 @@
 <script lang="ts">
-  import { fontState } from "#lib/stores/fontState.svelte.ts";
+  import {
+    defaultFontName,
+    fontState,
+  } from "#lib/stores/fontState.svelte.ts";
   import { t } from "#lib/i18n/typedI18n.ts";
+
+  const baseName = defaultFontName();
 </script>
 
 <div class="font-picker" data-testid="settings-font-fieldset">
   <span class="font-label">{$t("settings.font")}</span>
   <div class="font-options">
+    <button
+      type="button"
+      class={["font-option", !fontState.zakon && "active"]}
+      aria-pressed={!fontState.zakon}
+      onclick={() => fontState.choose(false)}
+      data-testid="settings-font-default-btn"
+    >
+      {baseName}
+    </button>
     <button
       type="button"
       class={["font-option", fontState.zakon && "active"]}
@@ -14,15 +28,6 @@
       data-testid="settings-font-zakon-btn"
     >
       Zakon
-    </button>
-    <button
-      type="button"
-      class={["font-option", !fontState.zakon && "active"]}
-      aria-pressed={!fontState.zakon}
-      onclick={() => fontState.choose(false)}
-      data-testid="settings-font-previous-btn"
-    >
-      {$t("settings.fontPrevious")}
     </button>
   </div>
 </div>

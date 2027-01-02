@@ -6,7 +6,6 @@ export default {
   showDifficultyWarningModal: "Показувати \"попередження ускладнення гри\"",
   singleKeyShortcuts: "Глобальні клавіші T (тема) і L (мова)",
   font: "Шрифт",
-  fontPrevious: "Попередній",
   lang: {
     uk: "Українська",
     en: "English",
